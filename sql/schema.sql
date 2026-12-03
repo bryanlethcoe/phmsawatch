@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS entries (
   latest_order_date DATE,
   title TEXT NOT NULL,
   summary TEXT,
+  narrative TEXT,
   violation_categories JSONB NOT NULL DEFAULT '[]'::jsonb,
   cfr_sections JSONB NOT NULL DEFAULT '[]'::jsonb,
   notice_actions TEXT,
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS entries (
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_url TEXT;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_documents JSONB;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_checked_at TIMESTAMPTZ;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS narrative TEXT;
 
 -- record_type is the docket "type". pipeline_type_raw is PHMSA's Pipeline_Type.
 CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);

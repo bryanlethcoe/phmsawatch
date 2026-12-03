@@ -64,6 +64,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     latest_order_date: asString(input.latest_order_date)?.slice(0, 10) ?? null,
     title: asString(input.title) ?? `${operator} (${caseId})`,
     summary: asString(input.summary) ?? "",
+    narrative: asString(input.narrative),
     violation_categories: asStringList(input.violation_categories),
     cfr_sections: asStringList(input.cfr_sections),
     notice_actions: asString(input.notice_actions),
