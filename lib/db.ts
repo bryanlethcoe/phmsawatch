@@ -1,0 +1,335 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Pool, types, type QueryResultRow } from "pg";
+import { loadSeed } from "@/lib/seed";
+import type { PhmsaRecord } from "@/lib/types";
+
+types.setTypeParser(1082, (value) => value);
+types.setTypeParser(1700, (value) => (value == null ? null : Number(value)));
+types.setTypeParser(20, (value) => Number(value));
+
+const globalForPg = globalThis as unknown as { pgPool?: Pool };
+
+let downUntil = 0;
+
+export function databaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+export function canQueryDatabase(): boolean {
+  return databaseConfigured() && Date.now() >= downUntil;
+}
+
+export function markDatabaseDown(ms = 20_000): void {
+  downUntil = Date.now() + ms;
+}
+
+export function markDatabaseUp(): void {
+  downUntil = 0;
+}
+
+function sslOption(connectionString: string): false | { rejectUnauthorized: boolean } {
+  const lower = connectionString.toLowerCase();
+  if (lower.includes("sslmode=disable")) return false;
+  if (lower.includes("localhost") || lower.includes("127.0.0.1")) return false;
+  return { rejectUnauthorized: false };
+}
+
+export function getPool(): Pool | null {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) return null;
+  if (!globalForPg.pgPool) {
+    const pool = new Pool({
+      connectionString,
+      max: 5,
+      connectionTimeoutMillis: 4_000,
+      idleTimeoutMillis: 20_000,
+      ssl: sslOption(connectionString),
+    });
+    pool.on("error", (error) => {
+      console.error("[phmsawatch] postgres pool error", error.message);
+    });
+    globalForPg.pgPool = pool;
+  }
+  return globalForPg.pgPool;
+}
+
+export async function query<T extends QueryResultRow>(text: string, params: unknown[] = []): Promise<T[]> {
+  const pool = getPool();
+  if (!pool) throw new Error("DATABASE_URL is not configured");
+  const result = await pool.query<T>(text, params);
+  markDatabaseUp();
+  return result.rows;
+}
+
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === "object" && "message" in err && typeof err.message === "string") return err.message;
+  try {
+    return JSON.stringify(err);
+  } catch {
+    return String(err);
+  }
+}
+
+export async function logError(source: string, err: unknown, detail?: Record<string, unknown>): Promise<void> {
+  const message = errorMessage(err);
+  const stack = err instanceof Error ? err.stack : undefined;
+  const pool = getPool();
+  if (!pool) {
+    console.error(`[phmsawatch] ${source}: ${message}`);
+    return;
+  }
+  try {
+    await pool.query(`INSERT INTO errors (source, message, detail) VALUES ($1, $2, $3::jsonb)`, [
+      source.slice(0, 200),
+      message.slice(0, 2000),
+      JSON.stringify({ stack: stack?.slice(0, 4000), ...detail }),
+    ]);
+  } catch (logFailure) {
+    const reason = logFailure instanceof Error ? logFailure.message : String(logFailure);
+    console.error(`[phmsawatch] failed to log error from ${source}: ${message} (${reason})`);
+  }
+}
+
+export async function ensureSchema(): Promise<void> {
+  const pool = getPool();
+  if (!pool) throw new Error("DATABASE_URL is not configured");
+  const sql = readFileSync(path.join(process.cwd(), "sql", "schema.sql"), "utf8");
+  await pool.query(sql);
+  markDatabaseUp();
+}
+
+const ENTRY_COLUMNS = [
+  "case_or_report_id",
+  "record_type",
+  "opid",
+  "operator_name",
+  "system_type",
+  "pipeline_type_raw",
+  "state",
+  "region",
+  "case_type",
+  "how_discovered",
+  "event_date",
+  "closed_date",
+  "latest_order_type",
+  "latest_order_date",
+  "title",
+  "summary",
+  "violation_categories",
+  "cfr_sections",
+  "notice_actions",
+  "cause",
+  "subcause",
+  "commodity",
+  "city",
+  "facility_name",
+  "proposed_penalty",
+  "assessed_penalty",
+  "collected_penalty",
+  "status",
+  "source_url",
+  "source_page",
+  "data_as_of",
+  "fatalities",
+  "injuries",
+  "property_damage",
+] as const;
+
+function entryParams(record: PhmsaRecord): unknown[] {
+  return [
+    record.case_or_report_id,
+    record.record_type,
+    record.opid,
+    record.operator_name,
+    record.system_type,
+    record.pipeline_type_raw,
+    record.state,
+    record.region,
+    record.case_type,
+    record.how_discovered,
+    record.date,
+    record.closed_date,
+    record.latest_order_type,
+    record.latest_order_date,
+    record.title,
+    record.summary,
+    JSON.stringify(record.violation_categories),
+    JSON.stringify(record.cfr_sections),
+    record.notice_actions,
+    record.cause,
+    record.subcause,
+    record.commodity,
+    record.city,
+    record.facility_name,
+    record.proposed_penalty,
+    record.assessed_penalty,
+    record.collected_penalty,
+    record.status,
+    record.source_url,
+    record.source_page,
+    record.data_as_of,
+    record.fatalities,
+    record.injuries,
+    record.property_damage,
+  ];
+}
+
+function upsertSql(): string {
+  const columns = ENTRY_COLUMNS.join(", ");
+  const values = ENTRY_COLUMNS.map((column, index) => {
+    if (column === "violation_categories" || column === "cfr_sections") return `$${index + 1}::jsonb`;
+    return `$${index + 1}`;
+  }).join(", ");
+  const updates = ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
+    .map((column) => `${column} = EXCLUDED.${column}`)
+    .join(", ");
+  return `INSERT INTO entries (${columns}) VALUES (${values}) ON CONFLICT (case_or_report_id) DO UPDATE SET ${updates}, updated_at = now()`;
+}
+
+const UPSERT_ENTRY = upsertSql();
+
+export async function upsertEntry(record: PhmsaRecord): Promise<void> {
+  await query(UPSERT_ENTRY, entryParams(record));
+}
+
+/** Insert a new filing, or refresh identifying fields on an existing one without wiping penalties or citations. */
+export async function promoteEntry(record: PhmsaRecord): Promise<"inserted" | "updated"> {
+  const existing = await query<{ case_or_report_id: string }>(
+    `SELECT case_or_report_id FROM entries WHERE case_or_report_id = $1`,
+    [record.case_or_report_id],
+  );
+  if (existing.length === 0) {
+    await upsertEntry(record);
+    return "inserted";
+  }
+  await query(
+    `UPDATE entries SET
+       operator_name = COALESCE($2, operator_name),
+       opid = COALESCE($3, opid),
+       system_type = COALESCE($4, system_type),
+       state = COALESCE($5, state),
+       region = COALESCE($6, region),
+       event_date = COALESCE($7::date, event_date),
+       title = COALESCE($8, title),
+       summary = CASE WHEN $9 IS NULL OR $9 = '' THEN summary ELSE $9 END,
+       status = COALESCE($10, status),
+       source_url = COALESCE($11, source_url),
+       updated_at = now()
+     WHERE case_or_report_id = $1`,
+    [
+      record.case_or_report_id,
+      record.operator_name,
+      record.opid,
+      record.system_type,
+      record.state,
+      record.region,
+      record.date,
+      record.title,
+      record.summary,
+      record.status,
+      record.source_url,
+    ],
+  );
+  return "updated";
+}
+
+export async function seedFromFile(): Promise<{ upserted: number }> {
+  await ensureSchema();
+  const { records } = loadSeed();
+  const pool = getPool();
+  if (!pool) throw new Error("DATABASE_URL is not configured");
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const record of records) {
+      await client.query(UPSERT_ENTRY, entryParams(record));
+    }
+    await client.query("COMMIT");
+    markDatabaseUp();
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  return { upserted: records.length };
+}
+
+export interface EntryRow extends QueryResultRow {
+  case_or_report_id: string;
+  record_type: string;
+  opid: string;
+  operator_name: string;
+  system_type: string | null;
+  pipeline_type_raw: string | null;
+  state: string | null;
+  region: string | null;
+  case_type: string | null;
+  how_discovered: string | null;
+  event_date: string | null;
+  closed_date: string | null;
+  latest_order_type: string | null;
+  latest_order_date: string | null;
+  title: string;
+  summary: string | null;
+  violation_categories: string[] | null;
+  cfr_sections: string[] | null;
+  notice_actions: string | null;
+  cause: string | null;
+  subcause: string | null;
+  commodity: string | null;
+  city: string | null;
+  facility_name: string | null;
+  proposed_penalty: number | null;
+  assessed_penalty: number | null;
+  collected_penalty: number | null;
+  status: string | null;
+  source_url: string | null;
+  source_page: string | null;
+  data_as_of: string | null;
+  fatalities: number | null;
+  injuries: number | null;
+  property_damage: number | null;
+}
+
+export function rowToRecord(row: EntryRow): PhmsaRecord | null {
+  if (row.record_type !== "enforcement" && row.record_type !== "incident") return null;
+  return {
+    opid: row.opid,
+    operator_name: row.operator_name,
+    system_type: row.system_type,
+    pipeline_type_raw: row.pipeline_type_raw,
+    state: row.state,
+    region: row.region,
+    record_type: row.record_type,
+    case_or_report_id: row.case_or_report_id,
+    case_type: row.case_type,
+    how_discovered: row.how_discovered,
+    date: row.event_date,
+    closed_date: row.closed_date,
+    latest_order_type: row.latest_order_type,
+    latest_order_date: row.latest_order_date,
+    title: row.title,
+    summary: row.summary ?? "",
+    violation_categories: row.violation_categories ?? [],
+    cfr_sections: row.cfr_sections ?? [],
+    notice_actions: row.notice_actions,
+    cause: row.cause,
+    subcause: row.subcause,
+    commodity: row.commodity,
+    city: row.city,
+    facility_name: row.facility_name,
+    proposed_penalty: row.proposed_penalty,
+    assessed_penalty: row.assessed_penalty,
+    collected_penalty: row.collected_penalty,
+    status: row.status,
+    source_url: row.source_url,
+    source_page: row.source_page,
+    data_as_of: row.data_as_of,
+    fatalities: row.fatalities,
+    injuries: row.injuries,
+    property_damage: row.property_damage,
+  };
+}

@@ -1,0 +1,139 @@
+export const SYSTEM_TYPES = [
+  "Gas Transmission & Gathering",
+  "Hazardous Liquid",
+  "Gas Distribution",
+  "LNG",
+] as const;
+
+export type SystemType = (typeof SYSTEM_TYPES)[number];
+export type RecordType = "enforcement" | "incident";
+
+export interface PhmsaRecord {
+  opid: string;
+  operator_name: string;
+  system_type: string | null;
+  pipeline_type_raw: string | null;
+  state: string | null;
+  region: string | null;
+  record_type: RecordType;
+  case_or_report_id: string;
+  case_type: string | null;
+  how_discovered: string | null;
+  date: string | null;
+  closed_date: string | null;
+  latest_order_type: string | null;
+  latest_order_date: string | null;
+  title: string;
+  summary: string;
+  violation_categories: string[];
+  cfr_sections: string[];
+  notice_actions: string | null;
+  cause: string | null;
+  subcause: string | null;
+  commodity: string | null;
+  city: string | null;
+  facility_name: string | null;
+  proposed_penalty: number | null;
+  assessed_penalty: number | null;
+  collected_penalty: number | null;
+  status: string | null;
+  source_url: string | null;
+  source_page: string | null;
+  data_as_of: string | null;
+  fatalities: number | null;
+  injuries: number | null;
+  property_damage: number | null;
+}
+
+export interface SeedMeta {
+  generated?: string;
+  source?: string;
+  enforcement_source?: string;
+  incident_source?: string;
+  enforcement_count?: number;
+  incident_count?: number;
+  operators_with_both?: number;
+  note?: string;
+}
+
+export interface SeedFile {
+  meta: SeedMeta;
+  records: PhmsaRecord[];
+}
+
+export interface SearchFilters {
+  q: string;
+  recordType: "all" | RecordType;
+  systemType: string;
+  cfr: string;
+  location: string;
+}
+
+export interface OperatorSummary {
+  opid: string;
+  operator_name: string;
+  enforcement_count: number;
+  incident_count: number;
+  record_count: number;
+  proposed_penalty: number;
+  system_types: string[];
+  states: string[];
+  regions: string[];
+  latest_date: string | null;
+}
+
+export interface CfrSectionSummary {
+  section: string;
+  part: string;
+  slug: string;
+  count: number;
+  proposed_penalty: number;
+  operator_count: number;
+}
+
+export interface DatasetSummary {
+  total: number;
+  enforcement: number;
+  incident: number;
+  operators: number;
+  proposed_penalty: number;
+}
+
+export interface SponsorWeek {
+  id: string;
+  sponsor_slug: string;
+  sponsor_name: string;
+  tagline: string | null;
+  target_url: string;
+  week_start: string;
+  week_end: string | null;
+  active: boolean;
+}
+
+export interface LiveStats {
+  pageviews: number;
+  subscribers: number;
+  records: number;
+  operators: number;
+}
+
+export interface AdminStats {
+  entries: {
+    enforcement: number;
+    incident: number;
+    lng: number;
+    total: number;
+    operators: number;
+  };
+  pending_submissions: number;
+  signups: number;
+  pageviews: {
+    days_7: number;
+    days_30: number;
+    all_time: number;
+  };
+  sponsor_weeks: number;
+  sponsor_clicks: number;
+  recent_errors: number;
+  generated_at: string;
+}

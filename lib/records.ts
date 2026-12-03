@@ -1,0 +1,350 @@
+import type {
+  CfrSectionSummary,
+  DatasetSummary,
+  OperatorSummary,
+  PhmsaRecord,
+  RecordType,
+  SearchFilters,
+  SeedFile,
+} from "@/lib/types";
+import { SYSTEM_TYPES } from "@/lib/types";
+
+const SYSTEM_TYPE_SET = new Set<string>(SYSTEM_TYPES);
+
+export function isRecordType(value: string): value is RecordType {
+  return value === "enforcement" || value === "incident";
+}
+
+export function isSystemType(value: string): boolean {
+  return SYSTEM_TYPE_SET.has(value);
+}
+
+function asString(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length ? trimmed : null;
+}
+
+function asNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function asStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+}
+
+export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unknown>): PhmsaRecord | null {
+  const caseId = asString(input.case_or_report_id);
+  const opid = asString(input.opid);
+  const operator = asString(input.operator_name);
+  const recordType = asString(input.record_type);
+  if (!caseId || !opid || !operator || !recordType || !isRecordType(recordType)) return null;
+
+  return {
+    opid,
+    operator_name: operator,
+    system_type: asString(input.system_type),
+    pipeline_type_raw: asString(input.pipeline_type_raw),
+    state: asString(input.state),
+    region: asString(input.region),
+    record_type: recordType,
+    case_or_report_id: caseId,
+    case_type: asString(input.case_type),
+    how_discovered: asString(input.how_discovered),
+    date: asString(input.date)?.slice(0, 10) ?? null,
+    closed_date: asString(input.closed_date)?.slice(0, 10) ?? null,
+    latest_order_type: asString(input.latest_order_type),
+    latest_order_date: asString(input.latest_order_date)?.slice(0, 10) ?? null,
+    title: asString(input.title) ?? `${operator} (${caseId})`,
+    summary: asString(input.summary) ?? "",
+    violation_categories: asStringList(input.violation_categories),
+    cfr_sections: asStringList(input.cfr_sections),
+    notice_actions: asString(input.notice_actions),
+    cause: asString(input.cause),
+    subcause: asString(input.subcause),
+    commodity: asString(input.commodity),
+    city: asString(input.city),
+    facility_name: asString(input.facility_name),
+    proposed_penalty: asNumber(input.proposed_penalty),
+    assessed_penalty: asNumber(input.assessed_penalty),
+    collected_penalty: asNumber(input.collected_penalty),
+    status: asString(input.status),
+    source_url: asString(input.source_url),
+    source_page: asString(input.source_page),
+    data_as_of: asString(input.data_as_of),
+    fatalities: asNumber(input.fatalities),
+    injuries: asNumber(input.injuries),
+    property_damage: asNumber(input.property_damage),
+  };
+}
+
+export function normalizeSeed(input: SeedFile): { meta: SeedFile["meta"]; records: PhmsaRecord[] } {
+  const records: PhmsaRecord[] = [];
+  for (const raw of input.records) {
+    const record = normalizeRecord(raw as Partial<PhmsaRecord> & Record<string, unknown>);
+    if (record) records.push(record);
+  }
+  records.sort(compareRecordsByDate);
+  return { meta: input.meta ?? {}, records };
+}
+
+export function compareRecordsByDate(a: PhmsaRecord, b: PhmsaRecord): number {
+  const date = (b.date ?? "").localeCompare(a.date ?? "");
+  if (date !== 0) return date;
+  return a.case_or_report_id.localeCompare(b.case_or_report_id);
+}
+
+export function emptyFilters(): SearchFilters {
+  return { q: "", recordType: "all", systemType: "", cfr: "", location: "" };
+}
+
+export function parseSearchFilters(params: URLSearchParams | Record<string, string | string[] | undefined>): SearchFilters {
+  const read = (key: string): string => {
+    if (params instanceof URLSearchParams) return (params.get(key) ?? "").trim();
+    const value = params[key];
+    const raw = Array.isArray(value) ? value[0] : value;
+    return (raw ?? "").trim();
+  };
+
+  const type = read("type");
+  const system = read("system");
+  return {
+    q: read("q").slice(0, 200),
+    recordType: type === "enforcement" || type === "incident" ? type : "all",
+    systemType: isSystemType(system) ? system : "",
+    cfr: read("cfr").slice(0, 80),
+    location: read("loc").slice(0, 40),
+  };
+}
+
+export function hasActiveFilters(filters: SearchFilters): boolean {
+  return Boolean(
+    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location,
+  );
+}
+
+export function filterRecords(records: PhmsaRecord[], filters: SearchFilters): PhmsaRecord[] {
+  const q = filters.q.trim().toLowerCase();
+  const cfr = filters.cfr.trim().toLowerCase();
+  const location = filters.location.trim().toLowerCase();
+
+  return records
+    .filter((record) => {
+      if (filters.recordType !== "all" && record.record_type !== filters.recordType) return false;
+      if (filters.systemType && record.system_type !== filters.systemType) return false;
+      if (cfr) {
+        const cited = record.cfr_sections.some((section) => section.toLowerCase().includes(cfr));
+        if (!cited) return false;
+      }
+      if (location) {
+        const state = (record.state ?? "").toLowerCase();
+        const region = (record.region ?? "").toLowerCase();
+        if (state !== location && region !== location) return false;
+      }
+      if (q) {
+        const haystack = [
+          record.operator_name,
+          record.opid,
+          record.case_or_report_id,
+          record.title,
+          record.summary,
+          record.city,
+          record.case_type,
+          record.cause,
+          record.commodity,
+          record.facility_name,
+          record.status,
+          record.system_type,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort(compareRecordsByDate);
+}
+
+export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
+  const operators = new Set<string>();
+  let enforcement = 0;
+  let incident = 0;
+  let proposed = 0;
+  for (const record of records) {
+    operators.add(record.opid);
+    if (record.record_type === "enforcement") enforcement += 1;
+    else incident += 1;
+    if (record.proposed_penalty != null) proposed += record.proposed_penalty;
+  }
+  return {
+    total: records.length,
+    enforcement,
+    incident,
+    operators: operators.size,
+    proposed_penalty: proposed,
+  };
+}
+
+export function collectLocations(records: PhmsaRecord[]): { regions: string[]; states: string[] } {
+  const regions = new Set<string>();
+  const states = new Set<string>();
+  for (const record of records) {
+    if (record.region) regions.add(record.region);
+    if (record.state) states.add(record.state);
+  }
+  return {
+    regions: [...regions].sort((a, b) => a.localeCompare(b)),
+    states: [...states].sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
+  const grouped = new Map<string, OperatorSummary & { names: Map<string, number> }>();
+
+  for (const record of records) {
+    let entry = grouped.get(record.opid);
+    if (!entry) {
+      entry = {
+        opid: record.opid,
+        operator_name: record.operator_name,
+        enforcement_count: 0,
+        incident_count: 0,
+        record_count: 0,
+        proposed_penalty: 0,
+        system_types: [],
+        states: [],
+        regions: [],
+        latest_date: record.date,
+        names: new Map([[record.operator_name, 1]]),
+      };
+      grouped.set(record.opid, entry);
+    } else {
+      entry.names.set(record.operator_name, (entry.names.get(record.operator_name) ?? 0) + 1);
+      if ((record.date ?? "") > (entry.latest_date ?? "")) entry.latest_date = record.date;
+    }
+
+    entry.record_count += 1;
+    if (record.record_type === "enforcement") entry.enforcement_count += 1;
+    else entry.incident_count += 1;
+    if (record.proposed_penalty != null) entry.proposed_penalty += record.proposed_penalty;
+    if (record.system_type && !entry.system_types.includes(record.system_type)) {
+      entry.system_types.push(record.system_type);
+    }
+    if (record.state && !entry.states.includes(record.state)) entry.states.push(record.state);
+    if (record.region && !entry.regions.includes(record.region)) entry.regions.push(record.region);
+  }
+
+  return [...grouped.values()]
+    .map((entry) => {
+      const name = [...entry.names.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+      return {
+        opid: entry.opid,
+        operator_name: name ?? entry.operator_name,
+        enforcement_count: entry.enforcement_count,
+        incident_count: entry.incident_count,
+        record_count: entry.record_count,
+        proposed_penalty: entry.proposed_penalty,
+        system_types: entry.system_types.sort(),
+        states: entry.states.sort(),
+        regions: entry.regions.sort(),
+        latest_date: entry.latest_date,
+      };
+    })
+    .sort((a, b) => {
+      if (b.record_count !== a.record_count) return b.record_count - a.record_count;
+      if (b.proposed_penalty !== a.proposed_penalty) return b.proposed_penalty - a.proposed_penalty;
+      return a.operator_name.localeCompare(b.operator_name);
+    });
+}
+
+export function sectionSlug(section: string): string {
+  return section
+    .trim()
+    .toLowerCase()
+    .replaceAll(".", "-")
+    .replace(/[()]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function cfrPart(section: string): string {
+  const match = section.match(/^(\d+)/);
+  return match?.[1] ?? "other";
+}
+
+export const CFR_PART_LABELS: Record<string, string> = {
+  "190": "Part 190 · Pipeline safety programs & rulemaking procedures",
+  "191": "Part 191 · Annual, incident, and other reporting",
+  "192": "Part 192 · Transportation of natural and other gas by pipeline",
+  "193": "Part 193 · Liquefied natural gas facilities",
+  "194": "Part 194 · Response plans for onshore oil pipelines",
+  "195": "Part 195 · Transportation of hazardous liquids by pipeline",
+};
+
+export function buildCfrIndex(records: PhmsaRecord[]): CfrSectionSummary[] {
+  const grouped = new Map<string, { count: number; proposed: number; operators: Set<string> }>();
+  for (const record of records) {
+    if (record.record_type !== "enforcement") continue;
+    for (const section of record.cfr_sections) {
+      let entry = grouped.get(section);
+      if (!entry) {
+        entry = { count: 0, proposed: 0, operators: new Set() };
+        grouped.set(section, entry);
+      }
+      entry.count += 1;
+      entry.operators.add(record.opid);
+      if (record.proposed_penalty != null) entry.proposed += record.proposed_penalty;
+    }
+  }
+
+  return [...grouped.entries()]
+    .map(([section, entry]) => ({
+      section,
+      part: cfrPart(section),
+      slug: sectionSlug(section),
+      count: entry.count,
+      proposed_penalty: entry.proposed,
+      operator_count: entry.operators.size,
+    }))
+    .sort((a, b) => b.count - a.count || a.section.localeCompare(b.section, undefined, { numeric: true }));
+}
+
+export function findCfrSection(index: CfrSectionSummary[], param: string): CfrSectionSummary | undefined {
+  const decoded = param.trim();
+  const lowered = decoded.toLowerCase();
+  return index.find(
+    (entry) =>
+      entry.section === decoded ||
+      entry.section.toLowerCase() === lowered ||
+      entry.slug === lowered,
+  );
+}
+
+export function recordsForOperator(records: PhmsaRecord[], opid: string): PhmsaRecord[] {
+  return records.filter((record) => record.opid === opid).sort(compareRecordsByDate);
+}
+
+export function recordsCiting(records: PhmsaRecord[], section: string): PhmsaRecord[] {
+  return records
+    .filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(section))
+    .sort(compareRecordsByDate);
+}
+
+export function recordHref(record: PhmsaRecord): string {
+  return `/records/${encodeURIComponent(record.case_or_report_id)}`;
+}
+
+export function operatorHref(opid: string): string {
+  return `/operators/${encodeURIComponent(opid)}`;
+}
+
+export function cfrHref(section: string): string {
+  return `/cfr/${sectionSlug(section)}`;
+}

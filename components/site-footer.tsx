@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { disclaimer } from "@/lib/site";
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <p>
+          <strong>{disclaimer}</strong>
+        </p>
+        <p>
+          <Link href="/newsletter">Tuesday digest</Link>
+          {" · "}
+          <Link href="/submit">Submit a filing or correction</Link>
+          {" · "}
+          <Link href="/sponsor">Sponsor the site</Link>
+        </p>
+        <p>Enforcement figures come from PHMSA pipeline enforcement records. Incident figures come from operator-submitted accident and incident files. Confirm anything material against the official source linked on each record.</p>
+      </div>
+    </footer>
+  );
+}
