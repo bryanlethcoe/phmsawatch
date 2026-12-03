@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/", label: "Filings" },
+  { href: "/operators", label: "Operators" },
+  { href: "/cfr", label: "49 CFR" },
+  { href: "/newsletter", label: "Newsletter" },
+  { href: "/submit", label: "Submit" },
+  { href: "/sponsor", label: "Sponsor" },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+
+  return (
+    <header className="masthead">
+      <div className="masthead-rule" />
+      <div className="wrap" style={{ paddingBlock: "0.85rem 0.95rem" }}>
+        <p className="kicker">Public data · 49 CFR Parts 190–195</p>
+        <div className="brand">
+          <Link href="/">PHMSA Watch</Link>
+        </div>
+        <p className="tagline">Enforcement actions and incident / accident filings</p>
+        <nav aria-label="Primary">
+          <ul className="nav-list">
+            {LINKS.map((link) => {
+              const current = link.href === "/" ? pathname === "/" : pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <li key={link.href}>
+                  <Link href={link.href} aria-current={current ? "page" : undefined}>
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}

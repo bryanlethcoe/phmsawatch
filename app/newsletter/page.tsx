@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { NewsletterForm } from "@/components/newsletter-form";
+
+export const metadata: Metadata = {
+  title: "Tuesday digest",
+  description: "Weekly PHMSA Watch email: five enforcement and incident filings, one line each.",
+  alternates: { canonical: "/newsletter" },
+};
+
+export default function NewsletterPage() {
+  return (
+    <div className="page">
+      <div className="wrap" style={{ maxWidth: "720px" }}>
+        <p className="kicker">Newsletter</p>
+        <h1 className="page-title">The Tuesday digest</h1>
+        <p className="lede">
+          One email each Tuesday. Five picks — enforcement orders and incident filings — each a single line linking back to the record. A “Sponsored by” line runs at the bottom when a sponsor week is active.
+        </p>
+        <ul className="note" style={{ marginTop: "1rem", paddingLeft: "1.1rem" }}>
+          <li>No account. Unsubscribe by replying.</li>
+          <li>Test and disposable addresses are refused.</li>
+          <li>The list is stored here and, when configured, added to the Resend audience segment.</li>
+        </ul>
+        <div className="panel" style={{ marginTop: "1.2rem" }}>
+          <NewsletterForm />
+        </div>
+      </div>
+    </div>
+  );
+}
