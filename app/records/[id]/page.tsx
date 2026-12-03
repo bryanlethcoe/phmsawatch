@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { getDataset } from "@/lib/data";
+import { EnforcementPdfLink } from "@/components/pdf-link";
+import { getRecord } from "@/lib/data";
+import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
 import { cfrHref, operatorHref } from "@/lib/records";
-import type { PhmsaRecord } from "@/lib/types";
+import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const dataset = await getDataset();
-  const record = dataset.records.find((item) => item.case_or_report_id === safeDecode(id));
+  const record = await getRecord(safeDecode(id));
   if (!record) return { title: "Record not found" };
   return {
     title: record.title,
@@ -31,9 +32,10 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
 
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const dataset = await getDataset();
-  const record = dataset.records.find((item) => item.case_or_report_id === safeDecode(id));
+  const record = await getRecord(safeDecode(id));
   if (!record) notFound();
+
+  const documents = record.record_type === "enforcement" ? await loadCaseDocuments(record.case_or_report_id) : null;
 
   return (
     <div className="page">
@@ -55,7 +57,14 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
         <dl className="facts">
           <Fact term="Case or report number">
-            <span className="mono">{record.case_or_report_id}</span>
+            {record.record_type === "enforcement" ? (
+              <EnforcementPdfLink cpf={record.case_or_report_id} pdfUrl={documents?.pdfUrl ?? record.pdf_url}>
+                <span className="mono">{record.case_or_report_id}</span>
+                <span>PDF ↗</span>
+              </EnforcementPdfLink>
+            ) : (
+              <span className="mono">{record.case_or_report_id}</span>
+            )}
           </Fact>
           <Fact term="Date">
             <time dateTime={record.date ?? undefined}>{formatDate(record.date)}</time>
@@ -118,6 +127,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           </div>
         ) : null}
 
+        {documents ? <DocumentList documents={documents.documents} casePageUrl={documents.casePageUrl} /> : null}
+
         <p className="source-line">
           {isHttpUrl(record.source_url) ? (
             <a href={record.source_url ?? undefined} rel="noopener noreferrer">
@@ -139,6 +150,40 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       </div>
     </div>
   );
+}
+
+function DocumentList({ documents, casePageUrl }: { documents: EnforcementDocument[]; casePageUrl: string }) {
+  return (
+    <section className="documents" aria-labelledby="phmsa-docs">
+      <h2 id="phmsa-docs">Official PHMSA Documents (PDF)</h2>
+      {documents.length > 0 ? (
+        <ul className="doc-list">
+          {documents.map((document) => (
+            <li key={document.url}>
+              <a href={document.url} target="_blank" rel="noopener noreferrer">
+                {document.label} PDF ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="note">PHMSA has not posted a PDF for this case yet.</p>
+      )}
+      <p className="note">
+        <a href={casePageUrl} target="_blank" rel="noopener noreferrer">
+          PHMSA case page ↗
+        </a>
+      </p>
+    </section>
+  );
+}
+
+async function loadCaseDocuments(cpf: string): Promise<{ pdfUrl: string | null; documents: EnforcementDocument[]; casePageUrl: string }> {
+  try {
+    return await resolveEnforcementPdf(cpf);
+  } catch {
+    return { pdfUrl: null, documents: [], casePageUrl: phmsaCasePageUrl(cpf) };
+  }
 }
 
 function Related({ record }: { record: PhmsaRecord }) {

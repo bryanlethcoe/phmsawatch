@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnforcementPdfLink } from "@/components/pdf-link";
 import { formatDate, formatMoney, recordTypeLabel } from "@/lib/format";
 import { recordHref } from "@/lib/records";
 import type { PhmsaRecord } from "@/lib/types";
@@ -20,27 +21,30 @@ export function RecordList({ records, empty = "No filings match." }: { records: 
               ? `${formatMoney(record.property_damage)} damage`
               : null;
         return (
-          <li key={record.case_or_report_id}>
-            <Link href={recordHref(record)} className={`docket-row ${record.record_type}`}>
-              <div className="docket-kicker">
-                <span>
-                  {recordTypeLabel(record.record_type)}
-                  {record.case_type ? ` · ${record.case_type}` : record.cause ? ` · ${record.cause}` : ""}
-                </span>
-                <time dateTime={record.date ?? undefined}>{formatDate(record.date)}</time>
-              </div>
-              <div className="docket-title">{record.title}</div>
-              <div className="docket-meta">
-                <span className="mono">{record.case_or_report_id}</span>
-                {" · "}
-                {record.system_type ?? "System not listed"}
-                {where ? ` · ${where}` : ""}
-                {record.status ? ` · ${record.status}` : ""}
-                {penalty ? ` · ${penalty}` : ""}
-                {" · "}
-                <span>OpID {record.opid}</span>
-              </div>
-            </Link>
+          <li key={record.case_or_report_id} className={`docket-card ${record.record_type}`}>
+            <div className="docket-kicker">
+              <span>
+                {recordTypeLabel(record.record_type)}
+                {record.case_type ? ` · ${record.case_type}` : record.cause ? ` · ${record.cause}` : ""}
+              </span>
+              <time dateTime={record.date ?? undefined}>{formatDate(record.date)}</time>
+            </div>
+            <div className="docket-title">
+              <Link href={recordHref(record)}>{record.title}</Link>
+            </div>
+            <div className="docket-meta">
+              <span className="mono">{record.case_or_report_id}</span>
+              {record.record_type === "enforcement" ? (
+                <EnforcementPdfLink cpf={record.case_or_report_id} pdfUrl={record.pdf_url} />
+              ) : null}
+              {" · "}
+              {record.system_type ?? "System not listed"}
+              {where ? ` · ${where}` : ""}
+              {record.status ? ` · ${record.status}` : ""}
+              {penalty ? ` · ${penalty}` : ""}
+              {" · "}
+              <span>OpID {record.opid}</span>
+            </div>
           </li>
         );
       })}

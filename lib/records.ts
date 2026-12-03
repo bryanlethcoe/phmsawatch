@@ -49,6 +49,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
   return {
     opid,
     operator_name: operator,
+    // Blank Pipeline_Type in the PHMSA raw file arrives as null and stays null.
     system_type: asString(input.system_type),
     pipeline_type_raw: asString(input.pipeline_type_raw),
     state: asString(input.state),
@@ -101,7 +102,7 @@ export function compareRecordsByDate(a: PhmsaRecord, b: PhmsaRecord): number {
 }
 
 export function emptyFilters(): SearchFilters {
-  return { q: "", recordType: "all", systemType: "", cfr: "", location: "" };
+  return { q: "", recordType: "all", systemType: "", cfr: "", location: "", year: "" };
 }
 
 export function parseSearchFilters(params: URLSearchParams | Record<string, string | string[] | undefined>): SearchFilters {
@@ -114,19 +115,32 @@ export function parseSearchFilters(params: URLSearchParams | Record<string, stri
 
   const type = read("type");
   const system = read("system");
+  const year = read("year");
   return {
     q: read("q").slice(0, 200),
     recordType: type === "enforcement" || type === "incident" ? type : "all",
     systemType: isSystemType(system) ? system : "",
     cfr: read("cfr").slice(0, 80),
     location: read("loc").slice(0, 40),
+    year: /^(19|20)\d{2}$/.test(year) ? year : "",
   };
 }
 
 export function hasActiveFilters(filters: SearchFilters): boolean {
   return Boolean(
-    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location,
+    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location || filters.year,
   );
+}
+
+export function filterQuery(filters: SearchFilters): Record<string, string> {
+  const query: Record<string, string> = {};
+  if (filters.q) query.q = filters.q;
+  if (filters.recordType !== "all") query.type = filters.recordType;
+  if (filters.systemType) query.system = filters.systemType;
+  if (filters.cfr) query.cfr = filters.cfr;
+  if (filters.location) query.loc = filters.location;
+  if (filters.year) query.year = filters.year;
+  return query;
 }
 
 export function filterRecords(records: PhmsaRecord[], filters: SearchFilters): PhmsaRecord[] {
@@ -147,6 +161,7 @@ export function filterRecords(records: PhmsaRecord[], filters: SearchFilters): P
         const region = (record.region ?? "").toLowerCase();
         if (state !== location && region !== location) return false;
       }
+      if (filters.year && (record.date ?? "").slice(0, 4) !== filters.year) return false;
       if (q) {
         const haystack = [
           record.operator_name,
@@ -190,6 +205,15 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     operators: operators.size,
     proposed_penalty: proposed,
   };
+}
+
+export function collectYears(records: PhmsaRecord[]): number[] {
+  const years = new Set<number>();
+  for (const record of records) {
+    const year = Number((record.date ?? "").slice(0, 4));
+    if (Number.isInteger(year) && year >= 1900 && year <= 2100) years.add(year);
+  }
+  return [...years].sort((a, b) => b - a);
 }
 
 export function collectLocations(records: PhmsaRecord[]): { regions: string[]; states: string[] } {

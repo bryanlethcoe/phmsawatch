@@ -38,16 +38,45 @@ CREATE TABLE IF NOT EXISTS entries (
   fatalities INTEGER,
   injuries INTEGER,
   property_damage NUMERIC,
+  pdf_url TEXT,
+  pdf_documents JSONB,
+  pdf_checked_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Existing databases: CREATE TABLE IF NOT EXISTS will not add new columns.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_url TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_documents JSONB;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_checked_at TIMESTAMPTZ;
+
+-- record_type is the docket "type". pipeline_type_raw is PHMSA's Pipeline_Type.
+CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);
 CREATE INDEX IF NOT EXISTS entries_record_type_date_idx ON entries (record_type, event_date DESC);
 CREATE INDEX IF NOT EXISTS entries_opid_idx ON entries (opid);
+CREATE INDEX IF NOT EXISTS entries_event_date_idx ON entries (event_date DESC);
+CREATE INDEX IF NOT EXISTS entries_pipeline_type_idx ON entries (pipeline_type_raw);
 CREATE INDEX IF NOT EXISTS entries_system_type_idx ON entries (system_type);
+CREATE INDEX IF NOT EXISTS entries_status_idx ON entries (status);
 CREATE INDEX IF NOT EXISTS entries_state_idx ON entries (state);
 CREATE INDEX IF NOT EXISTS entries_region_idx ON entries (region);
+CREATE INDEX IF NOT EXISTS entries_operator_name_idx ON entries (operator_name);
+CREATE INDEX IF NOT EXISTS entries_event_year_idx ON entries (((EXTRACT(YEAR FROM event_date))::int));
 CREATE INDEX IF NOT EXISTS entries_cfr_idx ON entries USING GIN (cfr_sections);
+
+-- Contains-search indexes. Skip quietly when pg_trgm is not available.
+DO $$
+BEGIN
+  CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_operator_name_trgm_idx ON entries USING GIN (operator_name gin_trgm_ops)';
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_title_trgm_idx ON entries USING GIN (title gin_trgm_ops)';
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_case_id_trgm_idx ON entries USING GIN (case_or_report_id gin_trgm_ops)';
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_city_trgm_idx ON entries USING GIN (city gin_trgm_ops)';
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_opid_trgm_idx ON entries USING GIN (opid gin_trgm_ops)';
+  EXECUTE 'CREATE INDEX IF NOT EXISTS entries_status_trgm_idx ON entries USING GIN (status gin_trgm_ops)';
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'pg_trgm search indexes skipped: %', SQLERRM;
+END $$;
 
 CREATE TABLE IF NOT EXISTS submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

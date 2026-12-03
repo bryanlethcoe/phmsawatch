@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { SearchMissLogger } from "@/components/search-miss-logger";
-import { getDataset } from "@/lib/data";
+import { YearField } from "@/components/year-field";
+import { getHomeDocket } from "@/lib/data";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
-import { collectLocations, filterRecords, hasActiveFilters, parseSearchFilters, summarizeRecords } from "@/lib/records";
+import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { filterQuery, hasActiveFilters, parseSearchFilters } from "@/lib/records";
 import { absoluteUrl, siteName } from "@/lib/site";
 import { SYSTEM_TYPES } from "@/lib/types";
 
@@ -19,15 +22,13 @@ export default async function HomePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const filters = parseSearchFilters(await searchParams);
-  const dataset = await getDataset();
-  const filtered = filterRecords(dataset.records, filters);
-  const summary = summarizeRecords(dataset.records);
-  const locations = collectLocations(dataset.records);
+  const params = await searchParams;
+  const filters = parseSearchFilters(params);
+  const page = parsePage(params);
+  const docket = await getHomeDocket(filters, page);
+  const summary = docket.summary;
   const active = hasActiveFilters(filters);
-  const enforcement = filtered.filter((record) => record.record_type === "enforcement");
-  const incidents = filtered.filter((record) => record.record_type === "incident");
-  const mixed = filtered;
+  const query = filterQuery(filters);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -45,13 +46,11 @@ export default async function HomePage({
   return (
     <div className="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SearchMissLogger filters={filters} resultCount={filtered.length} />
+      <SearchMissLogger filters={filters} resultCount={docket.total} />
       <div className="wrap">
         <p className="kicker">Docket and incident file</p>
         <h1 className="page-title">Enforcement orders and incident filings, in one place.</h1>
-        <p className="lede">
-          Enforcement orders and incident filings for gas, hazardous liquid, and LNG.
-        </p>
+        <p className="lede">Enforcement orders and incident filings for gas, hazardous liquid, and LNG.</p>
 
         <dl className="metrics">
           <div>
@@ -94,49 +93,50 @@ export default async function HomePage({
               Filters
             </label>
             <div className="search-filters">
-            <label className="field-label" htmlFor="type">
-              Record type
-              <select id="type" className="select" name="type" defaultValue={filters.recordType}>
-                <option value="all">All</option>
-                <option value="enforcement">Enforcement</option>
-                <option value="incident">Incident</option>
-              </select>
-            </label>
-            <label className="field-label" htmlFor="system">
-              System type
-              <select id="system" className="select" name="system" defaultValue={filters.systemType}>
-                <option value="">All systems</option>
-                {SYSTEM_TYPES.map((system) => (
-                  <option key={system} value={system}>
-                    {system}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field-label" htmlFor="cfr">
-              49 CFR section
-              <input id="cfr" className="field" name="cfr" defaultValue={filters.cfr} placeholder="192.615" />
-            </label>
-            <label className="field-label" htmlFor="loc">
-              State / region
-              <select id="loc" className="select" name="loc" defaultValue={filters.location}>
-                <option value="">All states & regions</option>
-                <optgroup label="Region">
-                  {locations.regions.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
+              <label className="field-label" htmlFor="type">
+                Record type
+                <select id="type" className="select" name="type" defaultValue={filters.recordType}>
+                  <option value="all">All</option>
+                  <option value="enforcement">Enforcement</option>
+                  <option value="incident">Incident</option>
+                </select>
+              </label>
+              <label className="field-label" htmlFor="system">
+                System type
+                <select id="system" className="select" name="system" defaultValue={filters.systemType}>
+                  <option value="">All systems</option>
+                  {SYSTEM_TYPES.map((system) => (
+                    <option key={system} value={system}>
+                      {system}
                     </option>
                   ))}
-                </optgroup>
-                <optgroup label="State">
-                  {locations.states.map((state) => (
-                    <option key={state} value={state}>
-                      {state}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-            </label>
+                </select>
+              </label>
+              <YearField id="year" years={docket.years} value={filters.year} />
+              <label className="field-label" htmlFor="cfr">
+                49 CFR section
+                <input id="cfr" className="field" name="cfr" defaultValue={filters.cfr} placeholder="192.615" />
+              </label>
+              <label className="field-label" htmlFor="loc">
+                State / region
+                <select id="loc" className="select" name="loc" defaultValue={filters.location}>
+                  <option value="">All states & regions</option>
+                  <optgroup label="Region">
+                    {docket.locations.regions.map((region) => (
+                      <option key={region} value={region}>
+                        {region}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="State">
+                    {docket.locations.states.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </label>
             </div>
           </div>
           {active ? (
@@ -146,49 +146,24 @@ export default async function HomePage({
           ) : null}
         </form>
 
-        {active || filters.recordType !== "all" ? (
-          <section aria-labelledby="results-heading">
-            <div className="section-head">
-              <h2 id="results-heading">{filtered.length === 0 ? "No matching filings" : "Matching filings"}</h2>
-              <span className="count">{filtered.length}</span>
-            </div>
-            <RecordList records={filtered} empty="Nothing in the current dataset matches those filters." />
-          </section>
-        ) : (
-          <>
-            <section className="home-latest" aria-labelledby="latest-heading">
-              <div className="section-head">
-                <h2 id="latest-heading">Latest filings</h2>
-                <span className="count">{mixed.length}</span>
-              </div>
-              <RecordList records={mixed.slice(0, 12)} />
-              <p className="note" style={{ marginTop: "0.7rem" }}>
-                <Link href="/?type=enforcement">All {enforcement.length} enforcement actions</Link>
-                {" · "}
-                <Link href="/?type=incident">All {incidents.length} incident filings</Link>
-              </p>
-            </section>
-            <div className="home-columns">
-              <section aria-labelledby="enforcement-heading">
-                <div className="section-head">
-                  <h2 id="enforcement-heading">Latest enforcement</h2>
-                  <span className="count">{enforcement.length}</span>
-                </div>
-                <RecordList records={enforcement} />
-              </section>
-              <section aria-labelledby="incident-heading">
-                <div className="section-head">
-                  <h2 id="incident-heading">Latest incidents</h2>
-                  <span className="count">{incidents.length}</span>
-                </div>
-                <RecordList records={incidents} />
-              </section>
-            </div>
-          </>
-        )}
+        <section aria-labelledby="results-heading">
+          <div className="section-head">
+            <h2 id="results-heading">{docket.total === 0 ? "No matching filings" : active ? "Matching filings" : "Latest filings"}</h2>
+            <span className="count">{formatNumber(docket.total)}</span>
+          </div>
+          <RecordList records={docket.records} empty="Nothing in the current dataset matches those filters." />
+          <Pager page={docket.page} pageSize={PAGE_SIZE} total={docket.total} hrefFor={(next) => pageHref("/", query, next)} />
+          {!active ? (
+            <p className="note" style={{ marginTop: "0.7rem" }}>
+              <Link href="/?type=enforcement">All {formatNumber(summary.enforcement)} enforcement actions</Link>
+              {" · "}
+              <Link href="/?type=incident">All {formatNumber(summary.incident)} incident filings</Link>
+            </p>
+          ) : null}
+        </section>
 
         <p className="source-line">
-          {dataset.source === "postgres"
+          {docket.source === "postgres"
             ? "Reading the live database."
             : "Reading the bundled public dataset. Connect DATABASE_URL and run the seed to switch this view to Postgres."}{" "}
           Enforcement source data as of 12/02/2026; incident files as of 2026-11-30.

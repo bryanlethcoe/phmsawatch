@@ -1,40 +1,323 @@
+import { cache } from "react";
 import {
   canQueryDatabase,
   databaseConfigured,
+  ensureSchemaOnce,
+  ENTRY_SELECT_LIST,
   logError,
   markDatabaseDown,
   query,
   rowToRecord,
   type EntryRow,
 } from "@/lib/db";
+import { PAGE_SIZE, slicePage } from "@/lib/paging";
+import {
+  buildCfrIndex,
+  buildOperators,
+  cfrPart,
+  collectLocations,
+  collectYears,
+  compareRecordsByDate,
+  emptyFilters,
+  filterRecords,
+  findCfrSection,
+  recordsForOperator,
+  sectionSlug,
+  summarizeRecords,
+} from "@/lib/records";
 import { loadSeed } from "@/lib/seed";
-import type { AdminStats, LiveStats, PhmsaRecord, SeedMeta, SponsorWeek } from "@/lib/types";
+import type {
+  AdminStats,
+  CfrSectionSummary,
+  DatasetSummary,
+  LiveStats,
+  OperatorSummary,
+  PhmsaRecord,
+  SearchFilters,
+  SponsorWeek,
+} from "@/lib/types";
 
-export interface Dataset {
+const SITEMAP_RECORDS = 1_400;
+const SITEMAP_OPERATORS = 350;
+const SITEMAP_SECTIONS = 200;
+
+export interface DocketPage {
   records: PhmsaRecord[];
+  total: number;
+  page: number;
   source: "postgres" | "seed";
-  meta: SeedMeta;
 }
 
-export async function getDataset(): Promise<Dataset> {
-  const seed = loadSeed();
-  if (!canQueryDatabase()) {
-    return { records: seed.records, source: "seed", meta: seed.meta };
-  }
-  try {
-    const rows = await query<EntryRow>(
-      `SELECT * FROM entries ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC`,
-    );
-    const records = rows.map(rowToRecord).filter((record): record is PhmsaRecord => record != null);
-    if (records.length === 0) {
-      return { records: seed.records, source: "seed", meta: seed.meta };
+export interface HomeDocket extends DocketPage {
+  summary: DatasetSummary;
+  years: number[];
+  locations: { regions: string[]; states: string[] };
+}
+
+export interface OperatorDirectory {
+  operators: OperatorSummary[];
+  total: number;
+  page: number;
+  query: string;
+  source: "postgres" | "seed";
+}
+
+export interface OperatorPageData {
+  operator: OperatorSummary;
+  enforcement: PhmsaRecord[];
+  incidents: PhmsaRecord[];
+  enforcementTotal: number;
+  incidentTotal: number;
+  proposedPenalty: number;
+  sections: string[];
+  years: number[];
+  page: number;
+  source: "postgres" | "seed";
+}
+
+export interface CfrIndexPage {
+  top: CfrSectionSummary[];
+  sections: CfrSectionSummary[];
+  total: number;
+  page: number;
+  source: "postgres" | "seed";
+}
+
+export interface CfrSectionPageData {
+  section: CfrSectionSummary;
+  records: PhmsaRecord[];
+  total: number;
+  page: number;
+  years: number[];
+  source: "postgres" | "seed";
+}
+
+export interface SitemapSlice {
+  records: { id: string; date: string | null }[];
+  operators: { opid: string; latest: string | null }[];
+  sections: string[];
+}
+
+interface DocketScope {
+  opid?: string;
+  cfrSection?: string;
+  recordType?: "enforcement" | "incident";
+}
+
+interface OperatorSqlRow {
+  opid: string;
+  operator_name: string;
+  record_count: number;
+  enforcement_count: number;
+  incident_count: number;
+  proposed_penalty: number;
+  system_types: string[] | null;
+  states: string[] | null;
+  regions: string[] | null;
+  latest_date: string | null;
+  years?: unknown;
+}
+
+interface CfrSqlRow {
+  section: string;
+  count: number;
+  operator_count: number;
+  proposed_penalty: number;
+}
+
+const HOME_SUMMARY_SQL = `
+  SELECT
+    count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement,
+    count(*) FILTER (WHERE record_type = 'incident')::int AS incident,
+    count(DISTINCT opid)::int AS operators,
+    COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years,
+    COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
+    COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions
+  FROM entries
+`;
+
+const OPERATOR_SQL = `
+  SELECT
+    opid,
+    MODE() WITHIN GROUP (ORDER BY operator_name) AS operator_name,
+    count(*)::int AS record_count,
+    count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement_count,
+    count(*) FILTER (WHERE record_type = 'incident')::int AS incident_count,
+    COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(ARRAY_AGG(DISTINCT system_type) FILTER (WHERE system_type IS NOT NULL AND btrim(system_type) <> ''), '{}') AS system_types,
+    COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
+    COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions,
+    MAX(event_date)::text AS latest_date,
+    COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years
+  FROM entries
+  WHERE opid = $1
+  GROUP BY opid
+`;
+
+const CFR_AGG = `
+  SELECT
+    cited.section AS section,
+    count(*)::int AS count,
+    count(DISTINCT e.opid)::int AS operator_count,
+    COALESCE(SUM(e.proposed_penalty), 0)::float8 AS proposed_penalty
+  FROM entries e
+  CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
+  WHERE e.record_type = 'enforcement' AND cited.section <> ''
+  GROUP BY cited.section
+`;
+
+export const getHomeDocket = cache(async (filters: SearchFilters, page: number): Promise<HomeDocket> => {
+  const live = await readDatabase("getHomeDocket", () => queryHome(filters, page));
+  return live ?? seedHome(filters, page);
+});
+
+export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> => {
+  if (canQueryDatabase()) {
+    try {
+      await ensureSchemaOnce();
+      const rows = await query<EntryRow>(`SELECT ${ENTRY_SELECT_LIST} FROM entries WHERE case_or_report_id = $1`, [id]);
+      const record = rows[0] ? rowToRecord(rows[0]) : null;
+      if (record) return record;
+      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+      if ((counts[0]?.n ?? 0) > 0) return null;
+    } catch (error) {
+      markDatabaseDown();
+      await logError("getRecord", error, { id });
     }
-    return { records, source: "postgres", meta: seed.meta };
-  } catch (error) {
-    markDatabaseDown();
-    await logError("getDataset", error);
-    return { records: seed.records, source: "seed", meta: seed.meta };
   }
+  return loadSeed().records.find((item) => item.case_or_report_id === id) ?? null;
+});
+
+export const getOperatorDirectory = cache(async (q: string, page: number): Promise<OperatorDirectory> => {
+  const live = await readDatabase("getOperatorDirectory", () => queryOperatorDirectory(q, page));
+  return live ?? seedOperatorDirectory(q, page);
+});
+
+export const getOperatorPage = cache(async (opid: string, year: string, page: number): Promise<OperatorPageData | null> => {
+  if (canQueryDatabase()) {
+    try {
+      await ensureSchemaOnce();
+      const summaries = await query<OperatorSqlRow>(OPERATOR_SQL, [opid]);
+      const summary = summaries[0];
+      if (summary) return await queryOperatorPage(summary, opid, year, page);
+      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+      if ((counts[0]?.n ?? 0) > 0) return null;
+    } catch (error) {
+      markDatabaseDown();
+      await logError("getOperatorPage", error, { opid });
+    }
+  }
+  return seedOperatorPage(opid, year, page);
+});
+
+export const getCfrIndex = cache(async (page: number): Promise<CfrIndexPage> => {
+  const live = await readDatabase("getCfrIndex", () => queryCfrIndex(page));
+  return live ?? seedCfrIndex(page);
+});
+
+export const getCfrSectionPage = cache(async (param: string, year: string, page: number): Promise<CfrSectionPageData | null> => {
+  if (canQueryDatabase()) {
+    try {
+      await ensureSchemaOnce();
+      const names = await query<{ section: string }>(
+        `SELECT DISTINCT cited.section AS section
+         FROM entries e
+         CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
+         WHERE e.record_type = 'enforcement' AND cited.section <> ''`,
+      );
+      if (names.length > 0) {
+        const match = findCfrSection(
+          names.map((row) => ({
+            section: row.section,
+            part: cfrPart(row.section),
+            slug: sectionSlug(row.section),
+            count: 0,
+            proposed_penalty: 0,
+            operator_count: 0,
+          })),
+          param,
+        );
+        if (!match) return null;
+        return await queryCfrSection(match.section, year, page);
+      }
+      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+      if ((counts[0]?.n ?? 0) > 0) return null;
+    } catch (error) {
+      markDatabaseDown();
+      await logError("getCfrSectionPage", error, { param });
+    }
+  }
+  return seedCfrSection(param, year, page);
+});
+
+export async function getDigestRecords(): Promise<PhmsaRecord[]> {
+  const live = await readDatabase("getDigestRecords", async () => {
+    const rows = await query<EntryRow>(
+      `SELECT ${ENTRY_SELECT_LIST} FROM (
+         (SELECT ${ENTRY_SELECT_LIST} FROM entries WHERE record_type = 'enforcement'
+          ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC LIMIT 12)
+         UNION ALL
+         (SELECT ${ENTRY_SELECT_LIST} FROM entries WHERE record_type = 'incident'
+          ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC LIMIT 12)
+       ) recent`,
+    );
+    const records = mapRows(rows);
+    return records.length > 0 ? records : null;
+  });
+  return live ?? loadSeed().records;
+}
+
+export async function getSitemapSlice(): Promise<SitemapSlice> {
+  const live = await readDatabase("getSitemapSlice", async () => {
+    const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+    if ((counts[0]?.n ?? 0) === 0) return null;
+    const [records, operators, sections] = await Promise.all([
+      query<{ case_or_report_id: string; event_date: string | null }>(
+        `SELECT case_or_report_id, event_date::text AS event_date
+         FROM entries
+         ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC
+         LIMIT ${SITEMAP_RECORDS}`,
+      ),
+      query<{ opid: string; latest: string | null }>(
+        `SELECT opid, MAX(event_date)::text AS latest
+         FROM entries
+         GROUP BY opid
+         ORDER BY MAX(event_date) DESC NULLS LAST, opid ASC
+         LIMIT ${SITEMAP_OPERATORS}`,
+      ),
+      query<{ section: string }>(
+        `SELECT cited.section AS section
+         FROM entries e
+         CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
+         WHERE e.record_type = 'enforcement' AND cited.section <> ''
+         GROUP BY cited.section
+         ORDER BY count(*) DESC, cited.section ASC
+         LIMIT ${SITEMAP_SECTIONS}`,
+      ),
+    ]);
+    return {
+      records: records.map((row) => ({ id: row.case_or_report_id, date: row.event_date })),
+      operators: operators.map((row) => ({ opid: row.opid, latest: row.latest })),
+      sections: sections.map((row) => row.section),
+    };
+  });
+  if (live) return live;
+
+  const seed = loadSeed().records;
+  return {
+    records: [...seed]
+      .sort(compareRecordsByDate)
+      .slice(0, SITEMAP_RECORDS)
+      .map((record) => ({ id: record.case_or_report_id, date: record.date })),
+    operators: [...buildOperators(seed)]
+      .sort((a, b) => (b.latest_date ?? "").localeCompare(a.latest_date ?? "") || a.opid.localeCompare(b.opid))
+      .slice(0, SITEMAP_OPERATORS)
+      .map((operator) => ({ opid: operator.opid, latest: operator.latest_date })),
+    sections: buildCfrIndex(seed)
+      .slice(0, SITEMAP_SECTIONS)
+      .map((section) => section.section),
+  };
 }
 
 export async function getActiveSponsor(): Promise<SponsorWeek | null> {
@@ -133,4 +416,452 @@ export async function getAdminStats(): Promise<AdminStats> {
     recent_errors: row?.recent_errors ?? 0,
     generated_at: new Date().toISOString(),
   };
+}
+
+async function readDatabase<T>(source: string, fn: () => Promise<T | null>): Promise<T | null> {
+  if (!canQueryDatabase()) return null;
+  try {
+    await ensureSchemaOnce();
+    return await fn();
+  } catch (error) {
+    markDatabaseDown();
+    await logError(source, error);
+    return null;
+  }
+}
+
+async function queryHome(filters: SearchFilters, page: number): Promise<HomeDocket | null> {
+  const [totals, docket] = await Promise.all([
+    query<{
+      enforcement: number;
+      incident: number;
+      operators: number;
+      proposed_penalty: number;
+      years: unknown;
+      states: unknown;
+      regions: unknown;
+    }>(HOME_SUMMARY_SQL),
+    queryRecordPage(filters, page),
+  ]);
+  const row = totals[0];
+  const enforcement = asCount(row?.enforcement);
+  const incident = asCount(row?.incident);
+  if (enforcement + incident === 0) return null;
+  return {
+    source: "postgres",
+    summary: {
+      total: enforcement + incident,
+      enforcement,
+      incident,
+      operators: asCount(row?.operators),
+      proposed_penalty: asCount(row?.proposed_penalty),
+    },
+    years: numberList(row?.years),
+    locations: { regions: stringList(row?.regions), states: stringList(row?.states) },
+    records: docket.records,
+    total: docket.total,
+    page: docket.page,
+  };
+}
+
+async function queryOperatorDirectory(q: string, page: number): Promise<OperatorDirectory | null> {
+  const totals = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+  if ((totals[0]?.n ?? 0) === 0) return null;
+  const like = likeContains(q.trim());
+  const where = `
+    WHERE (
+      $1::text = ''
+      OR operator_name ILIKE $2 ESCAPE '!'
+      OR opid ILIKE $2 ESCAPE '!'
+      OR EXISTS (SELECT 1 FROM unnest(system_types) AS item WHERE item ILIKE $2 ESCAPE '!')
+      OR EXISTS (SELECT 1 FROM unnest(states) AS item WHERE item ILIKE $2 ESCAPE '!')
+      OR EXISTS (SELECT 1 FROM unnest(regions) AS item WHERE item ILIKE $2 ESCAPE '!')
+    )
+  `;
+  const params = [q.trim(), like];
+  const offset = (page - 1) * PAGE_SIZE;
+  const [counts, firstRows] = await Promise.all([
+    query<{ n: number }>(`SELECT count(*)::int AS n FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}`, params),
+    query<OperatorSqlRow>(
+      `SELECT * FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}
+       ORDER BY record_count DESC, proposed_penalty DESC, operator_name ASC
+       LIMIT ${PAGE_SIZE} OFFSET $3`,
+      [...params, offset],
+    ),
+  ]);
+  const total = counts[0]?.n ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = total === 0 ? 1 : Math.min(page, pageCount);
+  const rows =
+    safe === page
+      ? firstRows
+      : await query<OperatorSqlRow>(
+          `SELECT * FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}
+           ORDER BY record_count DESC, proposed_penalty DESC, operator_name ASC
+           LIMIT ${PAGE_SIZE} OFFSET $3`,
+          [...params, (safe - 1) * PAGE_SIZE],
+        );
+  return {
+    operators: rows.map(mapOperator),
+    total,
+    page: safe,
+    query: q.trim(),
+    source: "postgres",
+  };
+}
+
+const OPERATOR_DIRECTORY_SQL = `
+  SELECT
+    opid,
+    MODE() WITHIN GROUP (ORDER BY operator_name) AS operator_name,
+    count(*)::int AS record_count,
+    count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement_count,
+    count(*) FILTER (WHERE record_type = 'incident')::int AS incident_count,
+    COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(ARRAY_AGG(DISTINCT system_type) FILTER (WHERE system_type IS NOT NULL AND btrim(system_type) <> ''), '{}') AS system_types,
+    COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
+    COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions,
+    MAX(event_date)::text AS latest_date
+  FROM entries
+  GROUP BY opid
+`;
+
+async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: string, page: number): Promise<OperatorPageData> {
+  const filters: SearchFilters = { ...emptyFilters(), year };
+  const yearNumber = year ? Number(year) : null;
+  const load = (target: number) =>
+    Promise.all([
+      queryRecordPage(filters, target, { opid, recordType: "enforcement" }, false),
+      queryRecordPage(filters, target, { opid, recordType: "incident" }, false),
+    ]);
+  const [penaltyRows, sectionRows, first] = await Promise.all([
+    query<{ proposed: number }>(
+      `SELECT COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed
+       FROM entries
+       WHERE opid = $1 AND record_type = 'enforcement'
+         AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
+      [opid, yearNumber],
+    ),
+    query<{ section: string }>(
+      `SELECT DISTINCT cited.section AS section
+       FROM entries e
+       CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
+       WHERE e.opid = $1 AND e.record_type = 'enforcement' AND cited.section <> ''
+         AND ($2::int IS NULL OR (EXTRACT(YEAR FROM e.event_date))::int = $2)
+       ORDER BY cited.section`,
+      [opid, yearNumber],
+    ),
+    load(page),
+  ]);
+  let [enforcement, incidents] = first;
+  const pageCount = Math.max(1, Math.ceil(enforcement.total / PAGE_SIZE), Math.ceil(incidents.total / PAGE_SIZE));
+  const safe = Math.min(page, pageCount);
+  if (safe !== page) [enforcement, incidents] = await load(safe);
+  return {
+    operator: mapOperator(summary),
+    enforcement: enforcement.records,
+    incidents: incidents.records,
+    enforcementTotal: enforcement.total,
+    incidentTotal: incidents.total,
+    proposedPenalty: asCount(penaltyRows[0]?.proposed),
+    sections: sectionRows
+      .map((row) => row.section)
+      .filter((section) => section.trim().length > 0)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    years: numberList(summary.years),
+    page: safe,
+    source: "postgres",
+  };
+}
+
+async function queryCfrIndex(page: number): Promise<CfrIndexPage | null> {
+  const offset = (page - 1) * PAGE_SIZE;
+  const [totals, counts, topRows, firstPage] = await Promise.all([
+    query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`),
+    query<{ n: number }>(`SELECT count(*)::int AS n FROM (${CFR_AGG}) sections`),
+    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT 8`),
+    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT ${PAGE_SIZE} OFFSET $1`, [offset]),
+  ]);
+  if ((totals[0]?.n ?? 0) === 0) return null;
+  const total = counts[0]?.n ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = total === 0 ? 1 : Math.min(page, pageCount);
+  const pageRows =
+    safe === page
+      ? firstPage
+      : await query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT ${PAGE_SIZE} OFFSET $1`, [
+          (safe - 1) * PAGE_SIZE,
+        ]);
+  return {
+    top: topRows.map(toCfrSummary),
+    sections: pageRows.map(toCfrSummary),
+    total,
+    page: safe,
+    source: "postgres",
+  };
+}
+
+async function queryCfrSection(section: string, year: string, page: number): Promise<CfrSectionPageData> {
+  const filters: SearchFilters = { ...emptyFilters(), year, recordType: "enforcement" };
+  const yearNumber = year ? Number(year) : null;
+  const [docket, stats, yearRows] = await Promise.all([
+    queryRecordPage(filters, page, { cfrSection: section, recordType: "enforcement" }),
+    query<{ count: number; operator_count: number; proposed_penalty: number }>(
+      `SELECT count(*)::int AS count,
+              count(DISTINCT opid)::int AS operator_count,
+              COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty
+       FROM entries
+       WHERE record_type = 'enforcement'
+         AND cfr_sections @> jsonb_build_array($1::text)
+         AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
+      [section, yearNumber],
+    ),
+    query<{ years: unknown }>(
+      `SELECT COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years
+       FROM entries
+       WHERE record_type = 'enforcement' AND cfr_sections @> jsonb_build_array($1::text)`,
+      [section],
+    ),
+  ]);
+  const stat = stats[0];
+  return {
+    section: {
+      section,
+      part: cfrPart(section),
+      slug: sectionSlug(section),
+      count: asCount(stat?.count),
+      operator_count: asCount(stat?.operator_count),
+      proposed_penalty: asCount(stat?.proposed_penalty),
+    },
+    records: docket.records,
+    total: docket.total,
+    page: docket.page,
+    years: numberList(yearRows[0]?.years),
+    source: "postgres",
+  };
+}
+
+async function queryRecordPage(
+  filters: SearchFilters,
+  page: number,
+  scope: DocketScope = {},
+  clamp = true,
+): Promise<{ records: PhmsaRecord[]; total: number; page: number }> {
+  const { where, params } = buildDocketWhere(filters, scope);
+  const offset = (page - 1) * PAGE_SIZE;
+  const [counts, rows] = await Promise.all([
+    query<{ n: number }>(`SELECT count(*)::int AS n FROM entries ${where}`, params),
+    query<EntryRow>(
+      `SELECT ${ENTRY_SELECT_LIST} FROM entries ${where}
+       ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC
+       LIMIT ${PAGE_SIZE} OFFSET $${params.length + 1}`,
+      [...params, offset],
+    ),
+  ]);
+  const total = counts[0]?.n ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = total === 0 ? 1 : Math.min(page, pageCount);
+  if (clamp && safe !== page && total > 0) {
+    const corrected = await query<EntryRow>(
+      `SELECT ${ENTRY_SELECT_LIST} FROM entries ${where}
+       ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC
+       LIMIT ${PAGE_SIZE} OFFSET $${params.length + 1}`,
+      [...params, (safe - 1) * PAGE_SIZE],
+    );
+    return { records: mapRows(corrected), total, page: safe };
+  }
+  return { records: mapRows(rows), total, page: clamp ? safe : page };
+}
+
+function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: string; params: unknown[] } {
+  const params: unknown[] = [];
+  const parts: string[] = [];
+  const add = (value: unknown) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+
+  if (scope.opid) parts.push(`opid = ${add(scope.opid)}`);
+  if (scope.cfrSection) parts.push(`cfr_sections @> jsonb_build_array(${add(scope.cfrSection)}::text)`);
+
+  const recordType = scope.recordType ?? (filters.recordType !== "all" ? filters.recordType : "");
+  if (recordType) parts.push(`record_type = ${add(recordType)}`);
+  if (filters.systemType) parts.push(`system_type = ${add(filters.systemType)}`);
+  if (filters.location) {
+    const token = add(filters.location);
+    parts.push(`(LOWER(COALESCE(state, '')) = LOWER(${token}) OR LOWER(COALESCE(region, '')) = LOWER(${token}))`);
+  }
+  if (filters.year) parts.push(`(EXTRACT(YEAR FROM event_date))::int = ${add(Number(filters.year))}`);
+  if (filters.cfr && !scope.cfrSection) {
+    parts.push(
+      `EXISTS (
+         SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
+         WHERE cited.section ILIKE ${add(likeContains(filters.cfr))} ESCAPE '!'
+       )`,
+    );
+  }
+  if (filters.q) {
+    const token = add(likeContains(filters.q));
+    const columns = [
+      "operator_name",
+      "opid",
+      "case_or_report_id",
+      "title",
+      "COALESCE(summary, '')",
+      "COALESCE(city, '')",
+      "COALESCE(case_type, '')",
+      "COALESCE(cause, '')",
+      "COALESCE(commodity, '')",
+      "COALESCE(facility_name, '')",
+      "COALESCE(status, '')",
+      "COALESCE(system_type, '')",
+    ];
+    parts.push(`(${columns.map((column) => `${column} ILIKE ${token} ESCAPE '!'`).join(" OR ")})`);
+  }
+
+  return { where: parts.length ? `WHERE ${parts.join(" AND ")}` : "", params };
+}
+
+function seedHome(filters: SearchFilters, page: number): HomeDocket {
+  const records = loadSeed().records;
+  const filtered = filterRecords(records, filters);
+  const paged = slicePage(filtered, page);
+  return {
+    source: "seed",
+    summary: summarizeRecords(records),
+    years: collectYears(records),
+    locations: collectLocations(records),
+    records: paged.items,
+    total: paged.total,
+    page: paged.page,
+  };
+}
+
+function seedOperatorDirectory(q: string, page: number): OperatorDirectory {
+  const needle = q.trim().toLowerCase();
+  const operators = buildOperators(loadSeed().records).filter((operator) => {
+    if (!needle) return true;
+    return [operator.operator_name, operator.opid, ...operator.system_types, ...operator.states, ...operator.regions]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  });
+  const paged = slicePage(operators, page);
+  return { operators: paged.items, total: paged.total, page: paged.page, query: q.trim(), source: "seed" };
+}
+
+function seedOperatorPage(opid: string, year: string, page: number): OperatorPageData | null {
+  const records = loadSeed().records;
+  const operator = buildOperators(records).find((item) => item.opid === opid);
+  if (!operator) return null;
+  const owned = recordsForOperator(records, opid);
+  const filtered = filterRecords(owned, { ...emptyFilters(), year });
+  const enforcementAll = filtered.filter((record) => record.record_type === "enforcement");
+  const incidentAll = filtered.filter((record) => record.record_type === "incident");
+  const pageCount = Math.max(1, Math.ceil(enforcementAll.length / PAGE_SIZE), Math.ceil(incidentAll.length / PAGE_SIZE));
+  const safe = Math.min(page, pageCount);
+  const start = (safe - 1) * PAGE_SIZE;
+  return {
+    operator,
+    enforcement: enforcementAll.slice(start, start + PAGE_SIZE),
+    incidents: incidentAll.slice(start, start + PAGE_SIZE),
+    enforcementTotal: enforcementAll.length,
+    incidentTotal: incidentAll.length,
+    proposedPenalty: enforcementAll.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
+    sections: [...new Set(enforcementAll.flatMap((record) => record.cfr_sections))].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    ),
+    years: collectYears(owned),
+    page: safe,
+    source: "seed",
+  };
+}
+
+function seedCfrIndex(page: number): CfrIndexPage {
+  const index = buildCfrIndex(loadSeed().records);
+  const paged = slicePage(index, page);
+  return { top: index.slice(0, 8), sections: paged.items, total: paged.total, page: paged.page, source: "seed" };
+}
+
+function seedCfrSection(param: string, year: string, page: number): CfrSectionPageData | null {
+  const records = loadSeed().records;
+  const match = findCfrSection(buildCfrIndex(records), param);
+  if (!match) return null;
+  const citing = filterRecords(
+    records.filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(match.section)),
+    { ...emptyFilters(), year, recordType: "enforcement" },
+  );
+  const paged = slicePage(citing, page);
+  const operators = new Set(citing.map((record) => record.opid));
+  return {
+    section: {
+      ...match,
+      count: citing.length,
+      operator_count: operators.size,
+      proposed_penalty: citing.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
+    },
+    records: paged.items,
+    total: paged.total,
+    page: paged.page,
+    years: collectYears(
+      records.filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(match.section)),
+    ),
+    source: "seed",
+  };
+}
+
+function mapRows(rows: EntryRow[]): PhmsaRecord[] {
+  return rows.map(rowToRecord).filter((record): record is PhmsaRecord => record != null);
+}
+
+function mapOperator(row: OperatorSqlRow): OperatorSummary {
+  return {
+    opid: row.opid,
+    operator_name: row.operator_name,
+    enforcement_count: asCount(row.enforcement_count),
+    incident_count: asCount(row.incident_count),
+    record_count: asCount(row.record_count),
+    proposed_penalty: asCount(row.proposed_penalty),
+    system_types: stringList(row.system_types),
+    states: stringList(row.states),
+    regions: stringList(row.regions),
+    latest_date: row.latest_date,
+  };
+}
+
+function toCfrSummary(row: CfrSqlRow): CfrSectionSummary {
+  return {
+    section: row.section,
+    part: cfrPart(row.section),
+    slug: sectionSlug(row.section),
+    count: asCount(row.count),
+    operator_count: asCount(row.operator_count),
+    proposed_penalty: asCount(row.proposed_penalty),
+  };
+}
+
+function asCount(value: unknown): number {
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function numberList(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  const years = new Set<number>();
+  for (const item of value) {
+    const year = typeof item === "number" ? item : Number(item);
+    if (Number.isInteger(year) && year >= 1900 && year <= 2100) years.add(year);
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((item): item is string => typeof item === "string" && item.trim().length > 0))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}
+
+function likeContains(value: string): string {
+  return `%${value.replace(/[!%_]/g, (char) => `!${char}`)}%`;
 }

@@ -100,6 +100,20 @@ export async function ensureSchema(): Promise<void> {
   markDatabaseUp();
 }
 
+let schemaReady: Promise<void> | null = null;
+
+/** Run the idempotent schema once per process before reads, so new columns exist before SELECT. */
+export function ensureSchemaOnce(): Promise<void> {
+  if (!databaseConfigured()) return Promise.resolve();
+  if (!schemaReady) {
+    schemaReady = ensureSchema().catch((error) => {
+      schemaReady = null;
+      throw error;
+    });
+  }
+  return schemaReady;
+}
+
 const ENTRY_COLUMNS = [
   "case_or_report_id",
   "record_type",
@@ -236,15 +250,102 @@ export async function promoteEntry(record: PhmsaRecord): Promise<"inserted" | "u
 }
 
 export async function seedFromFile(): Promise<{ upserted: number }> {
-  await ensureSchema();
   const { records } = loadSeed();
+  const result = await importEntries(records);
+  return { upserted: result.upserted };
+}
+
+const COLUMN_CASTS: Partial<Record<(typeof ENTRY_COLUMNS)[number], string>> = {
+  event_date: "date",
+  closed_date: "date",
+  latest_order_date: "date",
+  violation_categories: "jsonb",
+  cfr_sections: "jsonb",
+  proposed_penalty: "numeric",
+  assessed_penalty: "numeric",
+  collected_penalty: "numeric",
+  property_damage: "numeric",
+  fatalities: "int",
+  injuries: "int",
+};
+
+function batchUpsertSql(): string {
+  const names = ENTRY_COLUMNS.join(", ");
+  const args = ENTRY_COLUMNS.map((_, index) => `$${index + 1}::text[]`).join(", ");
+  const projected = ENTRY_COLUMNS.map((column) => {
+    const cast = COLUMN_CASTS[column];
+    return cast ? `t.${column}::${cast}` : `t.${column}`;
+  }).join(", ");
+  const updates = ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
+    .map((column) => `${column} = EXCLUDED.${column}`)
+    .join(", ");
+  return `INSERT INTO entries (${names})
+    SELECT ${projected}
+    FROM unnest(${args}) AS t(${names})
+    ON CONFLICT (case_or_report_id) DO UPDATE SET ${updates}, updated_at = now()`;
+}
+
+const BATCH_UPSERT = batchUpsertSql();
+
+function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number]): string | null {
+  switch (column) {
+    case "violation_categories":
+      return JSON.stringify(record.violation_categories ?? []);
+    case "cfr_sections":
+      return JSON.stringify(record.cfr_sections ?? []);
+    case "event_date":
+    case "closed_date":
+    case "latest_order_date": {
+      const value = record[column === "event_date" ? "date" : column];
+      return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+    }
+    case "proposed_penalty":
+    case "assessed_penalty":
+    case "collected_penalty":
+    case "fatalities":
+    case "injuries":
+    case "property_damage": {
+      const value = record[column];
+      return value == null ? null : String(value);
+    }
+    case "system_type":
+      return record.system_type;
+    default: {
+      const value = record[column as keyof PhmsaRecord];
+      if (value == null) return null;
+      return typeof value === "string" ? value : null;
+    }
+  }
+}
+
+function dedupeRecords(records: PhmsaRecord[]): PhmsaRecord[] {
+  const byId = new Map<string, PhmsaRecord>();
+  for (const record of records) byId.set(record.case_or_report_id, record);
+  return [...byId.values()];
+}
+
+/**
+ * Upsert a batch in one statement. PDF cache columns are left untouched on conflict.
+ * `replaceExisting` deletes every current row in the same transaction before the insert,
+ * so the first chunk of a full-archive load can drop the old unprefixed incident ids.
+ */
+export async function importEntries(
+  records: PhmsaRecord[],
+  options: { replaceExisting?: boolean } = {},
+): Promise<{ upserted: number; replaced: boolean }> {
+  await ensureSchema();
   const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
+  const deduped = dedupeRecords(records);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const record of records) {
-      await client.query(UPSERT_ENTRY, entryParams(record));
+    if (options.replaceExisting) {
+      await client.query("DELETE FROM entries");
+    }
+    if (deduped.length > 0) {
+      const arrays = ENTRY_COLUMNS.map((column) => deduped.map((record) => columnText(record, column)));
+      await client.query(BATCH_UPSERT, arrays);
     }
     await client.query("COMMIT");
     markDatabaseUp();
@@ -254,7 +355,7 @@ export async function seedFromFile(): Promise<{ upserted: number }> {
   } finally {
     client.release();
   }
-  return { upserted: records.length };
+  return { upserted: deduped.length, replaced: Boolean(options.replaceExisting) };
 }
 
 export interface EntryRow extends QueryResultRow {
@@ -292,6 +393,8 @@ export interface EntryRow extends QueryResultRow {
   fatalities: number | null;
   injuries: number | null;
   property_damage: number | null;
+  pdf_url?: string | null;
+  pdf_documents?: unknown;
 }
 
 export function rowToRecord(row: EntryRow): PhmsaRecord | null {
@@ -331,5 +434,22 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     fatalities: row.fatalities,
     injuries: row.injuries,
     property_damage: row.property_damage,
+    pdf_url: row.pdf_url ?? null,
+    pdf_documents: pdfDocumentsFromJson(row.pdf_documents),
   };
+}
+
+export const ENTRY_SELECT_LIST = `${ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
+
+function pdfDocumentsFromJson(value: unknown): { label: string; url: string }[] {
+  if (!Array.isArray(value)) return [];
+  const documents: { label: string; url: string }[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const label = "label" in item && typeof item.label === "string" ? item.label.trim() : "";
+    const url = "url" in item && typeof item.url === "string" ? item.url.trim() : "";
+    if (!label || !url) continue;
+    documents.push({ label, url });
+  }
+  return documents;
 }

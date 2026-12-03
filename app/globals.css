@@ -346,7 +346,7 @@ main {
 
 @media (min-width: 900px) {
   .search-filters {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   }
 }
 
@@ -440,8 +440,10 @@ main {
   border-top: 1px solid var(--color-ink);
 }
 
-.docket-row {
+.docket-row,
+.docket-card {
   display: block;
+  position: relative;
   padding: 0.65rem 0.2rem 0.7rem 0.7rem;
   border-bottom: 1px solid var(--color-line);
   border-left: 3px solid transparent;
@@ -449,16 +451,31 @@ main {
   color: inherit;
 }
 
-.docket-row.enforcement {
+.docket-row.enforcement,
+.docket-card.enforcement {
   border-left-color: var(--color-copper);
 }
 
-.docket-row.incident {
+.docket-row.incident,
+.docket-card.incident {
   border-left-color: var(--color-tide);
 }
 
-.docket-row:hover {
+.docket-row:hover,
+.docket-card:hover {
   background: rgba(255, 255, 255, 0.72);
+}
+
+.docket-card .docket-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.docket-card .docket-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
 .docket-kicker {
@@ -697,4 +714,120 @@ main {
   font-size: 1.8rem;
   font-weight: 500;
   letter-spacing: -0.03em;
+}
+
+.pdf-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-left: 0.35rem;
+  padding: 0.15rem 0.35rem;
+  color: var(--color-copper);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pdf-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.facts .pdf-link {
+  margin-left: 0;
+  padding-left: 0;
+  gap: 0.45rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.pager-status {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pager .button {
+  min-height: 2.75rem;
+  min-width: 6.5rem;
+}
+
+.button.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.inline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.inline-filters .field-label {
+  min-width: min(100%, 11rem);
+  flex: 1 1 11rem;
+}
+
+.inline-filters .button {
+  min-height: 2.75rem;
+}
+
+.documents {
+  margin-top: 1.4rem;
+  padding-top: 0.2rem;
+}
+
+.documents h2 {
+  margin: 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-ink);
+}
+
+.doc-list li {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.doc-list a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-tide);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
