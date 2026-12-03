@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { getDataset } from "@/lib/data";
-import { buildCfrIndex, buildOperators, cfrHref, operatorHref, recordHref } from "@/lib/records";
+import { getSitemapSlice } from "@/lib/data";
+import { cfrHref, operatorHref } from "@/lib/records";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+const SITEMAP_URL_CAP = 2_000;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const dataset = await getDataset();
   const now = new Date();
   const staticRoutes = ["/", "/operators", "/cfr", "/submit", "/sponsor", "/newsletter"].map((path) => ({
     url: absoluteUrl(path),
@@ -15,26 +16,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "/" ? 1 : 0.7,
   }));
 
-  const operators = buildOperators(dataset.records).map((operator) => ({
+  const slice = await getSitemapSlice();
+  const operators = slice.operators.map((operator) => ({
     url: absoluteUrl(operatorHref(operator.opid)),
-    lastModified: operator.latest_date ? new Date(operator.latest_date) : now,
+    lastModified: operator.latest ? new Date(operator.latest) : now,
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
 
-  const sections = buildCfrIndex(dataset.records).map((section) => ({
-    url: absoluteUrl(cfrHref(section.section)),
+  const sections = slice.sections.map((section) => ({
+    url: absoluteUrl(cfrHref(section)),
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: 0.5,
   }));
 
-  const records = dataset.records.map((record) => ({
-    url: absoluteUrl(recordHref(record)),
+  const room = Math.max(0, SITEMAP_URL_CAP - staticRoutes.length - operators.length - sections.length);
+  const records = slice.records.slice(0, room).map((record) => ({
+    url: absoluteUrl(`/records/${encodeURIComponent(record.id)}`),
     lastModified: record.date ? new Date(record.date) : now,
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...operators, ...sections, ...records];
+  return [...staticRoutes, ...operators, ...sections, ...records].slice(0, SITEMAP_URL_CAP);
 }

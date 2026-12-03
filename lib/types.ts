@@ -8,6 +8,12 @@ export const SYSTEM_TYPES = [
 export type SystemType = (typeof SYSTEM_TYPES)[number];
 export type RecordType = "enforcement" | "incident";
 
+/** One non-text PDF posted on a PHMSA enforcement case page. */
+export interface EnforcementDocument {
+  label: string;
+  url: string;
+}
+
 export interface PhmsaRecord {
   opid: string;
   operator_name: string;
@@ -43,6 +49,9 @@ export interface PhmsaRecord {
   fatalities: number | null;
   injuries: number | null;
   property_damage: number | null;
+  /** Cached direct PDF. Absent on seed rows and on records not yet checked. */
+  pdf_url?: string | null;
+  pdf_documents?: EnforcementDocument[];
 }
 
 export interface SeedMeta {
@@ -67,6 +76,8 @@ export interface SearchFilters {
   systemType: string;
   cfr: string;
   location: string;
+  /** Four-digit event year, or empty for every year. */
+  year: string;
 }
 
 export interface OperatorSummary {

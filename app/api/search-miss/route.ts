@@ -13,8 +13,17 @@ export async function POST(request: Request) {
       systemType: asString(filters.systemType).slice(0, 80),
       cfr: asString(filters.cfr).slice(0, 80),
       location: asString(filters.location).slice(0, 40),
+      year: asString(filters.year).slice(0, 4),
     };
-    const active = Boolean(queryText || compact.q || (compact.recordType && compact.recordType !== "all") || compact.systemType || compact.cfr || compact.location);
+    const active = Boolean(
+      queryText ||
+        compact.q ||
+        (compact.recordType && compact.recordType !== "all") ||
+        compact.systemType ||
+        compact.cfr ||
+        compact.location ||
+        compact.year,
+    );
     if (!active) return json({ error: "Nothing to log." }, 400);
 
     const unavailable = requireDatabase();

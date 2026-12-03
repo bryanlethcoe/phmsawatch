@@ -1,36 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DualPager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
-import { getDataset } from "@/lib/data";
-import { formatCompactMoney, formatMoney, safeDecode } from "@/lib/format";
-import { buildOperators, cfrHref, recordsForOperator } from "@/lib/records";
+import { YearField } from "@/components/year-field";
+import { getOperatorPage } from "@/lib/data";
+import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
+import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { cfrHref, parseSearchFilters } from "@/lib/records";
 
-export async function generateMetadata({ params }: { params: Promise<{ opid: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ opid: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
   const { opid } = await params;
-  const dataset = await getDataset();
-  const operator = buildOperators(dataset.records).find((item) => item.opid === safeDecode(opid));
+  const query = await searchParams;
+  const filters = parseSearchFilters(query);
+  const operator = await getOperatorPage(safeDecode(opid), filters.year, parsePage(query));
   if (!operator) return { title: "Operator not found" };
   return {
-    title: `${operator.operator_name} (OpID ${operator.opid})`,
-    description: `Enforcement history and incident filings for ${operator.operator_name}, PHMSA OpID ${operator.opid}.`,
-    alternates: { canonical: `/operators/${encodeURIComponent(operator.opid)}` },
+    title: `${operator.operator.operator_name} (OpID ${operator.operator.opid})`,
+    description: `Enforcement history and incident filings for ${operator.operator.operator_name}, PHMSA OpID ${operator.operator.opid}.`,
+    alternates: { canonical: `/operators/${encodeURIComponent(operator.operator.opid)}` },
   };
 }
 
-export default async function OperatorPage({ params }: { params: Promise<{ opid: string }> }) {
+export default async function OperatorPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ opid: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { opid: raw } = await params;
+  const query = await searchParams;
   const opid = safeDecode(raw);
-  const dataset = await getDataset();
-  const operator = buildOperators(dataset.records).find((item) => item.opid === opid);
-  if (!operator) notFound();
+  const filters = parseSearchFilters(query);
+  const data = await getOperatorPage(opid, filters.year, parsePage(query));
+  if (!data) notFound();
 
-  const records = recordsForOperator(dataset.records, opid);
-  const enforcement = records.filter((record) => record.record_type === "enforcement");
-  const incidents = records.filter((record) => record.record_type === "incident");
-  const sections = [...new Set(enforcement.flatMap((record) => record.cfr_sections))].sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
+  const operator = data.operator;
+  const yearQuery = filters.year ? { year: filters.year } : {};
 
   return (
     <div className="page">
@@ -43,10 +56,11 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
         <p className="kicker">OpID {operator.opid}</p>
         <h1 className="page-title">{operator.operator_name}</h1>
         <p className="lede">
-          {operator.enforcement_count} enforcement {operator.enforcement_count === 1 ? "case" : "cases"}
+          {formatNumber(data.enforcementTotal)} enforcement {data.enforcementTotal === 1 ? "case" : "cases"}
           {" · "}
-          {operator.incident_count} incident {operator.incident_count === 1 ? "filing" : "filings"}
-          {operator.proposed_penalty > 0 ? ` · ${formatCompactMoney(operator.proposed_penalty)} proposed` : ""}
+          {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
+          {data.proposedPenalty > 0 ? ` · ${formatCompactMoney(data.proposedPenalty)} proposed` : ""}
+          {filters.year ? ` · ${filters.year}` : ""}
         </p>
         <p className="note" style={{ marginTop: "0.45rem" }}>
           {operator.system_types.join(" · ") || "System not listed"}
@@ -54,12 +68,20 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
           {operator.states.length ? ` · ${operator.states.join(", ")}` : ""}
         </p>
 
-        {enforcement.length > 0 ? (
+        <form className="inline-filters" action={`/operators/${encodeURIComponent(operator.opid)}`} method="get">
+          <YearField id="operator-year" years={data.years} value={filters.year} />
+          <button className="button" type="submit">
+            Apply
+          </button>
+          {filters.year ? <Link href={`/operators/${encodeURIComponent(operator.opid)}`}>All years</Link> : null}
+        </form>
+
+        {data.enforcementTotal > 0 ? (
           <div style={{ marginTop: "1rem" }}>
             <p className="kicker">Cited 49 CFR sections</p>
-            {sections.length > 0 ? (
+            {data.sections.length > 0 ? (
               <ul className="chips">
-                {sections.map((section) => (
+                {data.sections.map((section) => (
                   <li key={section}>
                     <Link href={cfrHref(section)}>§{section}</Link>
                   </li>
@@ -75,18 +97,37 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
           <section aria-labelledby="enf-history">
             <div className="section-head">
               <h2 id="enf-history">Enforcement history</h2>
-              <span className="count">{formatMoney(operator.proposed_penalty)} proposed</span>
+              <span className="count">{formatMoney(data.proposedPenalty)} proposed</span>
             </div>
-            <RecordList records={enforcement} empty="No enforcement cases in the current dataset." />
+            <RecordList
+              records={data.enforcement}
+              empty={
+                data.enforcementTotal === 0
+                  ? "No enforcement cases in the current dataset."
+                  : "No enforcement cases on this page."
+              }
+            />
           </section>
           <section aria-labelledby="inc-history">
             <div className="section-head">
               <h2 id="inc-history">Incident / accident filings</h2>
-              <span className="count">{incidents.length}</span>
+              <span className="count">{formatNumber(data.incidentTotal)}</span>
             </div>
-            <RecordList records={incidents} empty="No incident filings in the current dataset." />
+            <RecordList
+              records={data.incidents}
+              empty={
+                data.incidentTotal === 0 ? "No incident filings in the current dataset." : "No incident filings on this page."
+              }
+            />
           </section>
         </div>
+        <DualPager
+          page={data.page}
+          pageSize={PAGE_SIZE}
+          enforcementTotal={data.enforcementTotal}
+          incidentTotal={data.incidentTotal}
+          hrefFor={(next) => pageHref(`/operators/${encodeURIComponent(operator.opid)}`, yearQuery, next)}
+        />
 
         <p className="source-line">
           Official sources:{" "}
