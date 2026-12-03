@@ -69,6 +69,7 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
     ``,
     `All filings: ${home}`,
     `Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.`,
+    `Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}`,
   ];
 
   const pickRows = picks
@@ -117,7 +118,8 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
             <tr>
               <td style="padding:8px 24px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#5c564c;">
                 <a href="${escapeHtml(home)}" style="color:#123f48;">Browse every filing</a><br/>
-                Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.
+                Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.<br/>
+                <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#5c564c;text-decoration:underline;">Unsubscribe</a>
               </td>
             </tr>
           </table>
