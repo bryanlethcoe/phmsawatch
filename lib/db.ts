@@ -97,6 +97,7 @@ export async function ensureSchema(): Promise<void> {
   if (!pool) throw new Error("DATABASE_URL is not configured");
   const sql = readFileSync(path.join(process.cwd(), "sql", "schema.sql"), "utf8");
   await pool.query(sql);
+  await pool.query("ALTER TABLE entries ADD COLUMN IF NOT EXISTS narrative TEXT");
   markDatabaseUp();
 }
 
@@ -131,6 +132,7 @@ const ENTRY_COLUMNS = [
   "latest_order_date",
   "title",
   "summary",
+  "narrative",
   "violation_categories",
   "cfr_sections",
   "notice_actions",
@@ -169,6 +171,7 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.latest_order_date,
     record.title,
     record.summary,
+    record.narrative ?? null,
     JSON.stringify(record.violation_categories),
     JSON.stringify(record.cfr_sections),
     record.notice_actions,
@@ -190,16 +193,25 @@ function entryParams(record: PhmsaRecord): unknown[] {
   ];
 }
 
+/** Assign every imported column on conflict. A blank narrative leaves the stored filing text in place. */
+function conflictAssignments(): string {
+  return ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
+    .map((column) => {
+      if (column === "narrative") {
+        return `narrative = CASE WHEN EXCLUDED.narrative IS NULL OR btrim(EXCLUDED.narrative) = '' THEN entries.narrative ELSE EXCLUDED.narrative END`;
+      }
+      return `${column} = EXCLUDED.${column}`;
+    })
+    .join(", ");
+}
+
 function upsertSql(): string {
   const columns = ENTRY_COLUMNS.join(", ");
   const values = ENTRY_COLUMNS.map((column, index) => {
     if (column === "violation_categories" || column === "cfr_sections") return `$${index + 1}::jsonb`;
     return `$${index + 1}`;
   }).join(", ");
-  const updates = ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
-    .map((column) => `${column} = EXCLUDED.${column}`)
-    .join(", ");
-  return `INSERT INTO entries (${columns}) VALUES (${values}) ON CONFLICT (case_or_report_id) DO UPDATE SET ${updates}, updated_at = now()`;
+  return `INSERT INTO entries (${columns}) VALUES (${values}) ON CONFLICT (case_or_report_id) DO UPDATE SET ${conflictAssignments()}, updated_at = now()`;
 }
 
 const UPSERT_ENTRY = upsertSql();
@@ -276,13 +288,10 @@ function batchUpsertSql(): string {
     const cast = COLUMN_CASTS[column];
     return cast ? `t.${column}::${cast}` : `t.${column}`;
   }).join(", ");
-  const updates = ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
-    .map((column) => `${column} = EXCLUDED.${column}`)
-    .join(", ");
   return `INSERT INTO entries (${names})
     SELECT ${projected}
     FROM unnest(${args}) AS t(${names})
-    ON CONFLICT (case_or_report_id) DO UPDATE SET ${updates}, updated_at = now()`;
+    ON CONFLICT (case_or_report_id) DO UPDATE SET ${conflictAssignments()}, updated_at = now()`;
 }
 
 const BATCH_UPSERT = batchUpsertSql();
@@ -375,6 +384,7 @@ export interface EntryRow extends QueryResultRow {
   latest_order_date: string | null;
   title: string;
   summary: string | null;
+  narrative?: string | null;
   violation_categories: string[] | null;
   cfr_sections: string[] | null;
   notice_actions: string | null;
@@ -416,6 +426,7 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     latest_order_date: row.latest_order_date,
     title: row.title,
     summary: row.summary ?? "",
+    narrative: row.narrative ?? null,
     violation_categories: row.violation_categories ?? [],
     cfr_sections: row.cfr_sections ?? [],
     notice_actions: row.notice_actions,
@@ -439,7 +450,13 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
   };
 }
 
-export const ENTRY_SELECT_LIST = `${ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
+/** List and pagination selects. Narrative text stays off these queries. */
+const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative");
+
+export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
+
+/** Record detail. Includes the operator narrative. */
+export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative`;
 
 function pdfDocumentsFromJson(value: unknown): { label: string; url: string }[] {
   if (!Array.isArray(value)) return [];

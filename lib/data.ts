@@ -3,6 +3,7 @@ import {
   canQueryDatabase,
   databaseConfigured,
   ensureSchemaOnce,
+  ENTRY_DETAIL_SELECT_LIST,
   ENTRY_SELECT_LIST,
   logError,
   markDatabaseDown,
@@ -176,7 +177,7 @@ export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> =
   if (canQueryDatabase()) {
     try {
       await ensureSchemaOnce();
-      const rows = await query<EntryRow>(`SELECT ${ENTRY_SELECT_LIST} FROM entries WHERE case_or_report_id = $1`, [id]);
+      const rows = await query<EntryRow>(`SELECT ${ENTRY_DETAIL_SELECT_LIST} FROM entries WHERE case_or_report_id = $1`, [id]);
       const record = rows[0] ? rowToRecord(rows[0]) : null;
       if (record) return record;
       const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);

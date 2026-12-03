@@ -831,3 +831,46 @@ main {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.narrative {
+  margin-top: 1.6rem;
+  max-width: 68ch;
+}
+
+.narrative h2 {
+  margin: 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.narrative-label {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.narrative-body {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.narrative-missing {
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 640px) {
+  .narrative-body {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+}

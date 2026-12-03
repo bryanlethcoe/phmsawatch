@@ -31,6 +31,8 @@ export interface PhmsaRecord {
   latest_order_date: string | null;
   title: string;
   summary: string;
+  /** Operator narrative from the PHMSA incident or accident filing. Omitted from list queries. */
+  narrative?: string | null;
   violation_categories: string[];
   cfr_sections: string[];
   notice_actions: string | null;

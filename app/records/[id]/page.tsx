@@ -129,6 +129,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
         {documents ? <DocumentList documents={documents.documents} casePageUrl={documents.casePageUrl} /> : null}
 
+        {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}
+
         <p className="source-line">
           {isHttpUrl(record.source_url) ? (
             <a href={record.source_url ?? undefined} rel="noopener noreferrer">
@@ -186,11 +188,25 @@ async function loadCaseDocuments(cpf: string): Promise<{ pdfUrl: string | null; 
   }
 }
 
+function IncidentNarrative({ narrative }: { narrative?: string | null }) {
+  const text = narrative?.trim() ?? "";
+  if (!text) {
+    return <p className="note narrative-missing">No narrative included in this PHMSA filing.</p>;
+  }
+  return (
+    <section className="narrative" aria-labelledby="incident-narrative">
+      <h2 id="incident-narrative">Incident Narrative</h2>
+      <p className="narrative-label">Operator narrative from the PHMSA filing.</p>
+      <div className="narrative-body">{text}</div>
+    </section>
+  );
+}
+
 function Related({ record }: { record: PhmsaRecord }) {
   return (
     <p className="note" style={{ marginTop: "0.8rem" }}>
       <Link href={operatorHref(record.opid)}>All filings for {record.operator_name}</Link>
-      {record.record_type === "incident" ? " · Incident narratives and contact fields are not republished here." : null}
+      {record.record_type === "incident" ? " · Preparer, authorizer, and local contact fields are not republished." : null}
     </p>
   );
 }
