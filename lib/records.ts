@@ -156,7 +156,7 @@ export function compareRecordsByDate(a: PhmsaRecord, b: PhmsaRecord): number {
 }
 
 export function emptyFilters(): SearchFilters {
-  return { q: "", recordType: "all", systemType: "", cfr: "", location: "", year: "", linked: false };
+  return { q: "", recordType: "all", systemType: "", cfr: "", location: "", year: "", linked: false, company: "" };
 }
 
 export function parseSearchFilters(params: URLSearchParams | Record<string, string | string[] | undefined>): SearchFilters {
@@ -170,6 +170,7 @@ export function parseSearchFilters(params: URLSearchParams | Record<string, stri
   const type = read("type");
   const system = read("system");
   const year = read("year");
+  const company = read("company").toLowerCase();
   return {
     q: read("q").slice(0, 200),
     recordType: type === "enforcement" || type === "incident" || type === "nrc" ? type : "all",
@@ -178,12 +179,20 @@ export function parseSearchFilters(params: URLSearchParams | Record<string, stri
     location: read("loc").slice(0, 40),
     year: /^(19|20)\d{2}$/.test(year) ? year : "",
     linked: read("linked") === "1",
+    company: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company) && company.length <= 80 ? company : "",
   };
 }
 
 export function hasActiveFilters(filters: SearchFilters): boolean {
   return Boolean(
-    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location || filters.year || filters.linked,
+    filters.q ||
+      filters.recordType !== "all" ||
+      filters.systemType ||
+      filters.cfr ||
+      filters.location ||
+      filters.year ||
+      filters.linked ||
+      filters.company,
   );
 }
 
@@ -196,7 +205,15 @@ export function filterQuery(filters: SearchFilters): Record<string, string> {
   if (filters.location) query.loc = filters.location;
   if (filters.year) query.year = filters.year;
   if (filters.linked) query.linked = "1";
+  if (filters.company) query.company = filters.company;
   return query;
+}
+
+/** Keep filings whose OpID is in the company family. Null means no company filter. */
+export function recordsInOpids(records: PhmsaRecord[], opids: string[] | null): PhmsaRecord[] {
+  if (!opids) return records;
+  const allowed = new Set(opids);
+  return records.filter((record) => allowed.has(record.opid));
 }
 
 export function filterRecords(records: PhmsaRecord[], filters: SearchFilters): PhmsaRecord[] {

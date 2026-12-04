@@ -140,6 +140,47 @@ export async function companySlugs(): Promise<string[]> {
   return families.map((family) => family.slug);
 }
 
+export interface CompanyChoice {
+  slug: string;
+  display_name: string;
+}
+
+export interface CompanyScope {
+  displayName: string;
+  opids: string[];
+  nameKeys: string[];
+}
+
+/** Names for the company filter. One catalog read. */
+export const companyChoices = cache(async (): Promise<CompanyChoice[]> => {
+  const { families } = await catalog();
+  return families
+    .filter((family) => family.members.some((member) => !member.excluded))
+    .map((family) => ({ slug: family.slug, display_name: family.display_name }))
+    .sort((a, b) => a.display_name.localeCompare(b.display_name));
+});
+
+/**
+ * OpIDs and NRC name keys for one company family.
+ * Null slug means no company filter. An unknown slug returns an empty scope.
+ */
+export const companyScope = cache(async (slug: string): Promise<CompanyScope | null> => {
+  const trimmed = slug.trim();
+  if (!trimmed) return null;
+  const { families } = await catalog();
+  const family = families.find((item) => item.slug === trimmed);
+  if (!family) return { displayName: "", opids: [], nameKeys: [] };
+  const members = family.members.filter((member) => !member.excluded);
+  const keys = new Set<string>();
+  const displayKey = companyKey(family.display_name);
+  if (displayKey) keys.add(displayKey);
+  for (const member of members) {
+    const key = companyKey(member.name);
+    if (key) keys.add(key);
+  }
+  return { displayName: family.display_name, opids: members.map((member) => member.opid), nameKeys: [...keys] };
+});
+
 async function familiesFromDatabase(): Promise<CompanyFamily[] | null> {
   if (!canQueryDatabase()) return null;
   try {

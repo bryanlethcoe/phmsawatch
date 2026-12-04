@@ -69,22 +69,22 @@ export async function nrcSeqnosPresent(seqnos: string[]): Promise<Set<string>> {
   return new Set(wanted.filter((id) => known.has(id)));
 }
 
-export async function listNrcForBrowse(filters: SearchFilters, limit: number): Promise<NrcReport[]> {
+export async function listNrcForBrowse(filters: SearchFilters, limit: number, nameKeys: string[] | null = null): Promise<NrcReport[]> {
   if (!nrcBrowseEligible(filters) || limit <= 0) return [];
   const stored = await nrcStored();
-  if (stored) return queryNrc(filters, limit);
-  return filterNrc(loadNrcSeed().records, filters).slice(0, limit);
+  if (stored) return queryNrc(filters, limit, nameKeys);
+  return filterNrc(loadNrcSeed().records, filters, nameKeys).slice(0, limit);
 }
 
-export async function countNrcForBrowse(filters: SearchFilters): Promise<number> {
+export async function countNrcForBrowse(filters: SearchFilters, nameKeys: string[] | null = null): Promise<number> {
   if (!nrcBrowseEligible(filters)) return 0;
   const stored = await nrcStored();
   if (stored) {
-    const { where, params } = nrcWhere(filters);
+    const { where, params } = nrcWhere(filters, nameKeys);
     const rows = await query<{ n: number }>(`SELECT count(*)::int AS n FROM nrc_reports ${where}`, params);
     return rows[0]?.n ?? 0;
   }
-  return filterNrc(loadNrcSeed().records, filters).length;
+  return filterNrc(loadNrcSeed().records, filters, nameKeys).length;
 }
 
 export async function nrcBrowseFacets(): Promise<{ years: number[]; states: string[] }> {
@@ -263,8 +263,8 @@ function linkedToSeqnos(record: PhmsaRecord, seqnos: string): boolean {
   return record.nrc_report_numbers.includes(seqnos);
 }
 
-async function queryNrc(filters: SearchFilters, limit: number): Promise<NrcReport[]> {
-  const { where, params } = nrcWhere(filters);
+async function queryNrc(filters: SearchFilters, limit: number, nameKeys: string[] | null): Promise<NrcReport[]> {
+  const { where, params } = nrcWhere(filters, nameKeys);
   const rows = await query<Record<string, unknown>>(
     `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports ${where}
      ORDER BY received_on DESC NULLS LAST, seqnos ASC
@@ -274,7 +274,7 @@ async function queryNrc(filters: SearchFilters, limit: number): Promise<NrcRepor
   return rows.map((row) => rowToNrc(row, false)).filter((record): record is NrcReport => record != null);
 }
 
-function nrcWhere(filters: SearchFilters): { where: string; params: unknown[] } {
+function nrcWhere(filters: SearchFilters, nameKeys: string[] | null = null): { where: string; params: unknown[] } {
   const params: unknown[] = [];
   const parts: string[] = [];
   const add = (value: unknown) => {
@@ -283,6 +283,9 @@ function nrcWhere(filters: SearchFilters): { where: string; params: unknown[] } 
   };
   if (filters.year) parts.push(`(EXTRACT(YEAR FROM received_on))::int = ${add(Number(filters.year))}`);
   if (filters.location) parts.push(`LOWER(COALESCE(state, '')) = LOWER(${add(filters.location)})`);
+  if (nameKeys) {
+    parts.push(nameKeys.length === 0 ? "FALSE" : `company_key = ANY(${add(nameKeys)}::text[])`);
+  }
   if (filters.q) {
     const token = add(likeContains(filters.q));
     parts.push(`(
@@ -306,12 +309,14 @@ function nrcWhere(filters: SearchFilters): { where: string; params: unknown[] } 
   return { where: parts.length ? `WHERE ${parts.join(" AND ")}` : "", params };
 }
 
-export function filterNrc(records: NrcReport[], filters: SearchFilters): NrcReport[] {
+export function filterNrc(records: NrcReport[], filters: SearchFilters, nameKeys: string[] | null = null): NrcReport[] {
   if (!nrcBrowseEligible(filters)) return [];
   const q = filters.q.trim().toLowerCase();
   const location = filters.location.trim().toLowerCase();
+  const keys = nameKeys ? new Set(nameKeys) : null;
   return records
     .filter((record) => {
+      if (keys && (!record.company_key || !keys.has(record.company_key))) return false;
       if (filters.year && (record.received_on ?? "").slice(0, 4) !== filters.year) return false;
       if (location && (record.state ?? "").toLowerCase() !== location) return false;
       if (!q) return true;
