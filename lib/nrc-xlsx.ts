@@ -14,7 +14,29 @@ export interface NrcSheet {
  * Other sheets (vessels, trains, mobiles, continuous-release bounds) are skipped.
  */
 export function readNrcSheets(bytes: Uint8Array): Record<NrcSheetName, NrcSheet> {
-  const files = unzipSync(bytes, {
+  const book = openWorkbook(bytes);
+  const sheets = {} as Record<NrcSheetName, NrcSheet>;
+  for (const name of NEEDED) {
+    const sheet = readNamedSheet(book, name);
+    if (!sheet.headers.includes("SEQNOS")) throw new Error(`NRC sheet ${name} has no SEQNOS column.`);
+    sheets[name] = sheet;
+  }
+  return sheets;
+}
+
+/** Read one named sheet from an xlsx workbook. Header row is the first row. */
+export function readWorkbookSheet(bytes: Uint8Array, sheetName: string): NrcSheet {
+  return readNamedSheet(openWorkbook(bytes), sheetName);
+}
+
+interface Workbook {
+  files: Map<string, Uint8Array>;
+  shared: string[];
+  targets: Map<string, string>;
+}
+
+function openWorkbook(bytes: Uint8Array): Workbook {
+  const extracted = unzipSync(bytes, {
     filter(file) {
       const name = file.name.replace(/\\/g, "/");
       return (
@@ -25,31 +47,26 @@ export function readNrcSheets(bytes: Uint8Array): Record<NrcSheetName, NrcSheet>
       );
     },
   });
-  const byName = new Map<string, Uint8Array>();
-  for (const [name, data] of Object.entries(files)) {
-    byName.set(name.replace(/\\/g, "/"), data);
-  }
-  const workbook = textFile(byName, "xl/workbook.xml");
-  const rels = textFile(byName, "xl/_rels/workbook.xml.rels");
-  const shared = byName.has("xl/sharedStrings.xml") ? parseSharedStrings(textFile(byName, "xl/sharedStrings.xml")) : [];
-  const targets = sheetTargets(workbook, rels);
-  const sheets = {} as Record<NrcSheetName, NrcSheet>;
-  for (const name of NEEDED) {
-    const target = targets.get(name);
-    if (!target) throw new Error(`NRC workbook is missing the ${name} sheet.`);
-    const path = target.startsWith("xl/") ? target : `xl/${target.replace(/^\//, "")}`;
-    const xml = textFile(byName, path);
-    const rows = parseSheet(xml, shared);
-    const headers = (rows.shift() ?? []).map((header) => header.trim());
-    if (!headers.includes("SEQNOS")) throw new Error(`NRC sheet ${name} has no SEQNOS column.`);
-    sheets[name] = { headers, rows };
-  }
-  return sheets;
+  const files = new Map<string, Uint8Array>();
+  for (const [name, data] of Object.entries(extracted)) files.set(name.replace(/\\/g, "/"), data);
+  const workbook = textFile(files, "xl/workbook.xml");
+  const rels = textFile(files, "xl/_rels/workbook.xml.rels");
+  const shared = files.has("xl/sharedStrings.xml") ? parseSharedStrings(textFile(files, "xl/sharedStrings.xml")) : [];
+  return { files, shared, targets: sheetTargets(workbook, rels) };
+}
+
+function readNamedSheet(book: Workbook, sheetName: string): NrcSheet {
+  const target = book.targets.get(sheetName.trim().toUpperCase());
+  if (!target) throw new Error(`Workbook is missing the ${sheetName} sheet.`);
+  const path = target.startsWith("xl/") ? target : `xl/${target.replace(/^\//, "")}`;
+  const rows = parseSheet(textFile(book.files, path), book.shared);
+  const headers = (rows.shift() ?? []).map((header) => header.trim());
+  return { headers, rows };
 }
 
 function textFile(files: Map<string, Uint8Array>, path: string): string {
   const data = files.get(path);
-  if (!data) throw new Error(`NRC workbook is missing ${path}.`);
+  if (!data) throw new Error(`Workbook is missing ${path}.`);
   return strFromU8(data);
 }
 

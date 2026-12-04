@@ -237,6 +237,70 @@ CREATE INDEX IF NOT EXISTS nrc_reports_state_idx ON nrc_reports (state);
 CREATE INDEX IF NOT EXISTS nrc_reports_company_key_idx ON nrc_reports (company_key);
 CREATE INDEX IF NOT EXISTS nrc_reports_year_idx ON nrc_reports (((EXTRACT(YEAR FROM received_on))::int));
 
+-- Safety-program families. Additive: entries and nrc_reports are not altered.
+-- Operators sharing a current primary OpID on at least 3 of 8 programs.
+CREATE TABLE IF NOT EXISTS operator (
+  opid TEXT PRIMARY KEY,
+  current_name TEXT NOT NULL,
+  company_key TEXT,
+  status TEXT,
+  system_types TEXT[],
+  first_seen DATE
+);
+
+CREATE TABLE IF NOT EXISTS operator_name_alias (
+  opid TEXT NOT NULL REFERENCES operator (opid),
+  name TEXT NOT NULL,
+  source TEXT NOT NULL,
+  PRIMARY KEY (opid, name)
+);
+
+CREATE TABLE IF NOT EXISTS safety_program_link (
+  id BIGSERIAL PRIMARY KEY,
+  submitting_opid TEXT NOT NULL,
+  system_type TEXT NOT NULL,
+  program TEXT NOT NULL,
+  primary_opid TEXT NOT NULL,
+  primary_label TEXT,
+  status TEXT NOT NULL,
+  enter_date DATE,
+  exit_date DATE,
+  record_source TEXT,
+  sp_data_as_of TIMESTAMPTZ NOT NULL,
+  snapshot_id TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS safety_program_link_submitter_idx ON safety_program_link (submitting_opid);
+CREATE INDEX IF NOT EXISTS safety_program_link_primary_current_idx ON safety_program_link (primary_opid) WHERE status = 'Current';
+CREATE INDEX IF NOT EXISTS safety_program_link_snapshot_idx ON safety_program_link (snapshot_id);
+
+CREATE TABLE IF NOT EXISTS company (
+  company_id BIGSERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  display_name TEXT NOT NULL,
+  method TEXT NOT NULL DEFAULT 'derived',
+  opid_count INT
+);
+
+CREATE TABLE IF NOT EXISTS company_alias (
+  company_id BIGINT NOT NULL REFERENCES company (company_id) ON DELETE CASCADE,
+  alias TEXT NOT NULL,
+  PRIMARY KEY (company_id, alias)
+);
+
+CREATE TABLE IF NOT EXISTS company_operator (
+  company_id BIGINT NOT NULL REFERENCES company (company_id) ON DELETE CASCADE,
+  opid TEXT NOT NULL REFERENCES operator (opid),
+  link_strength INT,
+  anchor_primary_opid TEXT,
+  source TEXT NOT NULL DEFAULT 'phmsa_safety_program',
+  as_of TIMESTAMPTZ,
+  excluded BOOLEAN NOT NULL DEFAULT false,
+  PRIMARY KEY (company_id, opid)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS company_operator_active_opid_idx ON company_operator (opid) WHERE NOT excluded;
+
 CREATE TABLE IF NOT EXISTS nrc_source_state (
   source_year INTEGER PRIMARY KEY,
   source_url TEXT NOT NULL,

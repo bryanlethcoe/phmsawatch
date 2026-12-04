@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { EnforcementPdfLink } from "@/components/pdf-link";
+import { companyForOpid } from "@/lib/company-read";
 import { getRecord } from "@/lib/data";
 import { enrichIncidentReports } from "@/lib/case-incident-reports";
 import { enforcementCasesForIncident, reportsForEnforcement } from "@/lib/incident-link-read";
@@ -54,6 +55,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
     relatedIncidents[index] ? displayedNrcNumbers(relatedIncidents[index]) : exampleNrcNumbers(report.report_id),
   );
   const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
+  const company = await companyForOpid(record.opid);
 
   return (
     <div className="page">
@@ -95,6 +97,14 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <Fact term="Operator">
             <Link href={operatorHref(record.opid)}>{record.operator_name}</Link>
             <span className="mono"> · OpID {record.opid}</span>
+            {company ? (
+              <span>
+                {" · "}
+                <Link href={`/companies/${company.slug}`}>
+                  Part of the {company.display_name} group ({company.opid_count} OPIDs)
+                </Link>
+              </span>
+            ) : null}
           </Fact>
           <Fact term="System">{record.system_type}</Fact>
           <Fact term="Pipeline type">{record.pipeline_type_raw}</Fact>

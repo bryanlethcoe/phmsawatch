@@ -5,6 +5,7 @@ import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
+import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
 import { nrcForOperator } from "@/lib/nrc-read";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
@@ -48,6 +49,7 @@ export default async function OperatorPage({
   const years = [...new Set([...data.years, ...(nrc?.years ?? [])])].sort((a, b) => b - a);
 
   const operator = data.operator;
+  const company = await companyForOpid(operator.opid);
   const yearQuery = filters.year ? { year: filters.year } : {};
 
   return (
@@ -60,6 +62,14 @@ export default async function OperatorPage({
         </p>
         <p className="kicker">OpID {operator.opid}</p>
         <h1 className="page-title">{operator.operator_name}</h1>
+        {company ? (
+          <p className="note">
+            <Link href={`/companies/${company.slug}`}>
+              Part of the {company.display_name} group ({formatNumber(company.opid_count)} OPIDs)
+            </Link>
+            . Operators sharing PHMSA safety programs.
+          </p>
+        ) : null}
         <p className="lede">
           {formatNumber(data.enforcementTotal)} enforcement {data.enforcementTotal === 1 ? "case" : "cases"}
           {" · "}

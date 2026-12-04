@@ -1,0 +1,7 @@
+{
+  "exclude_primary_opids": ["31442"],
+  "exclude_display_names": ["Douglas", "Northwest Gas"],
+  "renames": {},
+  "merges": [],
+  "note": "Douglas (primary OpID 31442) is a shared program provider, not one company. Northwest Gas is the contracted-service group tied to the City of Cohasset. These exclusions are applied on every rebuild."
+}
