@@ -20,6 +20,22 @@ export interface SafetyProgramCell {
   exit_date: string | null;
 }
 
+/** One stored safety_program_link row, including superseded history. */
+export interface StoredProgramLink {
+  submitting_opid: string;
+  system_type: string;
+  program: string;
+  primary_opid: string;
+  primary_label: string | null;
+  status: string;
+  enter_date: string | null;
+  exit_date: string | null;
+  record_source: string | null;
+  sp_data_as_of: string | null;
+  submitting_name?: string | null;
+  submitting_status?: string | null;
+}
+
 /** One published safety-program row, before it is unpivoted. */
 export interface SafetyProgramRow {
   submitting_opid: string;
@@ -148,6 +164,89 @@ export function deriveCompanyFamilies(rows: SafetyProgramRow[], overrides: Compa
   }
 
   return applyMerges(families, overrides).sort((a, b) => b.opid_count - a.opid_count || a.display_name.localeCompare(b.display_name));
+}
+
+/**
+ * Fold stored links back into wide rows for family derivation.
+ * Several source rows can share an OpID and system type. A superseded cell must
+ * not replace a Current one, and the choice does not depend on row order.
+ * Superseded links stay in the table; derivation only keeps a Current cell when
+ * one exists for that OpID, system type, and program.
+ */
+export function rowsFromStoredLinks(links: StoredProgramLink[]): SafetyProgramRow[] {
+  const chosen = new Map<string, StoredProgramLink>();
+  for (const link of links) {
+    const program = link.program as SafetyProgram;
+    if (!(SAFETY_PROGRAMS as readonly string[]).includes(program)) continue;
+    const key = `${normalizeOpid(link.submitting_opid)}\t${link.system_type}\t${program}`;
+    const existing = chosen.get(key);
+    if (!existing || preferStoredLink(link, existing)) chosen.set(key, link);
+  }
+  const rows = new Map<string, SafetyProgramRow>();
+  for (const link of chosen.values()) {
+    const submitting = normalizeOpid(link.submitting_opid);
+    const rowKey = `${submitting}\t${link.system_type}`;
+    const row = rows.get(rowKey) ?? {
+      submitting_opid: submitting,
+      submitting_name: link.submitting_name ?? null,
+      submitting_status: link.submitting_status ?? null,
+      system_type: link.system_type,
+      record_source: link.record_source,
+      record_created: null,
+      data_as_of: link.sp_data_as_of,
+      programs: {},
+    };
+    if (!row.submitting_name && link.submitting_name) row.submitting_name = link.submitting_name;
+    row.programs[link.program as SafetyProgram] = {
+      primary_opid: link.primary_opid,
+      primary_name: link.primary_label,
+      status: link.status,
+      enter_date: link.enter_date,
+      exit_date: link.exit_date,
+    };
+    rows.set(rowKey, row);
+  }
+  return [...rows.values()];
+}
+
+/** True when candidate should replace the link already chosen for the same key. */
+function preferStoredLink(candidate: StoredProgramLink, existing: StoredProgramLink): boolean {
+  const candidateCurrent = isCurrentStatus(candidate.status);
+  const existingCurrent = isCurrentStatus(existing.status);
+  if (candidateCurrent !== existingCurrent) return candidateCurrent;
+  const entered = (candidate.enter_date ?? "").localeCompare(existing.enter_date ?? "");
+  if (entered !== 0) return entered > 0;
+  return normalizeOpid(candidate.primary_opid).localeCompare(normalizeOpid(existing.primary_opid)) < 0;
+}
+
+function isCurrentStatus(status: string | null | undefined): boolean {
+  return (status ?? "").trim().toLowerCase() === "current";
+}
+
+export function unpivotSafetyProgramRow(row: SafetyProgramRow): StoredProgramLink[] {
+  const submitting = normalizeOpid(row.submitting_opid);
+  const asOf = row.data_as_of ?? null;
+  const system = row.system_type?.trim() || "UNKNOWN";
+  const links: StoredProgramLink[] = [];
+  for (const program of SAFETY_PROGRAMS) {
+    const cell = row.programs[program];
+    if (!cell?.primary_opid || !cell.status) continue;
+    links.push({
+      submitting_opid: submitting,
+      system_type: system,
+      program,
+      primary_opid: normalizeOpid(cell.primary_opid),
+      primary_label: cell.primary_name,
+      status: cell.status,
+      enter_date: cell.enter_date,
+      exit_date: cell.exit_date,
+      record_source: row.record_source,
+      sp_data_as_of: asOf,
+      submitting_name: row.submitting_name,
+      submitting_status: row.submitting_status,
+    });
+  }
+  return links;
 }
 
 export function slugify(name: string): string {
