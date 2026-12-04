@@ -1,0 +1,59 @@
+{
+  "data_as_of": "2026-12-02",
+  "source_url": "https://primis.phmsa.dot.gov/enforcement-data/page-data/civil-penalties/doj-cases/page-data.json",
+  "cases": [
+    {
+      "id": "520155011H",
+      "case_numbers": ["2-20-CV-02415"],
+      "cpfs": ["520155011H"],
+      "civil_penalty": 14500000,
+      "closed_date": "2020-03-13",
+      "region": "Western",
+      "operators": [{ "name": "PLAINS PIPELINE, L.P.", "opid": "300" }],
+      "source_url": "https://primis.phmsa.dot.gov/enforcement-data/case/520155011H"
+    },
+    {
+      "id": "520065015H",
+      "case_numbers": ["3-09-cv-00064-JWS"],
+      "cpfs": ["520065015H"],
+      "civil_penalty": 4500000,
+      "closed_date": "2011-05-03",
+      "region": "Western",
+      "operators": [{ "name": "HILCORP NORTH SLOPE, LLC", "opid": "1541" }],
+      "source_url": "https://primis.phmsa.dot.gov/enforcement-data/case/520065015H"
+    },
+    {
+      "id": "420011004",
+      "case_numbers": ["1-07-00715"],
+      "cpfs": ["420011004"],
+      "civil_penalty": 15500000,
+      "closed_date": "2007-10-05",
+      "region": "Southwest",
+      "operators": [{ "name": "EL PASO NATURAL GAS CO", "opid": "4280" }],
+      "source_url": "https://primis.phmsa.dot.gov/enforcement-data/case/420011004"
+    },
+    {
+      "id": "520155003H_520165013H",
+      "case_numbers": ["1-22-CV-0043-SPW", "1-22-CV-00089-CRH"],
+      "cpfs": ["520155003H", "520165013H"],
+      "civil_penalty": 2700000,
+      "closed_date": "2023-10-22",
+      "region": "Western",
+      "operators": [
+        { "name": "BRIDGER PIPELINE LLC", "opid": "31878" },
+        { "name": "BELLE FOURCHE PIPELINE CO", "opid": "1248" }
+      ],
+      "source_url": "https://primis.phmsa.dot.gov/enforcement-data/case/520155003H_520165013H"
+    },
+    {
+      "id": "42023011NOPV",
+      "case_numbers": ["3:25-cv-01001"],
+      "cpfs": ["42023011NOPV"],
+      "civil_penalty": 1425000,
+      "closed_date": "2025-12-31",
+      "region": "Southwest",
+      "operators": [{ "name": "PANHANDLE EASTERN PIPELINE CO", "opid": "15105" }],
+      "source_url": "https://primis.phmsa.dot.gov/enforcement-data/case/42023011NOPV"
+    }
+  ]
+}

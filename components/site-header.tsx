@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "Filings" },
   { href: "/operators", label: "Operators" },
   { href: "/companies", label: "Companies" },
+  { href: "/doj-cases", label: "DOJ" },
   { href: "/cfr", label: "49 CFR" },
   { href: "/newsletter", label: "Newsletter" },
   { href: "/submit", label: "Submit" },

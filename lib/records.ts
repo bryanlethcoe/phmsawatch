@@ -1,4 +1,5 @@
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
+import { cleanReductionBasis } from "@/lib/penalty";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
 import { redactNarrative } from "@/lib/redact";
 import type {
@@ -39,6 +40,25 @@ function asNumber(value: unknown): number | null {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
+  return null;
+}
+
+function resolutionProvided(input: object): boolean {
+  return (
+    "resolution_type" in input ||
+    "resolution_date" in input ||
+    "penalty_withdrawn_date" in input ||
+    "region_withdrawn_date" in input ||
+    "Region_Withdrawn_Date" in input ||
+    "penalty_reduction_basis" in input ||
+    "basis_for_penalty_reduction" in input ||
+    "Basis_for_penalty_reduction" in input
+  );
+}
+
+function basisValue(value: unknown): string | string[] | null {
+  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string");
+  if (typeof value === "string") return value;
   return null;
 }
 
@@ -84,6 +104,21 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     proposed_penalty: asNumber(input.proposed_penalty),
     assessed_penalty: asNumber(input.assessed_penalty),
     collected_penalty: asNumber(input.collected_penalty),
+    resolution_type: resolutionProvided(input) ? asString(input.resolution_type) ?? asString(input.latest_order_type) : undefined,
+    resolution_date: resolutionProvided(input) ? asString(input.resolution_date)?.slice(0, 10) ?? asString(input.latest_order_date)?.slice(0, 10) ?? null : undefined,
+    penalty_withdrawn_date: resolutionProvided(input)
+      ? asString(input.penalty_withdrawn_date)?.slice(0, 10) ??
+        asString(input.region_withdrawn_date)?.slice(0, 10) ??
+        asString(input.Region_Withdrawn_Date)?.slice(0, 10) ??
+        null
+      : undefined,
+    penalty_reduction_basis: resolutionProvided(input)
+      ? cleanReductionBasis(
+          basisValue(input.penalty_reduction_basis) ??
+            basisValue(input.basis_for_penalty_reduction) ??
+            basisValue(input.Basis_for_penalty_reduction),
+        )
+      : undefined,
     status: asString(input.status),
     source_url: asString(input.source_url),
     source_page: asString(input.source_page),

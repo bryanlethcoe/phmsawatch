@@ -145,6 +145,10 @@ const ENTRY_COLUMNS = [
   "proposed_penalty",
   "assessed_penalty",
   "collected_penalty",
+  "resolution_type",
+  "resolution_date",
+  "penalty_withdrawn_date",
+  "penalty_reduction_basis",
   "status",
   "source_url",
   "source_page",
@@ -186,6 +190,10 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.proposed_penalty,
     record.assessed_penalty,
     record.collected_penalty,
+    record.resolution_type ?? null,
+    record.resolution_date ?? null,
+    record.penalty_withdrawn_date ?? null,
+    record.penalty_reduction_basis == null ? null : pgTextArray(record.penalty_reduction_basis),
     record.status,
     record.source_url,
     record.source_page,
@@ -214,6 +222,14 @@ function conflictAssignments(): string {
       }
       if (column === "related_incident_reports") {
         return `related_incident_reports = COALESCE(EXCLUDED.related_incident_reports, entries.related_incident_reports)`;
+      }
+      if (
+        column === "resolution_type" ||
+        column === "resolution_date" ||
+        column === "penalty_withdrawn_date" ||
+        column === "penalty_reduction_basis"
+      ) {
+        return `${column} = COALESCE(EXCLUDED.${column}, entries.${column})`;
       }
       return `${column} = EXCLUDED.${column}`;
     })
@@ -291,6 +307,9 @@ const COLUMN_CASTS: Partial<Record<(typeof ENTRY_COLUMNS)[number], string>> = {
   proposed_penalty: "numeric",
   assessed_penalty: "numeric",
   collected_penalty: "numeric",
+  resolution_date: "date",
+  penalty_withdrawn_date: "date",
+  penalty_reduction_basis: "text[]",
   property_damage: "numeric",
   fatalities: "int",
   injuries: "int",
@@ -321,10 +340,14 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
       return JSON.stringify(record.cfr_sections ?? []);
     case "event_date":
     case "closed_date":
-    case "latest_order_date": {
+    case "latest_order_date":
+    case "resolution_date":
+    case "penalty_withdrawn_date": {
       const value = record[column === "event_date" ? "date" : column];
       return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
     }
+    case "penalty_reduction_basis":
+      return record.penalty_reduction_basis == null ? null : pgTextArray(record.penalty_reduction_basis);
     case "proposed_penalty":
     case "assessed_penalty":
     case "collected_penalty":
@@ -417,6 +440,10 @@ export interface EntryRow extends QueryResultRow {
   proposed_penalty: number | null;
   assessed_penalty: number | null;
   collected_penalty: number | null;
+  resolution_type?: string | null;
+  resolution_date?: string | null;
+  penalty_withdrawn_date?: string | null;
+  penalty_reduction_basis?: string[] | null;
   status: string | null;
   source_url: string | null;
   source_page: string | null;
@@ -461,6 +488,10 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     proposed_penalty: row.proposed_penalty,
     assessed_penalty: row.assessed_penalty,
     collected_penalty: row.collected_penalty,
+    resolution_type: row.resolution_type ?? null,
+    resolution_date: row.resolution_date ?? null,
+    penalty_withdrawn_date: row.penalty_withdrawn_date ?? null,
+    penalty_reduction_basis: row.penalty_reduction_basis ?? null,
     status: row.status,
     source_url: row.source_url,
     source_page: row.source_page,
