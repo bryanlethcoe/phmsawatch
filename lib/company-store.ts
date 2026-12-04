@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { deriveCompanyFamilies, normalizeOpid, SAFETY_PROGRAMS, type CompanyOverrides, type SafetyProgramRow } from "@/lib/company-families";
+import {
+  deriveCompanyFamilies,
+  normalizeOpid,
+  rowsFromStoredLinks,
+  unpivotSafetyProgramRow,
+  type CompanyOverrides,
+  type SafetyProgramRow,
+} from "@/lib/company-families";
 import { companyKey } from "@/lib/company-name";
 import { ensureSchema, getPool, query } from "@/lib/db";
 
@@ -32,7 +39,12 @@ export async function storeSafetyProgramRows(
         [opid, name, companyKey(name), row.submitting_status],
       );
     }
-    const flat = rows.flatMap(unpivot);
+    const flat = rows.flatMap(unpivotSafetyProgramRow).map((link) => ({
+      ...link,
+      enter_date: dateOnly(link.enter_date),
+      exit_date: dateOnly(link.exit_date),
+      sp_data_as_of: link.sp_data_as_of ?? new Date(0).toISOString(),
+    }));
     for (let index = 0; index < flat.length; index += LINK_BATCH) {
       const slice = flat.slice(index, index + LINK_BATCH);
       await client.query(
@@ -92,31 +104,8 @@ async function rebuildFamilies(snapshotId: string): Promise<{ families: number; 
      WHERE l.snapshot_id = $1`,
     [snapshotId],
   );
-  const grouped = new Map<string, SafetyProgramRow>();
-  for (const link of links) {
-    const key = `${link.submitting_opid}\t${link.system_type}`;
-    const row: SafetyProgramRow = grouped.get(key) ?? {
-      submitting_opid: link.submitting_opid,
-      submitting_name: null,
-      submitting_status: null,
-      system_type: link.system_type,
-      record_source: link.record_source,
-      record_created: null,
-      data_as_of: link.sp_data_as_of,
-      programs: {},
-    };
-    if ((SAFETY_PROGRAMS as readonly string[]).includes(link.program)) {
-      row.programs[link.program as (typeof SAFETY_PROGRAMS)[number]] = {
-        primary_opid: link.primary_opid,
-        primary_name: link.primary_label,
-        status: link.status,
-        enter_date: link.enter_date,
-        exit_date: link.exit_date,
-      };
-    }
-    grouped.set(key, row);
-  }
-  const families = deriveCompanyFamilies([...grouped.values()], loadOverrides());
+  const grouped = rowsFromStoredLinks(links);
+  const families = deriveCompanyFamilies(grouped, loadOverrides());
   const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
   const client = await pool.connect();
@@ -205,41 +194,6 @@ async function rebuildFamilies(snapshotId: string): Promise<{ families: number; 
 function loadOverrides(): CompanyOverrides {
   const file = path.join(process.cwd(), "data", "company-overrides.json");
   return JSON.parse(readFileSync(file, "utf8")) as CompanyOverrides;
-}
-
-function unpivot(row: SafetyProgramRow): {
-  submitting_opid: string;
-  system_type: string;
-  program: string;
-  primary_opid: string;
-  primary_label: string | null;
-  status: string;
-  enter_date: string | null;
-  exit_date: string | null;
-  record_source: string | null;
-  sp_data_as_of: string;
-}[] {
-  const submitting = normalizeOpid(row.submitting_opid);
-  const asOf = row.data_as_of ?? new Date(0).toISOString();
-  const system = row.system_type?.trim() || "UNKNOWN";
-  const links = [];
-  for (const program of SAFETY_PROGRAMS) {
-    const cell = row.programs[program];
-    if (!cell?.primary_opid || !cell.status) continue;
-    links.push({
-      submitting_opid: submitting,
-      system_type: system,
-      program,
-      primary_opid: normalizeOpid(cell.primary_opid),
-      primary_label: cell.primary_name,
-      status: cell.status,
-      enter_date: dateOnly(cell.enter_date),
-      exit_date: dateOnly(cell.exit_date),
-      record_source: row.record_source,
-      sp_data_as_of: asOf,
-    });
-  }
-  return links;
 }
 
 function dateOnly(value: string | null): string | null {
