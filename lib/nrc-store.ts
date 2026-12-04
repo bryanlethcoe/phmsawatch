@@ -94,6 +94,8 @@ export async function upsertNrcReports(
   const deduped = dedupe(records);
   let pending = deduped;
   let unchanged = 0;
+  // Callers hash the redacted record. A matching hash means the stored row is
+  // already the redacted text, and this update does not write over it.
   if (options.onlyChanged && !options.replaceExisting && deduped.length > 0) {
     const existing = await query<{ seqnos: string; content_hash: string | null }>(
       `SELECT seqnos, content_hash FROM nrc_reports WHERE seqnos = ANY($1::text[])`,

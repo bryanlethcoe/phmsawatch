@@ -1,8 +1,10 @@
 /**
  * PHMSA stores the NRC report number in NRC_RPT_NUM plus a messy
  * ADDITIONAL_NRC_REPORT_NUMBERS field. Placeholder text means there is no number.
- * Additional numbers are sometimes comma-separated, and sometimes the commas
- * (including thousands separators) have been stripped so several numbers sit in one digit run.
+ * Additional numbers are sometimes comma-separated. Excel also writes a run of
+ * report numbers as one thousands-grouped digit string: `14,771,001,477,264`
+ * is 1477100 and 1477264, not an 8-digit number plus a leftover. NRC SEQNOS are
+ * 6 or 7 digits, from the 1990s through the current series near 1,480,000.
  */
 
 const PLACEHOLDER = /NOT\s+REQUIRED|NOT\s+APPLICABLE|NOT\s+REPORTED|NOT\s+AVAILABLE|NONE\s+REPORTED|SEE\s+NARRATIVE|UNKNOWN|UNDETERMINED|^N\/?A$|^NONE$|^NULL$|^UNK$/i;
@@ -65,46 +67,59 @@ function numbersFromText(text: string): string[] {
   return out;
 }
 
-/** "1,451,754" is one report number. "1451754,1451800" is two. */
+/**
+ * "1,451,754" is one report number. "1451754,1451800" is two.
+ * "14,771,001,477,264" is the thousands-grouped form of 14771001477264.
+ */
 function assembleThousands(bits: string[], start: number): { digits: string; next: number } | null {
   const first = bits[start] ?? "";
   if (!/^\d{1,3}$/.test(first)) return null;
   if (start + 1 >= bits.length || !/^\d{3}$/.test(bits[start + 1] ?? "")) return null;
   let digits = first;
   let index = start + 1;
-  while (index < bits.length && /^\d{3}$/.test(bits[index] ?? "") && digits.length + 3 <= 8) {
+  while (index < bits.length && /^\d{3}$/.test(bits[index] ?? "")) {
     digits += bits[index];
     index += 1;
-    if (digits.length >= 6 && (index >= bits.length || !/^\d{3}$/.test(bits[index] ?? ""))) break;
   }
-  if (digits.length < 6 || digits.length > 8) return null;
+  if (digits.length < 6) return null;
   return { digits, next: index };
 }
 
+/** Split a digit run into NRC report numbers. A 6- or 7-digit value in range is one number. */
 function splitDigits(digits: string): string[] {
   if (!digits) return [];
-  if (digits.length < 6) return [];
-  if (digits.length <= 8) return [digits];
-  const out: string[] = [];
-  let index = 0;
-  while (index < digits.length) {
-    const rest = digits.length - index;
-    if (rest >= 6 && rest <= 8) {
-      out.push(digits.slice(index));
-      break;
-    }
-    if (rest < 6) break;
-    const take = chooseWidth(rest);
-    out.push(digits.slice(index, index + take));
-    index += take;
-  }
-  return out;
+  return partitionSeqnos(digits) ?? [];
 }
 
-function chooseWidth(rest: number): number {
-  for (const width of [7, 6, 8]) {
-    const after = rest - width;
-    if (after === 0 || (after >= 6 && (after <= 8 || after % 7 === 0 || after % 6 === 0))) return width;
-  }
-  return 7;
+const MIN_SEQNOS = 100_000;
+const MAX_SEQNOS = 2_000_000;
+
+function validSeqnos(digits: string): boolean {
+  if (!/^\d{6,7}$/.test(digits)) return false;
+  const number = Number(digits);
+  if (digits.length === 6) return number >= MIN_SEQNOS;
+  return number >= 1_000_000 && number <= MAX_SEQNOS;
+}
+
+/** Prefer a 7-digit number when both a 6- and a 7-digit cut are in range. */
+function partitionSeqnos(digits: string): string[] | null {
+  const memo = new Map<number, string[] | null>();
+  const walk = (index: number): string[] | null => {
+    if (index === digits.length) return [];
+    if (memo.has(index)) return memo.get(index) ?? null;
+    for (const width of [7, 6]) {
+      if (index + width > digits.length) continue;
+      const piece = digits.slice(index, index + width);
+      if (!validSeqnos(piece)) continue;
+      const rest = walk(index + width);
+      if (rest) {
+        const found = [piece, ...rest];
+        memo.set(index, found);
+        return found;
+      }
+    }
+    memo.set(index, null);
+    return null;
+  };
+  return walk(0);
 }
