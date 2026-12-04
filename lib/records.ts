@@ -1,3 +1,5 @@
+import { normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
+import { safeDecode } from "@/lib/format";
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
 import { cleanReductionBasis, tallyAssessed } from "@/lib/penalty";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
@@ -94,7 +96,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     summary: asString(input.summary) ?? "",
     narrative: redactNarrative(asString(input.narrative)),
     violation_categories: asStringList(input.violation_categories),
-    cfr_sections: asStringList(input.cfr_sections),
+    cfr_sections: normalizeCfrSections(asStringList(input.cfr_sections)),
     notice_actions: asString(input.notice_actions),
     cause: asString(input.cause),
     subcause: asString(input.subcause),
@@ -375,13 +377,7 @@ export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
 }
 
 export function sectionSlug(section: string): string {
-  return section
-    .trim()
-    .toLowerCase()
-    .replaceAll(".", "-")
-    .replace(/[()]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+  return sectionSlugFromCfr(section);
 }
 
 export function cfrPart(section: string): string {
@@ -402,7 +398,11 @@ export function buildCfrIndex(records: PhmsaRecord[]): CfrSectionSummary[] {
   const grouped = new Map<string, { count: number; proposed: number; assessed: number; assessedCases: number; operators: Set<string> }>();
   for (const record of records) {
     if (record.record_type !== "enforcement") continue;
-    for (const section of record.cfr_sections) {
+    const seen = new Set<string>();
+    for (const raw of record.cfr_sections) {
+      const section = normalizeCfrSection(raw);
+      if (!section || seen.has(section)) continue;
+      seen.add(section);
       let entry = grouped.get(section);
       if (!entry) {
         entry = { count: 0, proposed: 0, assessed: 0, assessedCases: 0, operators: new Set() };
@@ -433,13 +433,17 @@ export function buildCfrIndex(records: PhmsaRecord[]): CfrSectionSummary[] {
 }
 
 export function findCfrSection(index: CfrSectionSummary[], param: string): CfrSectionSummary | undefined {
-  const decoded = param.trim();
+  const decoded = safeDecode(param).trim();
   const lowered = decoded.toLowerCase();
+  const canonical = sectionSlug(decoded);
+  const normalized = normalizeCfrSection(decoded);
   return index.find(
     (entry) =>
       entry.section === decoded ||
       entry.section.toLowerCase() === lowered ||
-      entry.slug === lowered,
+      entry.slug === lowered ||
+      entry.slug === canonical ||
+      normalizeCfrSection(entry.section) === normalized,
   );
 }
 
@@ -448,8 +452,14 @@ export function recordsForOperator(records: PhmsaRecord[], opid: string): PhmsaR
 }
 
 export function recordsCiting(records: PhmsaRecord[], section: string): PhmsaRecord[] {
+  const clean = normalizeCfrSection(section);
+  const slug = sectionSlug(section);
   return records
-    .filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(section))
+    .filter(
+      (record) =>
+        record.record_type === "enforcement" &&
+        record.cfr_sections.some((item) => normalizeCfrSection(item) === clean || sectionSlug(item) === slug),
+    )
     .sort(compareRecordsByDate);
 }
 

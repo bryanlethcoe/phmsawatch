@@ -1,0 +1,148 @@
+import { unstable_cache, revalidateTag } from "next/cache";
+import { listFamilies } from "@/lib/company-read";
+import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query } from "@/lib/db";
+import { loadSeed } from "@/lib/seed";
+import {
+  buildTrendsSnapshot,
+  normalizeCaseType,
+  normalizeSystem,
+  type LabeledYearRow,
+  type OpidPenaltyRow,
+  type PenaltyYearRow,
+  type SectionCountRow,
+  type TrendsSnapshot,
+} from "@/lib/trends";
+
+export const TRENDS_TAG = "trends";
+
+/** Drop the cached chart snapshot after an enforcement import or a company rebuild. */
+export function refreshTrends(): void {
+  revalidateTag(TRENDS_TAG, "max");
+}
+
+export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v1"], {
+  revalidate: 60 * 60 * 24,
+  tags: [TRENDS_TAG],
+});
+
+async function computeTrends(): Promise<TrendsSnapshot> {
+  if (canQueryDatabase()) {
+    try {
+      await ensureSchemaOnce();
+      const [penalties, caseTypes, sections, incidents, opids, causes, asOf, families] = await Promise.all([
+        query<PenaltyYearRow>(
+          `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,
+                  COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+                  COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed
+           FROM entries
+           WHERE record_type = 'enforcement' AND event_date IS NOT NULL
+           GROUP BY 1`,
+        ),
+        query<{ year: number; label: string; count: number }>(
+          `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,
+                  COALESCE(case_type, '') AS label,
+                  count(*)::int AS count
+           FROM entries
+           WHERE record_type = 'enforcement' AND event_date IS NOT NULL
+           GROUP BY 1, 2`,
+        ),
+        query<SectionCountRow>(
+          `SELECT cited.section AS section, count(*)::int AS count
+           FROM entries e
+           CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
+           WHERE e.record_type = 'enforcement' AND btrim(cited.section) <> ''
+           GROUP BY 1`,
+        ),
+        query<{ year: number; label: string; count: number }>(
+          `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,
+                  COALESCE(system_type, '') AS label,
+                  count(*)::int AS count
+           FROM entries
+           WHERE record_type = 'incident' AND event_date IS NOT NULL
+           GROUP BY 1, 2`,
+        ),
+        query<OpidPenaltyRow>(
+          `SELECT opid,
+                  COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+                  COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed
+           FROM entries
+           WHERE record_type = 'enforcement'
+           GROUP BY opid`,
+        ),
+        query<{ cause: string; count: number }>(
+          `SELECT COALESCE(cause, '') AS cause, count(*)::int AS count
+           FROM entries
+           WHERE record_type = 'incident'
+           GROUP BY 1`,
+        ),
+        query<{ data_as_of: string | null }>(
+          `SELECT data_as_of
+           FROM entries
+           WHERE data_as_of IS NOT NULL AND btrim(data_as_of) <> ''
+           GROUP BY data_as_of
+           ORDER BY count(*) DESC
+           LIMIT 1`,
+        ),
+        listFamilies(),
+      ]);
+      return buildTrendsSnapshot({
+        dataAsOf: asOf[0]?.data_as_of ?? null,
+        penalties,
+        caseTypes: caseTypes.map((row) => ({ year: row.year, label: row.label, count: row.count })),
+        sections,
+        incidents: incidents.map((row) => ({ year: row.year, label: row.label, count: row.count })),
+        opidPenalties: opids,
+        families,
+        causes,
+      });
+    } catch (error) {
+      markDatabaseDown();
+      console.error("[phmsawatch] trends aggregate failed", error instanceof Error ? error.message : error);
+    }
+  }
+  return trendsFromSeed();
+}
+
+async function trendsFromSeed(): Promise<TrendsSnapshot> {
+  const families = await listFamilies().catch(() => []);
+  const records = loadSeed().records;
+  const penalties = new Map<number, PenaltyYearRow>();
+  const caseTypes: LabeledYearRow[] = [];
+  const sections = new Map<string, number>();
+  const incidents: LabeledYearRow[] = [];
+  const opids = new Map<string, OpidPenaltyRow>();
+  const causes = new Map<string, number>();
+  let dataAsOf: string | null = null;
+  for (const record of records) {
+    if (record.data_as_of) dataAsOf = record.data_as_of;
+    const year = Number((record.date ?? "").slice(0, 4));
+    if (record.record_type === "enforcement") {
+      if (Number.isInteger(year)) {
+        const current = penalties.get(year) ?? { year, proposed: 0, assessed: 0 };
+        current.proposed += record.proposed_penalty ?? 0;
+        if (record.assessed_penalty != null) current.assessed += record.assessed_penalty;
+        penalties.set(year, current);
+        caseTypes.push({ year, label: normalizeCaseType(record.case_type), count: 1 });
+      }
+      const row = opids.get(record.opid) ?? { opid: record.opid, proposed: 0, assessed: 0 };
+      row.proposed += record.proposed_penalty ?? 0;
+      if (record.assessed_penalty != null) row.assessed += record.assessed_penalty;
+      opids.set(record.opid, row);
+      for (const section of record.cfr_sections) sections.set(section, (sections.get(section) ?? 0) + 1);
+    } else if (record.record_type === "incident" && Number.isInteger(year)) {
+      incidents.push({ year, label: normalizeSystem(record.system_type), count: 1 });
+      const cause = record.cause ?? "";
+      causes.set(cause, (causes.get(cause) ?? 0) + 1);
+    }
+  }
+  return buildTrendsSnapshot({
+    dataAsOf,
+    penalties: [...penalties.values()],
+    caseTypes,
+    sections: [...sections.entries()].map(([section, count]) => ({ section, count })),
+    incidents,
+    opidPenalties: [...opids.values()],
+    families,
+    causes: [...causes.entries()].map(([cause, count]) => ({ cause, count })),
+  });
+}

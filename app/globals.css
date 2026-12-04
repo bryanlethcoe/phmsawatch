@@ -268,6 +268,92 @@ main {
   line-height: 1.1;
 }
 
+.trend-stack {
+  display: grid;
+  gap: 1.4rem;
+  margin-top: 1.2rem;
+}
+
+.trend-card {
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--color-ink);
+}
+
+.trend-card h2 {
+  margin: 0.7rem 0 0.35rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.trend-scroll {
+  overflow-x: auto;
+}
+
+.trend-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.trend-axis {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-family: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.trend-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.05rem;
+}
+
+.trend-table {
+  width: 100%;
+  margin-top: 0.7rem;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.trend-table th,
+.trend-table td {
+  padding: 0.28rem 0.45rem 0.28rem 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.trend-table th:not(:first-child),
+.trend-table td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .metric-qual {
   display: block;
   margin-top: 0.28rem;

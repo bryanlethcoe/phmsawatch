@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool, types, type QueryResultRow } from "pg";
+import { normalizeCfrSections } from "@/lib/cfr";
 import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
 import { loadSeed } from "@/lib/seed";
 import type { PhmsaRecord } from "@/lib/types";
@@ -337,7 +338,7 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
     case "violation_categories":
       return JSON.stringify(record.violation_categories ?? []);
     case "cfr_sections":
-      return JSON.stringify(record.cfr_sections ?? []);
+      return JSON.stringify(normalizeCfrSections(record.cfr_sections ?? []));
     case "event_date":
     case "closed_date":
     case "latest_order_date":
@@ -478,7 +479,7 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     summary: row.summary ?? "",
     narrative: row.narrative ?? null,
     violation_categories: row.violation_categories ?? [],
-    cfr_sections: row.cfr_sections ?? [],
+    cfr_sections: normalizeCfrSections(row.cfr_sections ?? []),
     notice_actions: row.notice_actions,
     cause: row.cause,
     subcause: row.subcause,

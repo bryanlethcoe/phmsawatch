@@ -140,6 +140,11 @@ export async function companySlugs(): Promise<string[]> {
   return families.map((family) => family.slug);
 }
 
+export async function listFamilies(): Promise<CompanyFamily[]> {
+  const { families } = await catalog();
+  return families;
+}
+
 export interface CompanyChoice {
   slug: string;
   display_name: string;
