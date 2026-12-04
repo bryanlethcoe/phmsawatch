@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyField } from "@/components/company-field";
 import { OperatorIndex } from "@/components/operator-index";
 import { Pager } from "@/components/pager";
+import { companyChoices, companyScope } from "@/lib/company-read";
 import { getOperatorDirectory } from "@/lib/data";
-import { formatCompactMoney, formatDate, formatNumber } from "@/lib/format";
-import { aggregatePenaltyText } from "@/lib/penalty";
+import { formatCompactMoney, formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { aggregatePenaltyText, assessedHomeQualifier } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { parseSearchFilters } from "@/lib/records";
 
 export const metadata: Metadata = {
   title: "Operators",
@@ -19,9 +22,13 @@ export default async function OperatorsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const rawQuery = params.q;
-  const q = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery ?? "").trim().slice(0, 200);
-  const directory = await getOperatorDirectory(q, parsePage(params));
+  const filters = parseSearchFilters(params);
+  const scope = filters.company ? await companyScope(filters.company) : null;
+  const [directory, companies] = await Promise.all([
+    getOperatorDirectory(filters.q, parsePage(params), scope ? scope.opids : null),
+    companyChoices(),
+  ]);
+  const totals = directory.filterTotals;
   const operators = directory.operators.map((operator) => ({
     opid: operator.opid,
     operator_name: operator.operator_name,
@@ -58,12 +65,55 @@ export default async function OperatorsPage({
               Search
             </button>
           </div>
-          {directory.query ? (
+          <div className="search-filters" style={{ display: "grid", marginTop: "0.75rem" }}>
+            <CompanyField id="operator-company" companies={companies} value={filters.company} />
+          </div>
+          {directory.query || filters.company ? (
             <p className="note" style={{ marginTop: "0.7rem" }}>
-              <Link href="/operators">Clear search</Link>
+              <Link href="/operators">Clear filters</Link>
             </p>
           ) : null}
         </form>
+        {totals ? (
+          <>
+            <p className="kicker" style={{ marginTop: "1rem" }}>
+              For this filter
+            </p>
+            {scope?.displayName ? <p className="note">{scope.displayName}: operators sharing PHMSA safety programs.</p> : null}
+            <dl className="metrics">
+              <div>
+                <dt>Operators</dt>
+                <dd>{formatNumber(totals.operators)}</dd>
+              </div>
+              <div>
+                <dt>Enforcement cases</dt>
+                <dd>{formatNumber(totals.enforcement)}</dd>
+              </div>
+              <div>
+                <dt>Incident / accident filings</dt>
+                <dd>{formatNumber(totals.incident)}</dd>
+              </div>
+              <div>
+                <dt>Proposed penalties</dt>
+                <dd>{formatCompactMoney(totals.proposed)}</dd>
+              </div>
+              <div>
+                <dt>Assessed civil penalties</dt>
+                <dd title={formatMoney(totals.assessed)}>
+                  {formatCompactMoney(totals.assessed)}
+                  <span className="metric-qual">
+                    {assessedHomeQualifier({
+                      assessed: totals.assessed,
+                      proposed: totals.proposed,
+                      cases: totals.assessedCases,
+                      since: null,
+                    })}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </>
+        ) : null}
         <p className="count" style={{ marginTop: "0.85rem" }}>
           {formatNumber(directory.total)} operators, sorted by filing activity
         </p>
@@ -74,7 +124,9 @@ export default async function OperatorsPage({
           page={directory.page}
           pageSize={PAGE_SIZE}
           total={directory.total}
-          hrefFor={(next) => pageHref("/operators", directory.query ? { q: directory.query } : {}, next)}
+          hrefFor={(next) =>
+            pageHref("/operators", { q: directory.query || undefined, company: filters.company || undefined }, next)
+          }
         />
       </div>
     </div>

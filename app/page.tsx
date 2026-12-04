@@ -6,6 +6,8 @@ import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { SearchMissLogger } from "@/components/search-miss-logger";
 import { YearField } from "@/components/year-field";
+import { CompanyField } from "@/components/company-field";
+import { companyChoices, companyScope } from "@/lib/company-read";
 import { getHomeDocket } from "@/lib/data";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
 import { assessedHomeQualifier } from "@/lib/penalty";
@@ -27,7 +29,11 @@ export default async function HomePage({
   const params = await searchParams;
   const filters = parseSearchFilters(params);
   const page = parsePage(params);
-  const docket = await getHomeDocket(filters, page);
+  const [docket, companies, scope] = await Promise.all([
+    getHomeDocket(filters, page),
+    companyChoices(),
+    filters.company ? companyScope(filters.company) : Promise.resolve(null),
+  ]);
   const summary = docket.summary;
   const active = hasActiveFilters(filters);
   const query = filterQuery(filters);
@@ -54,6 +60,10 @@ export default async function HomePage({
         <h1 className="page-title">Enforcement orders and incident filings.</h1>
         <p className="lede">PHMSA enforcement orders and operator incident filings. NRC initial notifications are a separate list.</p>
 
+        {active ? <p className="kicker">For this filter</p> : null}
+        {scope?.displayName ? (
+          <p className="note">{scope.displayName}: operators sharing PHMSA safety programs.</p>
+        ) : null}
         <dl className="metrics">
           <div>
             <dt>Enforcement cases</dt>
@@ -138,6 +148,7 @@ export default async function HomePage({
                 49 CFR section
                 <input id="cfr" className="field" name="cfr" defaultValue={filters.cfr} placeholder="192.615" />
               </label>
+              <CompanyField id="company" companies={companies} value={filters.company} />
               <label className="field-label" htmlFor="loc">
                 State / region
                 <select id="loc" className="select" name="loc" defaultValue={filters.location}>

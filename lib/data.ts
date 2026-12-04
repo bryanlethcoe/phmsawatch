@@ -13,6 +13,7 @@ import {
 } from "@/lib/db";
 import { PAGE_SIZE, slicePage } from "@/lib/paging";
 import { tallyAssessed } from "@/lib/penalty";
+import { companyScope } from "@/lib/company-read";
 import {
   buildCfrIndex,
   buildOperators,
@@ -23,7 +24,9 @@ import {
   emptyFilters,
   filterRecords,
   findCfrSection,
+  hasActiveFilters,
   recordsForOperator,
+  recordsInOpids,
   sectionSlug,
   summarizeRecords,
 } from "@/lib/records";
@@ -71,11 +74,23 @@ export interface HomeDocket extends Omit<DocketPage, "records"> {
   nrcMatched: number;
 }
 
+export interface OperatorFilterTotals {
+  operators: number;
+  enforcement: number;
+  incident: number;
+  proposed: number;
+  assessed: number;
+  assessedCases: number;
+}
+
 export interface OperatorDirectory {
   operators: OperatorSummary[];
   total: number;
   page: number;
   query: string;
+  company: string;
+  /** Present when a search or company filter is active. One aggregate over that operator set. */
+  filterTotals: OperatorFilterTotals | null;
   source: "postgres" | "seed";
 }
 
@@ -119,6 +134,8 @@ export interface SitemapSlice {
 
 interface DocketScope {
   opid?: string;
+  /** Company-family OpIDs. An empty array matches nothing. Omit for every operator. */
+  opids?: string[];
   cfrSection?: string;
   recordType?: "enforcement" | "incident";
 }
@@ -163,6 +180,19 @@ const HOME_SUMMARY_SQL = `
   FROM entries
 `;
 
+/** Same penalty rules as the home summary, limited by the browse WHERE clause. */
+const FILTERED_SUMMARY_SQL = `
+  SELECT
+    count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement,
+    count(*) FILTER (WHERE record_type = 'incident')::int AS incident,
+    count(DISTINCT opid)::int AS operators,
+    COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+    count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
+    MIN((EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL AND event_date IS NOT NULL) AS assessed_since
+  FROM entries
+`;
+
 const OPERATOR_SQL = `
   SELECT
     opid,
@@ -198,8 +228,11 @@ const CFR_AGG = `
 `;
 
 export const getHomeDocket = cache(async (filters: SearchFilters, page: number): Promise<HomeDocket> => {
-  const live = await readDatabase("getHomeDocket", () => queryHome(filters, page));
-  return live ?? seedHome(filters, page);
+  const scope = filters.company ? await companyScope(filters.company) : null;
+  const opids = scope?.opids ?? null;
+  const nameKeys = scope?.nameKeys ?? null;
+  const live = await readDatabase("getHomeDocket", () => queryHome(filters, page, opids, nameKeys));
+  return live ?? seedHome(filters, page, opids, nameKeys);
 });
 
 export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> => {
@@ -219,9 +252,9 @@ export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> =
   return loadSeed().records.find((item) => item.case_or_report_id === id) ?? null;
 });
 
-export const getOperatorDirectory = cache(async (q: string, page: number): Promise<OperatorDirectory> => {
-  const live = await readDatabase("getOperatorDirectory", () => queryOperatorDirectory(q, page));
-  return live ?? seedOperatorDirectory(q, page);
+export const getOperatorDirectory = cache(async (q: string, page: number, opids: string[] | null = null): Promise<OperatorDirectory> => {
+  const live = await readDatabase("getOperatorDirectory", () => queryOperatorDirectory(q, page, opids));
+  return live ?? seedOperatorDirectory(q, page, opids);
 });
 
 export const getOperatorPage = cache(async (opid: string, year: string, page: number): Promise<OperatorPageData | null> => {
@@ -465,8 +498,15 @@ async function readDatabase<T>(source: string, fn: () => Promise<T | null>): Pro
   }
 }
 
-async function queryHome(filters: SearchFilters, page: number): Promise<HomeDocket | null> {
-  const [totals, nrcCount, nrcFacets] = await Promise.all([
+async function queryHome(
+  filters: SearchFilters,
+  page: number,
+  opids: string[] | null,
+  nameKeys: string[] | null,
+): Promise<HomeDocket | null> {
+  const filtered = hasActiveFilters(filters);
+  const docketWhere = buildDocketWhere(filters, opids ? { opids } : {});
+  const [totals, filteredTotals, nrcCount, nrcFacets] = await Promise.all([
     query<{
       enforcement: number;
       incident: number;
@@ -479,25 +519,37 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       states: unknown;
       regions: unknown;
     }>(HOME_SUMMARY_SQL),
+    filtered
+      ? query<{
+          enforcement: number;
+          incident: number;
+          operators: number;
+          proposed_penalty: number;
+          assessed_penalty: number;
+          assessed_cases: number;
+          assessed_since: number | null;
+        }>(`${FILTERED_SUMMARY_SQL} ${docketWhere.where}`, docketWhere.params)
+      : Promise.resolve(null),
     countAllNrc(),
     filters.recordType === "nrc" ? nrcBrowseFacets() : Promise.resolve({ years: [] as number[], states: [] as string[] }),
   ]);
-  const row = totals[0];
+  const facets = totals[0];
+  if (asCount(facets?.enforcement) + asCount(facets?.incident) === 0) return null;
+  const row = filtered ? filteredTotals?.[0] : facets;
   const enforcement = asCount(row?.enforcement);
   const incident = asCount(row?.incident);
-  if (enforcement + incident === 0) return null;
   const phmsaEligible = filters.recordType !== "nrc";
   const [phmsaCount, nrcMatched] = await Promise.all([
-    phmsaEligible ? countDocket(filters) : Promise.resolve(0),
-    countNrcForBrowse(filters),
+    phmsaEligible ? countDocket(filters, opids) : Promise.resolve(0),
+    countNrcForBrowse(filters, nameKeys),
   ]);
   const total = phmsaCount + nrcMatched;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safe = total === 0 ? 1 : Math.min(page, pageCount);
   const need = safe * PAGE_SIZE;
   const [phmsaRows, nrcRows] = await Promise.all([
-    phmsaEligible && phmsaCount > 0 ? listDocket(filters, need) : Promise.resolve([]),
-    nrcMatched > 0 ? listNrcForBrowse(filters, need) : Promise.resolve([]),
+    phmsaEligible && phmsaCount > 0 ? listDocket(filters, need, opids) : Promise.resolve([]),
+    nrcMatched > 0 ? listNrcForBrowse(filters, need, nameKeys) : Promise.resolve([]),
   ]);
   const pageItems = mergeDocketPage(
     phmsaRows.map(phmsaDatedItem),
@@ -512,17 +564,17 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       total: enforcement + incident,
       enforcement,
       incident,
-      nrc: nrcCount,
+      nrc: filtered ? nrcMatched : nrcCount,
       operators: asCount(row?.operators),
       proposed_penalty: asCount(row?.proposed_penalty),
       assessed_penalty: asCount(row?.assessed_penalty),
       assessed_cases: asCount(row?.assessed_cases),
       assessed_since: asYear(row?.assessed_since),
     },
-    years: filters.recordType === "nrc" ? mergeYears(numberList(row?.years), nrcFacets.years) : numberList(row?.years),
+    years: filters.recordType === "nrc" ? mergeYears(numberList(facets?.years), nrcFacets.years) : numberList(facets?.years),
     locations: {
-      regions: stringList(row?.regions),
-      states: filters.recordType === "nrc" ? mergeStrings(stringList(row?.states), nrcFacets.states) : stringList(row?.states),
+      regions: stringList(facets?.regions),
+      states: filters.recordType === "nrc" ? mergeStrings(stringList(facets?.states), nrcFacets.states) : stringList(facets?.states),
     },
     records: pageItems.map((item) => item.record),
     total,
@@ -531,14 +583,14 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
   };
 }
 
-async function countDocket(filters: SearchFilters): Promise<number> {
-  const { where, params } = buildDocketWhere(filters, {});
+async function countDocket(filters: SearchFilters, opids: string[] | null): Promise<number> {
+  const { where, params } = buildDocketWhere(filters, opids ? { opids } : {});
   const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries ${where}`, params);
   return counts[0]?.n ?? 0;
 }
 
-async function listDocket(filters: SearchFilters, limit: number): Promise<PhmsaRecord[]> {
-  const { where, params } = buildDocketWhere(filters, {});
+async function listDocket(filters: SearchFilters, limit: number, opids: string[] | null): Promise<PhmsaRecord[]> {
+  const { where, params } = buildDocketWhere(filters, opids ? { opids } : {});
   const rows = await query<EntryRow>(
     `SELECT ${ENTRY_SELECT_LIST} FROM entries ${where}
      ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC
@@ -560,10 +612,11 @@ function mergeStrings(left: string[], right: string[]): string[] {
   return [...new Set([...left, ...right])].sort((a, b) => a.localeCompare(b));
 }
 
-async function queryOperatorDirectory(q: string, page: number): Promise<OperatorDirectory | null> {
+async function queryOperatorDirectory(q: string, page: number, opids: string[] | null): Promise<OperatorDirectory | null> {
   const totals = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
   if ((totals[0]?.n ?? 0) === 0) return null;
   const like = likeContains(q.trim());
+  const narrowed = Boolean(q.trim()) || opids !== null;
   const where = `
     WHERE (
       $1::text = ''
@@ -573,17 +626,30 @@ async function queryOperatorDirectory(q: string, page: number): Promise<Operator
       OR EXISTS (SELECT 1 FROM unnest(states) AS item WHERE item ILIKE $2 ESCAPE '!')
       OR EXISTS (SELECT 1 FROM unnest(regions) AS item WHERE item ILIKE $2 ESCAPE '!')
     )
+    AND ($3::text[] IS NULL OR opid = ANY($3::text[]))
   `;
-  const params = [q.trim(), like];
+  const params = [q.trim(), like, opids];
   const offset = (page - 1) * PAGE_SIZE;
-  const [counts, firstRows] = await Promise.all([
+  const [counts, firstRows, rollup] = await Promise.all([
     query<{ n: number }>(`SELECT count(*)::int AS n FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}`, params),
     query<OperatorSqlRow>(
       `SELECT * FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}
        ORDER BY record_count DESC, proposed_penalty DESC, operator_name ASC
-       LIMIT ${PAGE_SIZE} OFFSET $3`,
+       LIMIT ${PAGE_SIZE} OFFSET $4`,
       [...params, offset],
     ),
+    narrowed
+      ? query<OperatorFilterTotals>(
+          `SELECT count(*)::int AS operators,
+                  COALESCE(SUM(enforcement_count), 0)::int AS enforcement,
+                  COALESCE(SUM(incident_count), 0)::int AS incident,
+                  COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+                  COALESCE(SUM(assessed_penalty), 0)::float8 AS assessed,
+                  COALESCE(SUM(assessed_cases), 0)::int AS "assessedCases"
+           FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}`,
+          params,
+        )
+      : Promise.resolve(null),
   ]);
   const total = counts[0]?.n ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -594,14 +660,26 @@ async function queryOperatorDirectory(q: string, page: number): Promise<Operator
       : await query<OperatorSqlRow>(
           `SELECT * FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}
            ORDER BY record_count DESC, proposed_penalty DESC, operator_name ASC
-           LIMIT ${PAGE_SIZE} OFFSET $3`,
+           LIMIT ${PAGE_SIZE} OFFSET $4`,
           [...params, (safe - 1) * PAGE_SIZE],
         );
+  const summed = rollup?.[0];
   return {
     operators: rows.map(mapOperator),
     total,
     page: safe,
     query: q.trim(),
+    company: "",
+    filterTotals: summed
+      ? {
+          operators: asCount(summed.operators),
+          enforcement: asCount(summed.enforcement),
+          incident: asCount(summed.incident),
+          proposed: asCount(summed.proposed),
+          assessed: asCount(summed.assessed),
+          assessedCases: asCount(summed.assessedCases),
+        }
+      : null,
     source: "postgres",
   };
 }
@@ -788,6 +866,7 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
   };
 
   if (scope.opid) parts.push(`opid = ${add(scope.opid)}`);
+  if (scope.opids) parts.push(`opid = ANY(${add(scope.opids)}::text[])`);
   if (scope.cfrSection) parts.push(`cfr_sections @> jsonb_build_array(${add(scope.cfrSection)}::text)`);
 
   const recordType = scope.recordType ?? (filters.recordType !== "all" ? filters.recordType : "");
@@ -847,23 +926,25 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
   return { where: parts.length ? `WHERE ${parts.join(" AND ")}` : "", params };
 }
 
-function seedHome(filters: SearchFilters, page: number): HomeDocket {
+function seedHome(filters: SearchFilters, page: number, opids: string[] | null, nameKeys: string[] | null): HomeDocket {
   const records = loadSeed().records;
+  const scoped = recordsInOpids(records, opids);
   const nrcRecords = loadNrcSeed().records;
   const cited = new Set(bundledIncidentIds());
-  const phmsaFiltered = (filters.recordType === "nrc" ? [] : filterRecords(records, filters)).filter((record) =>
+  const phmsaFiltered = (filters.recordType === "nrc" ? [] : filterRecords(scoped, filters)).filter((record) =>
     filters.linked ? recordParticipatesInLink(record, cited) : true,
   );
-  const nrcFiltered = filterNrc(nrcRecords, filters);
+  const nrcFiltered = filterNrc(nrcRecords, filters, nameKeys);
   const paged = pageDated(
     [...phmsaFiltered.map(phmsaDatedItem), ...nrcFiltered.map(nrcDatedItem)],
     page,
   );
-  const summary = summarizeRecords(records);
+  const summary = summarizeRecords(hasActiveFilters(filters) ? phmsaFiltered : records);
+  const nrcTotal = hasActiveFilters(filters) ? nrcFiltered.length : nrcRecords.length;
   const locations = collectLocations(records);
   return {
     source: "seed",
-    summary: { ...summary, nrc: nrcRecords.length },
+    summary: { ...summary, nrc: nrcTotal },
     years:
       filters.recordType === "nrc"
         ? mergeYears(
@@ -891,9 +972,11 @@ function seedHome(filters: SearchFilters, page: number): HomeDocket {
   };
 }
 
-function seedOperatorDirectory(q: string, page: number): OperatorDirectory {
+function seedOperatorDirectory(q: string, page: number, opids: string[] | null): OperatorDirectory {
   const needle = q.trim().toLowerCase();
+  const allowed = opids ? new Set(opids) : null;
   const operators = buildOperators(loadSeed().records).filter((operator) => {
+    if (allowed && !allowed.has(operator.opid)) return false;
     if (!needle) return true;
     return [operator.operator_name, operator.opid, ...operator.system_types, ...operator.states, ...operator.regions]
       .join(" ")
@@ -901,7 +984,25 @@ function seedOperatorDirectory(q: string, page: number): OperatorDirectory {
       .includes(needle);
   });
   const paged = slicePage(operators, page);
-  return { operators: paged.items, total: paged.total, page: paged.page, query: q.trim(), source: "seed" };
+  const narrowed = Boolean(needle) || opids !== null;
+  return {
+    operators: paged.items,
+    total: paged.total,
+    page: paged.page,
+    query: q.trim(),
+    company: "",
+    filterTotals: narrowed
+      ? {
+          operators: operators.length,
+          enforcement: operators.reduce((sum, operator) => sum + operator.enforcement_count, 0),
+          incident: operators.reduce((sum, operator) => sum + operator.incident_count, 0),
+          proposed: operators.reduce((sum, operator) => sum + operator.proposed_penalty, 0),
+          assessed: operators.reduce((sum, operator) => sum + operator.assessed_penalty, 0),
+          assessedCases: operators.reduce((sum, operator) => sum + operator.assessed_cases, 0),
+        }
+      : null,
+    source: "seed",
+  };
 }
 
 function seedOperatorPage(opid: string, year: string, page: number): OperatorPageData | null {

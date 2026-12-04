@@ -7,6 +7,7 @@ test("the default browse list does not include NRC", () => {
   assert.equal(nrcBrowseEligible(emptyFilters()), false);
   assert.equal(nrcBrowseEligible({ ...emptyFilters(), year: "2026" }), false);
   assert.equal(nrcBrowseEligible({ ...emptyFilters(), q: "Energy Transfer" }), false);
+  assert.equal(nrcBrowseEligible({ ...emptyFilters(), company: "energy-transfer" }), false);
 });
 
 test("NRC is included for the NRC filter and for a report-number search", () => {

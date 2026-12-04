@@ -86,6 +86,7 @@ CREATE INDEX IF NOT EXISTS doj_case_cpf_cpf_idx ON doj_case_cpf (cpf);
 CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);
 CREATE INDEX IF NOT EXISTS entries_record_type_date_idx ON entries (record_type, event_date DESC);
 CREATE INDEX IF NOT EXISTS entries_opid_idx ON entries (opid);
+CREATE INDEX IF NOT EXISTS entries_opid_record_type_idx ON entries (opid, record_type);
 CREATE INDEX IF NOT EXISTS entries_event_date_idx ON entries (event_date DESC);
 CREATE INDEX IF NOT EXISTS entries_pipeline_type_idx ON entries (pipeline_type_raw);
 CREATE INDEX IF NOT EXISTS entries_system_type_idx ON entries (system_type);

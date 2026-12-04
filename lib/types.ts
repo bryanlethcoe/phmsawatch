@@ -159,6 +159,8 @@ export interface SearchFilters {
   year: string;
   /** Enforcement cases that cite an incident, and the incidents they cite. */
   linked: boolean;
+  /** Company-family slug. Empty means every operator. */
+  company: string;
 }
 
 export interface OperatorSummary {
