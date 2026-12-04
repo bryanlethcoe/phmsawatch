@@ -45,7 +45,7 @@ const payload = {
     scanned: built.scanned,
     drills: built.drills,
     qualified: built.qualified,
-    note: "Oil and gas NRC initial notifications. Email and phone numbers are redacted. Name redaction is the redactNames hook in lib/redact.ts.",
+    note: "Oil and gas NRC initial notifications. Emails, phone numbers, and cued personal names are redacted in lib/redact.ts before the content hash is stored.",
   },
   records: built.records,
 };

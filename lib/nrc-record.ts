@@ -28,6 +28,7 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
   if (!decision.qualifies) return null;
   const company = clip(text(raw.responsible_company), 300);
   const receivedOn = dateOnly(text(raw.received_on)) ?? dateOnly(text(raw.received_at));
+  const description = redactNarrative(combineNarrative(text(raw.description), text(raw.additional_info) ?? text(raw.ADDITIONAL_INFO)));
   const record: NrcReport = {
     seqnos,
     received_at: clip(text(raw.received_at), 40),
@@ -40,10 +41,10 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     incident_cause: clip(text(raw.incident_cause), 80),
     incident_datetime: clip(text(raw.incident_datetime), 80),
     incident_dtg: clip(text(raw.incident_dtg), 40),
-    description: redactNarrative(text(raw.description)),
-    city: clip(text(raw.city), 120),
+    description,
+    city: clip(redactNarrative(text(raw.city)), 120),
     state: clip(text(raw.state), 40),
-    county: clip(text(raw.county), 80),
+    county: clip(redactNarrative(text(raw.county)), 80),
     latitude: coordinate(raw.latitude),
     longitude: coordinate(raw.longitude),
     potential: raw.potential === true || text(raw.potential)?.toUpperCase() === "Y" || text(raw.potential) === "true",
@@ -61,7 +62,7 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     fixed_object_types: fixed.slice(0, 20),
     platform_rig_name: clip(text(raw.platform_rig_name), 300),
     platform_letter: clip(text(raw.platform_letter), 40),
-    location_area: clip(text(raw.location_area), 200),
+    location_area: clip(redactNarrative(text(raw.location_area)), 200),
     location_block: clip(text(raw.location_block), 80),
     ocsg_number: clip(text(raw.ocsg_number), 80),
     ocsp_number: clip(text(raw.ocsp_number), 80),
@@ -74,6 +75,15 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
   };
   record.content_hash = nrcContentHash(record);
   return record;
+}
+
+function combineNarrative(description: string | null, additional: string | null): string | null {
+  const body = description?.trim() ?? "";
+  const extra = additional?.trim() ?? "";
+  if (!body && !extra) return null;
+  if (!extra || extra.toUpperCase() === body.toUpperCase()) return body || extra;
+  if (!body) return extra;
+  return `${body}\n\n${extra}`;
 }
 
 function text(value: unknown): string | null {
