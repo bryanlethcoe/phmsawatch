@@ -6,6 +6,7 @@ import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { formatDate, recordTypeLabel, safeDecode } from "@/lib/format";
 import { formatCoordinate, formatNrcClock, nrcFlagLabel, nrcTitle } from "@/lib/nrc-display";
 import { nrcReasonLabel } from "@/lib/nrc-filter";
+import { enforcementCasesForIncident } from "@/lib/incident-link-read";
 import { getNrcReport, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
 import { operatorHref, recordHref } from "@/lib/records";
 import { redactNarrative } from "@/lib/redact";
@@ -190,22 +191,38 @@ function amount(value: string | null, unit: string | null): string {
   return [value, unit].filter(Boolean).join(" ");
 }
 
-function Filings({ filings }: { filings: PhmsaRecord[] }) {
+async function Filings({ filings }: { filings: PhmsaRecord[] }) {
   if (filings.length === 0) {
     return <p className="note">No matching PHMSA incident filing is loaded for this NRC report number.</p>;
   }
+  const cases = await Promise.all(filings.map((filing) => enforcementCasesForIncident(filing.case_or_report_id)));
   return (
     <section aria-labelledby="phmsa-filings" style={{ marginTop: "1.4rem" }}>
       <h2 id="phmsa-filings" className="kicker">
         PHMSA filing{filings.length === 1 ? "" : "s"}
       </h2>
       <ul className="doc-list">
-        {filings.map((filing) => (
+        {filings.map((filing, index) => (
           <li key={filing.case_or_report_id}>
             <Link href={recordHref(filing)}>
               {filing.case_or_report_id}
               {filing.date ? ` · ${formatDate(filing.date)}` : ""} · {filing.title}
             </Link>
+            {cases[index] && cases[index].length > 0 ? (
+              <ul>
+                {cases[index].map((item) => (
+                  <li key={item.case_or_report_id}>
+                    <Link href={recordHref(item)}>
+                      Enforcement {item.case_or_report_id}
+                      {item.case_type ? ` · ${item.case_type}` : ""}
+                      {item.status ? ` · ${item.status}` : ""}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="note">No enforcement case in the loaded archive cites this incident report number.</p>
+            )}
           </li>
         ))}
       </ul>

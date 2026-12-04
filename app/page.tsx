@@ -144,6 +144,13 @@ export default async function HomePage({
                   </optgroup>
                 </select>
               </label>
+              <label className="field-label" htmlFor="linked">
+                Links
+                <span className="select" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                  <input id="linked" name="linked" type="checkbox" value="1" defaultChecked={filters.linked} />
+                  Linked case or incident
+                </span>
+              </label>
             </div>
           </div>
           {active ? (

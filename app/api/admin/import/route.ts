@@ -1,5 +1,6 @@
 import { adminGuard, asRecord, json, readJson, requireDatabase, withErrors } from "@/lib/api";
-import { importEntries } from "@/lib/db";
+import { importEntries, updateEnforcementLinks } from "@/lib/db";
+import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
 import { normalizeNrcRecord } from "@/lib/nrc-record";
 import { upsertNrcReports } from "@/lib/nrc-store";
 import { normalizeRecord } from "@/lib/records";
@@ -21,10 +22,16 @@ export async function POST(request: Request) {
     }
     const hasEntries = "entries" in body;
     const hasNrc = "nrc" in body;
-    if (hasEntries === hasNrc) {
-      return json({ error: "Send either { entries } for PHMSA records or { nrc } for NRC notifications." }, 400);
+    const hasLinks = "enforcement_links" in body;
+    const kinds = [hasEntries, hasNrc, hasLinks].filter(Boolean).length;
+    if (kinds !== 1) {
+      return json(
+        { error: "Send one of { entries } for PHMSA records, { nrc } for NRC notifications, or { enforcement_links } for incident-report references." },
+        400,
+      );
     }
     if (hasNrc) return importNrc(body);
+    if (hasLinks) return importEnforcementLinks(body);
     return importPhmsa(body);
   });
 }
@@ -94,4 +101,35 @@ async function importNrc(body: Record<string, unknown>) {
 
   const result = await upsertNrcReports(records, { replaceExisting: body.replaceExisting === true });
   return json({ ok: true, upserted: result.upserted, unchanged: result.unchanged, replaced: result.replaced });
+}
+
+async function importEnforcementLinks(body: Record<string, unknown>) {
+  if (!Array.isArray(body.enforcement_links)) return json({ error: "Expected { enforcement_links: Link[] }." }, 400);
+  if (body.enforcement_links.length === 0) return json({ error: "enforcement_links must contain at least one case." }, 400);
+  if (body.enforcement_links.length > MAX_ENTRIES) {
+    return json({ error: `At most ${MAX_ENTRIES} enforcement links per request.` }, 400);
+  }
+  const updates: { case_or_report_id: string; related_incident_reports: RelatedIncidentReport[] }[] = [];
+  const invalid: { index: number; id: string | null }[] = [];
+  body.enforcement_links.forEach((entry, index) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      invalid.push({ index, id: null });
+      return;
+    }
+    const row = entry as Record<string, unknown>;
+    const caseId = typeof row.case_or_report_id === "string" ? row.case_or_report_id.trim() : "";
+    if (!caseId || !("related_incident_reports" in row) && !("report_number" in row) && !("Report_Number" in row)) {
+      invalid.push({ index, id: caseId || null });
+      return;
+    }
+    updates.push({ case_or_report_id: caseId, related_incident_reports: parseRelatedIncidentReports(row) });
+  });
+  if (invalid.length > 0) {
+    return json(
+      { error: "Each enforcement link needs a case_or_report_id and related_incident_reports or report_number.", invalid: invalid.slice(0, 20) },
+      400,
+    );
+  }
+  const result = await updateEnforcementLinks(updates);
+  return json({ ok: true, updated: result.updated, missing: result.missing.slice(0, 20) });
 }

@@ -28,6 +28,7 @@ import {
 } from "@/lib/records";
 import { loadSeed } from "@/lib/seed";
 import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
+import { bundledCaseIds, bundledIncidentIds, recordParticipatesInLink } from "@/lib/enforcement-link-data";
 import {
   countAllNrc,
   countNrcForBrowse,
@@ -773,6 +774,25 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
        )`,
     );
   }
+  if (filters.linked) {
+    parts.push(`(
+      (record_type = 'enforcement' AND (
+        (related_incident_reports IS NOT NULL AND jsonb_typeof(related_incident_reports) = 'array' AND jsonb_array_length(related_incident_reports) > 0)
+        OR (related_incident_reports IS NULL AND case_or_report_id = ANY(${add(bundledCaseIds())}::text[]))
+      ))
+      OR (record_type = 'incident' AND (
+        case_or_report_id = ANY(${add(bundledIncidentIds())}::text[])
+        OR EXISTS (
+          SELECT 1
+          FROM entries linked_case
+          CROSS JOIN LATERAL jsonb_array_elements(linked_case.related_incident_reports) AS ref(item)
+          WHERE linked_case.record_type = 'enforcement'
+            AND linked_case.related_incident_reports IS NOT NULL
+            AND ref.item->>'report_id' = entries.case_or_report_id
+        )
+      ))
+    )`);
+  }
   if (filters.q) {
     const token = add(likeContains(filters.q));
     const columns = [
@@ -798,7 +818,10 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
 function seedHome(filters: SearchFilters, page: number): HomeDocket {
   const records = loadSeed().records;
   const nrcRecords = loadNrcSeed().records;
-  const phmsaFiltered = filters.recordType === "nrc" ? [] : filterRecords(records, filters);
+  const cited = new Set(bundledIncidentIds());
+  const phmsaFiltered = (filters.recordType === "nrc" ? [] : filterRecords(records, filters)).filter((record) =>
+    filters.linked ? recordParticipatesInLink(record, cited) : true,
+  );
   const nrcFiltered = filterNrc(nrcRecords, filters);
   const paged = pageDated(
     [...phmsaFiltered.map(phmsaDatedItem), ...nrcFiltered.map(nrcDatedItem)],

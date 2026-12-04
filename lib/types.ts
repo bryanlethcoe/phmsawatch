@@ -1,3 +1,5 @@
+import type { RelatedIncidentReport } from "@/lib/incident-links";
+
 export const SYSTEM_TYPES = [
   "Gas Transmission & Gathering",
   "Hazardous Liquid",
@@ -61,6 +63,12 @@ export interface PhmsaRecord {
    * the fields were present and held no report number.
    */
   nrc_report_numbers?: string[] | null;
+  /**
+   * Incident filings cited by an enforcement case, from PHMSA Report_Number.
+   * Undefined means the import did not include the field. An empty array means
+   * the case cites no incident report.
+   */
+  related_incident_reports?: RelatedIncidentReport[] | null;
 }
 
 export interface NrcMaterial {
@@ -143,6 +151,8 @@ export interface SearchFilters {
   location: string;
   /** Four-digit event year, or empty for every year. */
   year: string;
+  /** Enforcement cases that cite an incident, and the incidents they cite. */
+  linked: boolean;
 }
 
 export interface OperatorSummary {

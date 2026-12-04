@@ -465,6 +465,17 @@ main {
   border-left-color: var(--color-brass);
 }
 
+.link-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--color-brass);
+  color: var(--color-brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .nrc-disclaimer {
   margin: 0.9rem 0 1rem;
   padding: 0.75rem 0.9rem;

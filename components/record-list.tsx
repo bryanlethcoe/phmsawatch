@@ -2,23 +2,36 @@ import Link from "next/link";
 import { EnforcementPdfLink } from "@/components/pdf-link";
 import { formatDate, formatMoney, recordTypeLabel } from "@/lib/format";
 import type { DocketRecord } from "@/lib/docket";
+import { displayedRelatedReports } from "@/lib/enforcement-link-data";
+import { linkedIncidentIdSet } from "@/lib/incident-link-read";
 import { isNrcReport, nrcHref, nrcTitle } from "@/lib/nrc-display";
 import { recordHref } from "@/lib/records";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
-export function RecordList({ records, empty = "No filings match." }: { records: DocketRecord[]; empty?: string }) {
+export async function RecordList({ records, empty = "No filings match." }: { records: DocketRecord[]; empty?: string }) {
   if (records.length === 0) {
     return <p className="note">{empty}</p>;
   }
+  const citedIncidents = await linkedIncidentIdSet();
 
   return (
     <ol className="docket">
-      {records.map((record) => (isNrcReport(record) ? <NrcCard key={`nrc-${record.seqnos}`} record={record} /> : <PhmsaCard key={record.case_or_report_id} record={record} />))}
+      {records.map((record) =>
+        isNrcReport(record) ? (
+          <NrcCard key={`nrc-${record.seqnos}`} record={record} />
+        ) : (
+          <PhmsaCard key={record.case_or_report_id} record={record} citedIncidents={citedIncidents} />
+        ),
+      )}
     </ol>
   );
 }
 
-function PhmsaCard({ record }: { record: PhmsaRecord }) {
+function PhmsaCard({ record, citedIncidents }: { record: PhmsaRecord; citedIncidents: Set<string> }) {
+  const linked =
+    record.record_type === "enforcement"
+      ? displayedRelatedReports(record).length > 0
+      : citedIncidents.has(record.case_or_report_id);
   const place = [record.city, record.state].filter(Boolean).join(", ");
   const where = record.record_type === "enforcement" ? record.region : place || record.state;
   const penalty =
@@ -49,6 +62,7 @@ function PhmsaCard({ record }: { record: PhmsaRecord }) {
         {penalty ? ` · ${penalty}` : ""}
         {" · "}
         <span>OpID {record.opid}</span>
+        {linked ? <span className="link-badge">{record.record_type === "enforcement" ? "Linked incident" : "Linked case"}</span> : null}
       </div>
     </li>
   );

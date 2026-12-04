@@ -54,6 +54,9 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS narrative TEXT;
 -- NULL means the PHMSA import has not supplied NRC report numbers yet.
 -- An empty array means the fields were present and held no report number.
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS nrc_report_numbers TEXT[];
+-- NULL means the enforcement import has not supplied Report_Number yet.
+-- An empty array means the case cites no incident report.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS related_incident_reports JSONB;
 
 -- record_type is the docket "type". pipeline_type_raw is PHMSA's Pipeline_Type.
 CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);
@@ -178,6 +181,7 @@ CREATE TABLE IF NOT EXISTS errors (
 
 CREATE INDEX IF NOT EXISTS errors_created_idx ON errors (created_at DESC);
 CREATE INDEX IF NOT EXISTS entries_nrc_numbers_idx ON entries USING GIN (nrc_report_numbers);
+CREATE INDEX IF NOT EXISTS entries_related_reports_idx ON entries USING GIN (related_incident_reports);
 
 -- NRC initial notifications. Separate from PHMSA entries so a PHMSA replaceExisting
 -- reload does not delete them, and so reports without an OpID stay out of the operator id.

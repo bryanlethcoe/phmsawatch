@@ -12,7 +12,7 @@ import type { NrcReport, PhmsaRecord, SearchFilters } from "@/lib/types";
 
 export function nrcBrowseEligible(filters: SearchFilters): boolean {
   if (filters.recordType === "enforcement" || filters.recordType === "incident") return false;
-  if (filters.systemType || filters.cfr) return false;
+  if (filters.systemType || filters.cfr || filters.linked) return false;
   return true;
 }
 

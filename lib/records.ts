@@ -1,3 +1,4 @@
+import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
 import { redactNarrative } from "@/lib/redact";
 import type {
@@ -99,6 +100,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
           input.nrc_report_numbers,
         )
       : undefined,
+    related_incident_reports: relatedReportsProvided(input) ? parseRelatedIncidentReports(input) : undefined,
   };
 }
 
@@ -119,7 +121,7 @@ export function compareRecordsByDate(a: PhmsaRecord, b: PhmsaRecord): number {
 }
 
 export function emptyFilters(): SearchFilters {
-  return { q: "", recordType: "all", systemType: "", cfr: "", location: "", year: "" };
+  return { q: "", recordType: "all", systemType: "", cfr: "", location: "", year: "", linked: false };
 }
 
 export function parseSearchFilters(params: URLSearchParams | Record<string, string | string[] | undefined>): SearchFilters {
@@ -140,12 +142,13 @@ export function parseSearchFilters(params: URLSearchParams | Record<string, stri
     cfr: read("cfr").slice(0, 80),
     location: read("loc").slice(0, 40),
     year: /^(19|20)\d{2}$/.test(year) ? year : "",
+    linked: read("linked") === "1",
   };
 }
 
 export function hasActiveFilters(filters: SearchFilters): boolean {
   return Boolean(
-    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location || filters.year,
+    filters.q || filters.recordType !== "all" || filters.systemType || filters.cfr || filters.location || filters.year || filters.linked,
   );
 }
 
@@ -157,6 +160,7 @@ export function filterQuery(filters: SearchFilters): Record<string, string> {
   if (filters.cfr) query.cfr = filters.cfr;
   if (filters.location) query.loc = filters.location;
   if (filters.year) query.year = filters.year;
+  if (filters.linked) query.linked = "1";
   return query;
 }
 
