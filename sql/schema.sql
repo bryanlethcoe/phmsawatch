@@ -51,6 +51,12 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_url TEXT;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_documents JSONB;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS pdf_checked_at TIMESTAMPTZ;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS narrative TEXT;
+-- NULL means the PHMSA import has not supplied NRC report numbers yet.
+-- An empty array means the fields were present and held no report number.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS nrc_report_numbers TEXT[];
+-- NULL means the enforcement import has not supplied Report_Number yet.
+-- An empty array means the case cites no incident report.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS related_incident_reports JSONB;
 
 -- record_type is the docket "type". pipeline_type_raw is PHMSA's Pipeline_Type.
 CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);
@@ -174,3 +180,69 @@ CREATE TABLE IF NOT EXISTS errors (
 );
 
 CREATE INDEX IF NOT EXISTS errors_created_idx ON errors (created_at DESC);
+CREATE INDEX IF NOT EXISTS entries_nrc_numbers_idx ON entries USING GIN (nrc_report_numbers);
+CREATE INDEX IF NOT EXISTS entries_related_reports_idx ON entries USING GIN (related_incident_reports);
+
+-- NRC initial notifications. Separate from PHMSA entries so a PHMSA replaceExisting
+-- reload does not delete them, and so reports without an OpID stay out of the operator id.
+CREATE TABLE IF NOT EXISTS nrc_reports (
+  seqnos TEXT PRIMARY KEY,
+  received_at TEXT,
+  received_on DATE,
+  call_type TEXT,
+  responsible_company TEXT,
+  responsible_org_type TEXT,
+  company_key TEXT,
+  incident_type TEXT,
+  incident_cause TEXT,
+  incident_datetime TEXT,
+  incident_dtg TEXT,
+  description TEXT,
+  city TEXT,
+  state TEXT,
+  county TEXT,
+  latitude DOUBLE PRECISION,
+  longitude DOUBLE PRECISION,
+  potential BOOLEAN NOT NULL DEFAULT false,
+  offshore TEXT,
+  fire_involved TEXT,
+  any_evacuations TEXT,
+  number_evacuated INTEGER,
+  any_injuries TEXT,
+  number_injured INTEGER,
+  any_fatalities TEXT,
+  number_fatalities INTEGER,
+  federal_agencies TEXT,
+  pipeline_type TEXT,
+  dot_regulated TEXT,
+  fixed_object_types JSONB NOT NULL DEFAULT '[]'::jsonb,
+  platform_rig_name TEXT,
+  platform_letter TEXT,
+  location_area TEXT,
+  location_block TEXT,
+  ocsg_number TEXT,
+  ocsp_number TEXT,
+  materials JSONB NOT NULL DEFAULT '[]'::jsonb,
+  match_reasons JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_year INTEGER,
+  source_url TEXT,
+  data_as_of TEXT,
+  content_hash TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS nrc_reports_received_idx ON nrc_reports (received_on DESC, seqnos);
+CREATE INDEX IF NOT EXISTS nrc_reports_state_idx ON nrc_reports (state);
+CREATE INDEX IF NOT EXISTS nrc_reports_company_key_idx ON nrc_reports (company_key);
+CREATE INDEX IF NOT EXISTS nrc_reports_year_idx ON nrc_reports (((EXTRACT(YEAR FROM received_on))::int));
+
+CREATE TABLE IF NOT EXISTS nrc_source_state (
+  source_year INTEGER PRIMARY KEY,
+  source_url TEXT NOT NULL,
+  last_modified TEXT,
+  etag TEXT,
+  content_sha256 TEXT,
+  qualified_count INTEGER,
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

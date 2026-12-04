@@ -14,7 +14,7 @@ export default function NewsletterPage() {
         <p className="kicker">Newsletter</p>
         <h1 className="page-title">The Tuesday digest</h1>
         <p className="lede">
-          One email each Tuesday. Five picks — enforcement orders and incident filings — each a single line linking back to the record. A “Sponsored by” line runs at the bottom when a sponsor week is active.
+          One email each Tuesday. Five PHMSA picks — enforcement orders and incident filings — each a single line linking back to the record, then a short section of unverified NRC initial notifications. A “Sponsored by” line runs at the bottom when a sponsor week is active.
         </p>
         <ul className="note" style={{ marginTop: "1rem", paddingLeft: "1.1rem" }}>
           <li>No account. Unsubscribe by replying.</li>

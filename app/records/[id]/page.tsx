@@ -4,9 +4,16 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { EnforcementPdfLink } from "@/components/pdf-link";
 import { getRecord } from "@/lib/data";
+import { enrichIncidentReports } from "@/lib/case-incident-reports";
+import { enforcementCasesForIncident, reportsForEnforcement } from "@/lib/incident-link-read";
+import type { RelatedIncidentReport } from "@/lib/incident-links";
 import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
+import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
+import { nrcHref } from "@/lib/nrc-display";
+import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrHref, operatorHref } from "@/lib/records";
+import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -36,6 +43,17 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   if (!record) notFound();
 
   const documents = record.record_type === "enforcement" ? await loadCaseDocuments(record.case_or_report_id) : null;
+  const nrcNumbers = displayedNrcNumbers(record);
+  const relatedReports =
+    record.record_type === "enforcement"
+      ? await enrichIncidentReports(record.case_or_report_id, reportsForEnforcement(record))
+      : [];
+  const relatedIncidents = await Promise.all(relatedReports.map((report) => getRecord(report.report_id)));
+  const relatedCases = record.record_type === "incident" ? await enforcementCasesForIncident(record.case_or_report_id) : [];
+  const relatedNrc = relatedReports.map((report, index) =>
+    relatedIncidents[index] ? displayedNrcNumbers(relatedIncidents[index]) : exampleNrcNumbers(report.report_id),
+  );
+  const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
 
   return (
     <div className="page">
@@ -66,6 +84,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               <span className="mono">{record.case_or_report_id}</span>
             )}
           </Fact>
+          {record.record_type === "incident" ? (
+            <Fact term={nrcNumbers.length > 1 ? "Initial NRC reports" : "Initial NRC report"}>
+              <NrcNumberList numbers={nrcNumbers} present={nrcPresent} />
+            </Fact>
+          ) : null}
           <Fact term="Date">
             <time dateTime={record.date ?? undefined}>{formatDate(record.date)}</time>
           </Fact>
@@ -131,6 +154,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
         {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}
 
+        {record.record_type === "enforcement" ? (
+          <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
+        ) : null}
+        {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
+
         <p className="source-line">
           {isHttpUrl(record.source_url) ? (
             <a href={record.source_url ?? undefined} rel="noopener noreferrer">
@@ -189,7 +217,7 @@ async function loadCaseDocuments(cpf: string): Promise<{ pdfUrl: string | null; 
 }
 
 function IncidentNarrative({ narrative }: { narrative?: string | null }) {
-  const text = narrative?.trim() ?? "";
+  const text = redactNarrative(narrative) ?? "";
   if (!text) {
     return <p className="note narrative-missing">No narrative included in this PHMSA filing.</p>;
   }
@@ -198,6 +226,89 @@ function IncidentNarrative({ narrative }: { narrative?: string | null }) {
       <h2 id="incident-narrative">Incident Narrative</h2>
       <p className="narrative-label">Operator narrative from the PHMSA filing.</p>
       <div className="narrative-body">{text}</div>
+    </section>
+  );
+}
+
+function NrcNumberList({ numbers, present }: { numbers: string[]; present: Set<string> }) {
+  if (numbers.length === 0) return null;
+  return (
+    <ul className="nrc-links">
+      {numbers.map((number, index) => {
+        const label = index === 0 ? "Initial NRC report" : "Additional NRC report";
+        const text = `${label} #${number}`;
+        return (
+          <li key={number}>
+            {present.has(number) ? <Link href={nrcHref(number)}>{text}</Link> : <span>{text}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function RelatedIncidents({
+  reports,
+  incidents,
+  nrcNumbers,
+  present,
+}: {
+  reports: RelatedIncidentReport[];
+  incidents: (PhmsaRecord | null)[];
+  nrcNumbers: string[][];
+  present: Set<string>;
+}) {
+  if (reports.length === 0) return null;
+  return (
+    <section className="documents" aria-labelledby="related-incidents">
+      <h2 id="related-incidents">Related incident reports</h2>
+      <ul className="doc-list">
+        {reports.map((report, index) => {
+          const incident = incidents[index];
+          const numbers = nrcNumbers[index] ?? [];
+          return (
+            <li key={report.report_id}>
+              {incident ? (
+                <Link href={`/records/${encodeURIComponent(incident.case_or_report_id)}`}>
+                  {report.report_id}
+                  {incident.date ? ` · ${formatDate(incident.date)}` : ""} · {incident.title}
+                </Link>
+              ) : (
+                <span>
+                  {report.system_label} {report.report_number}
+                  <span className="note"> · Not in the loaded incident archive</span>
+                </span>
+              )}
+              <NrcNumberList numbers={numbers} present={present} />
+              {report.pdf_url ? (
+                <a href={report.pdf_url} target="_blank" rel="noopener noreferrer">
+                  30-day report PDF ↗
+                </a>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function RelatedCases({ cases }: { cases: PhmsaRecord[] }) {
+  if (cases.length === 0) return null;
+  return (
+    <section className="documents" aria-labelledby="related-cases">
+      <h2 id="related-cases">Related enforcement cases</h2>
+      <ul className="doc-list">
+        {cases.map((item) => (
+          <li key={item.case_or_report_id}>
+            <Link href={`/records/${encodeURIComponent(item.case_or_report_id)}`}>
+              {item.case_or_report_id}
+              {item.case_type ? ` · ${item.case_type}` : ""}
+              {item.status ? ` · ${item.status}` : ""}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

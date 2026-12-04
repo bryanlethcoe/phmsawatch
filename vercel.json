@@ -1,0 +1,14 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/nrc",
+      "schedule": "0 12 * * 1-5"
+    }
+  ],
+  "functions": {
+    "app/api/cron/nrc/route.ts": {
+      "maxDuration": 60,
+      "memory": 1769
+    }
+  }
+}

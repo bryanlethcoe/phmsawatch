@@ -1,7 +1,8 @@
 import { escapeHtml, formatDate, recordTypeLabel } from "@/lib/format";
+import { NRC_DISCLAIMER, nrcHref, nrcTitle } from "@/lib/nrc-display";
 import { recordHref } from "@/lib/records";
 import { absoluteUrl } from "@/lib/site";
-import type { PhmsaRecord } from "@/lib/types";
+import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 export interface DigestPick {
   title: string;
@@ -16,6 +17,7 @@ export interface DigestSponsor {
 
 export interface WeeklyDigestInput {
   picks: DigestPick[];
+  nrcPicks?: DigestPick[];
   sponsor?: DigestSponsor | null;
   issueDate?: string;
   siteUrl?: string;
@@ -46,6 +48,7 @@ function issueLabel(issueDate?: string): string {
  */
 export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
   const picks = input.picks.slice(0, 5);
+  const nrcPicks = (input.nrcPicks ?? []).slice(0, 5);
   const dateLabel = issueLabel(input.issueDate);
   const subject = `PHMSA Watch — Tuesday digest · ${dateLabel}`;
   const home = input.siteUrl ? input.siteUrl.replace(/\/$/, "") : absoluteUrl("/");
@@ -64,6 +67,13 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
       const kicker = pick.kicker ? `${pick.kicker} — ` : "";
       return `${index + 1}. ${kicker}${pick.title}\n   ${pick.href}`;
     }),
+    ``,
+    `Unverified NRC initial notifications`,
+    NRC_DISCLAIMER,
+    ``,
+    ...(nrcPicks.length > 0
+      ? nrcPicks.map((pick, index) => `${index + 1}. ${pick.kicker ? `${pick.kicker} — ` : ""}${pick.title}\n   ${pick.href}`)
+      : [`No new NRC oil and gas notifications in the past week.`]),
     ``,
     `Sponsored by ${input.sponsor?.name ?? "—"}: ${sponsorHref}`,
     ``,
@@ -111,6 +121,21 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
               </td>
             </tr>
             <tr>
+              <td style="padding:16px 24px 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#6d5428;">
+                Unverified NRC initial notifications
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:4px 24px 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;color:#3d3832;">
+                ${escapeHtml(NRC_DISCLAIMER)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 24px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${nrcRows(nrcPicks)}</table>
+              </td>
+            </tr>
+            <tr>
               <td style="padding:16px 24px 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">
                 Sponsored by <a href="${escapeHtml(sponsorHref)}" style="color:#7a3016;font-weight:700;text-decoration:underline;">${escapeHtml(sponsorName)}</a>
               </td>
@@ -130,6 +155,25 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
 </html>`;
 
   return { subject, html, text: textLines.join("\n") };
+}
+
+function nrcRows(picks: DigestPick[]): string {
+  if (picks.length === 0) {
+    return `<tr><td style="padding:8px 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#3d3832;">No new NRC oil and gas notifications in the past week.</td></tr>`;
+  }
+  return picks
+    .map((pick) => {
+      const kicker = pick.kicker
+        ? `<span style="color:#5c564c;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(pick.kicker)}</span><br/>`
+        : "";
+      return `<tr>
+        <td style="padding:8px 0;border-bottom:1px solid #e4dccf;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;color:#1a1714;">
+          ${kicker}
+          <a href="${escapeHtml(pick.href)}" style="color:#123f48;text-decoration:underline;">${escapeHtml(pick.title)}</a>
+        </td>
+      </tr>`;
+    })
+    .join("");
 }
 
 /** Prefer a mix of recent enforcement orders and incident filings, capped at five. */
@@ -154,5 +198,15 @@ export function selectDigestPicks(records: PhmsaRecord[], origin?: string): Dige
     title: record.title,
     href: `${base}${recordHref(record)}`,
     kicker: recordTypeLabel(record.record_type),
+  }));
+}
+
+/** Newest oil-and-gas NRC notifications from the past week, labeled as unverified initial reports. */
+export function selectNrcDigestPicks(records: NrcReport[], origin?: string): DigestPick[] {
+  const base = origin ? origin.replace(/\/$/, "") : absoluteUrl("/").replace(/\/$/, "");
+  return records.slice(0, 5).map((record) => ({
+    title: nrcTitle(record),
+    href: `${base}${nrcHref(record.seqnos)}`,
+    kicker: record.potential ? "Potential release" : "Unverified initial report",
   }));
 }

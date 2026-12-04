@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool, types, type QueryResultRow } from "pg";
+import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
 import { loadSeed } from "@/lib/seed";
 import type { PhmsaRecord } from "@/lib/types";
 
@@ -151,6 +152,8 @@ const ENTRY_COLUMNS = [
   "fatalities",
   "injuries",
   "property_damage",
+  "nrc_report_numbers",
+  "related_incident_reports",
 ] as const;
 
 function entryParams(record: PhmsaRecord): unknown[] {
@@ -190,7 +193,13 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.fatalities,
     record.injuries,
     record.property_damage,
+    record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers),
+    record.related_incident_reports == null ? null : JSON.stringify(record.related_incident_reports),
   ];
+}
+
+function pgTextArray(values: string[]): string {
+  return `{${values.map((value) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`;
 }
 
 /** Assign every imported column on conflict. A blank narrative leaves the stored filing text in place. */
@@ -199,6 +208,12 @@ function conflictAssignments(): string {
     .map((column) => {
       if (column === "narrative") {
         return `narrative = CASE WHEN EXCLUDED.narrative IS NULL OR btrim(EXCLUDED.narrative) = '' THEN entries.narrative ELSE EXCLUDED.narrative END`;
+      }
+      if (column === "nrc_report_numbers") {
+        return `nrc_report_numbers = COALESCE(EXCLUDED.nrc_report_numbers, entries.nrc_report_numbers)`;
+      }
+      if (column === "related_incident_reports") {
+        return `related_incident_reports = COALESCE(EXCLUDED.related_incident_reports, entries.related_incident_reports)`;
       }
       return `${column} = EXCLUDED.${column}`;
     })
@@ -279,6 +294,8 @@ const COLUMN_CASTS: Partial<Record<(typeof ENTRY_COLUMNS)[number], string>> = {
   property_damage: "numeric",
   fatalities: "int",
   injuries: "int",
+  nrc_report_numbers: "text[]",
+  related_incident_reports: "jsonb",
 };
 
 function batchUpsertSql(): string {
@@ -319,6 +336,10 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
     }
     case "system_type":
       return record.system_type;
+    case "nrc_report_numbers":
+      return record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers);
+    case "related_incident_reports":
+      return record.related_incident_reports == null ? null : JSON.stringify(record.related_incident_reports);
     default: {
       const value = record[column as keyof PhmsaRecord];
       if (value == null) return null;
@@ -405,6 +426,8 @@ export interface EntryRow extends QueryResultRow {
   property_damage: number | null;
   pdf_url?: string | null;
   pdf_documents?: unknown;
+  nrc_report_numbers?: string[] | null;
+  related_incident_reports?: unknown;
 }
 
 export function rowToRecord(row: EntryRow): PhmsaRecord | null {
@@ -447,16 +470,65 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     property_damage: row.property_damage,
     pdf_url: row.pdf_url ?? null,
     pdf_documents: pdfDocumentsFromJson(row.pdf_documents),
+    nrc_report_numbers: row.nrc_report_numbers === undefined ? undefined : (row.nrc_report_numbers ?? null),
+    related_incident_reports:
+      row.related_incident_reports === undefined ? undefined : relatedReportsFromJson(row.related_incident_reports),
   };
 }
 
 /** List and pagination selects. Narrative text stays off these queries. */
-const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative");
+const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative" && column !== "nrc_report_numbers");
 
 export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
 
-/** Record detail. Includes the operator narrative. */
-export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative`;
+/** Record detail. Includes the operator narrative and any NRC report numbers. */
+export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative, nrc_report_numbers`;
+
+export async function updateEnforcementLinks(
+  updates: { case_or_report_id: string; related_incident_reports: RelatedIncidentReport[] }[],
+): Promise<{ updated: number; missing: string[] }> {
+  await ensureSchema();
+  const pool = getPool();
+  if (!pool) throw new Error("DATABASE_URL is not configured");
+  const client = await pool.connect();
+  const missing: string[] = [];
+  let updated = 0;
+  try {
+    await client.query("BEGIN");
+    for (const update of updates) {
+      const result = await client.query(
+        `UPDATE entries
+         SET related_incident_reports = $2::jsonb, updated_at = now()
+         WHERE case_or_report_id = $1 AND record_type = 'enforcement'`,
+        [update.case_or_report_id, JSON.stringify(update.related_incident_reports)],
+      );
+      if ((result.rowCount ?? 0) > 0) updated += 1;
+      else missing.push(update.case_or_report_id);
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  return { updated, missing };
+}
+
+function relatedReportsFromJson(value: unknown): RelatedIncidentReport[] | null {
+  if (value == null) return null;
+  const parsed = typeof value === "string" ? safeJson(value) : value;
+  if (!Array.isArray(parsed)) return [];
+  return parseRelatedIncidentReports({ related_incident_reports: parsed });
+}
+
+function safeJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
 
 function pdfDocumentsFromJson(value: unknown): { label: string; url: string }[] {
   if (!Array.isArray(value)) return [];

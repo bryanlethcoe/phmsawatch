@@ -27,6 +27,18 @@ import {
   summarizeRecords,
 } from "@/lib/records";
 import { loadSeed } from "@/lib/seed";
+import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
+import { bundledCaseIds, bundledIncidentIds, recordParticipatesInLink } from "@/lib/enforcement-link-data";
+import {
+  countAllNrc,
+  countNrcForBrowse,
+  filterNrc,
+  listNrcForBrowse,
+  nrcBrowseFacets,
+  nrcDatedItem,
+  nrcStored,
+} from "@/lib/nrc-read";
+import { loadNrcSeed } from "@/lib/nrc-seed";
 import type {
   AdminStats,
   CfrSectionSummary,
@@ -46,13 +58,16 @@ export interface DocketPage {
   records: PhmsaRecord[];
   total: number;
   page: number;
-  source: "postgres" | "seed";
+  source: "postgres" | "seed" | "mixed";
 }
 
-export interface HomeDocket extends DocketPage {
+export interface HomeDocket extends Omit<DocketPage, "records"> {
+  records: DocketRecord[];
   summary: DatasetSummary;
   years: number[];
   locations: { regions: string[]; states: string[] };
+  /** NRC rows inside the filtered result, including ones on other pages. */
+  nrcMatched: number;
 }
 
 export interface OperatorDirectory {
@@ -369,6 +384,7 @@ export async function getAdminStats(): Promise<AdminStats> {
   const rows = await query<{
     enforcement: number;
     incident: number;
+    nrc: number;
     lng: number;
     total: number;
     operators: number;
@@ -384,6 +400,7 @@ export async function getAdminStats(): Promise<AdminStats> {
     `SELECT
        (SELECT count(*)::int FROM entries WHERE record_type = 'enforcement') AS enforcement,
        (SELECT count(*)::int FROM entries WHERE record_type = 'incident') AS incident,
+       (SELECT count(*)::int FROM nrc_reports) AS nrc,
        (SELECT count(*)::int FROM entries WHERE system_type = 'LNG') AS lng,
        (SELECT count(*)::int FROM entries) AS total,
        (SELECT count(DISTINCT opid)::int FROM entries) AS operators,
@@ -401,6 +418,7 @@ export async function getAdminStats(): Promise<AdminStats> {
     entries: {
       enforcement: row?.enforcement ?? 0,
       incident: row?.incident ?? 0,
+      nrc: row?.nrc ?? 0,
       lng: row?.lng ?? 0,
       total: row?.total ?? 0,
       operators: row?.operators ?? 0,
@@ -432,7 +450,7 @@ async function readDatabase<T>(source: string, fn: () => Promise<T | null>): Pro
 }
 
 async function queryHome(filters: SearchFilters, page: number): Promise<HomeDocket | null> {
-  const [totals, docket] = await Promise.all([
+  const [totals, nrcCount, nrcFacets] = await Promise.all([
     query<{
       enforcement: number;
       incident: number;
@@ -442,27 +460,82 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       states: unknown;
       regions: unknown;
     }>(HOME_SUMMARY_SQL),
-    queryRecordPage(filters, page),
+    countAllNrc(),
+    nrcBrowseFacets(),
   ]);
   const row = totals[0];
   const enforcement = asCount(row?.enforcement);
   const incident = asCount(row?.incident);
   if (enforcement + incident === 0) return null;
+  const phmsaEligible = filters.recordType !== "nrc";
+  const [phmsaCount, nrcMatched] = await Promise.all([
+    phmsaEligible ? countDocket(filters) : Promise.resolve(0),
+    countNrcForBrowse(filters),
+  ]);
+  const total = phmsaCount + nrcMatched;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = total === 0 ? 1 : Math.min(page, pageCount);
+  const need = safe * PAGE_SIZE;
+  const [phmsaRows, nrcRows] = await Promise.all([
+    phmsaEligible && phmsaCount > 0 ? listDocket(filters, need) : Promise.resolve([]),
+    nrcMatched > 0 ? listNrcForBrowse(filters, need) : Promise.resolve([]),
+  ]);
+  const pageItems = mergeDocketPage(
+    phmsaRows.map(phmsaDatedItem),
+    nrcRows.map(nrcDatedItem),
+    (safe - 1) * PAGE_SIZE,
+    PAGE_SIZE,
+  );
+  const nrcInDatabase = (await nrcStored()) === true;
   return {
-    source: "postgres",
+    source: nrcCount > 0 && !nrcInDatabase ? "mixed" : "postgres",
     summary: {
-      total: enforcement + incident,
+      total: enforcement + incident + nrcCount,
       enforcement,
       incident,
+      nrc: nrcCount,
       operators: asCount(row?.operators),
       proposed_penalty: asCount(row?.proposed_penalty),
     },
-    years: numberList(row?.years),
-    locations: { regions: stringList(row?.regions), states: stringList(row?.states) },
-    records: docket.records,
-    total: docket.total,
-    page: docket.page,
+    years: mergeYears(numberList(row?.years), nrcFacets.years),
+    locations: {
+      regions: stringList(row?.regions),
+      states: mergeStrings(stringList(row?.states), nrcFacets.states),
+    },
+    records: pageItems.map((item) => item.record),
+    total,
+    page: safe,
+    nrcMatched,
   };
+}
+
+async function countDocket(filters: SearchFilters): Promise<number> {
+  const { where, params } = buildDocketWhere(filters, {});
+  const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries ${where}`, params);
+  return counts[0]?.n ?? 0;
+}
+
+async function listDocket(filters: SearchFilters, limit: number): Promise<PhmsaRecord[]> {
+  const { where, params } = buildDocketWhere(filters, {});
+  const rows = await query<EntryRow>(
+    `SELECT ${ENTRY_SELECT_LIST} FROM entries ${where}
+     ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC
+     LIMIT ${limit}`,
+    params,
+  );
+  return mapRows(rows);
+}
+
+function phmsaDatedItem(record: PhmsaRecord): DatedDocketItem {
+  return { date: record.date ?? "", id: record.case_or_report_id, record };
+}
+
+function mergeYears(left: number[], right: number[]): number[] {
+  return [...new Set([...left, ...right])].sort((a, b) => b - a);
+}
+
+function mergeStrings(left: string[], right: string[]): string[] {
+  return [...new Set([...left, ...right])].sort((a, b) => a.localeCompare(b));
 }
 
 async function queryOperatorDirectory(q: string, page: number): Promise<OperatorDirectory | null> {
@@ -701,6 +774,25 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
        )`,
     );
   }
+  if (filters.linked) {
+    parts.push(`(
+      (record_type = 'enforcement' AND (
+        (related_incident_reports IS NOT NULL AND jsonb_typeof(related_incident_reports) = 'array' AND jsonb_array_length(related_incident_reports) > 0)
+        OR (related_incident_reports IS NULL AND case_or_report_id = ANY(${add(bundledCaseIds())}::text[]))
+      ))
+      OR (record_type = 'incident' AND (
+        case_or_report_id = ANY(${add(bundledIncidentIds())}::text[])
+        OR EXISTS (
+          SELECT 1
+          FROM entries linked_case
+          CROSS JOIN LATERAL jsonb_array_elements(linked_case.related_incident_reports) AS ref(item)
+          WHERE linked_case.record_type = 'enforcement'
+            AND linked_case.related_incident_reports IS NOT NULL
+            AND ref.item->>'report_id' = entries.case_or_report_id
+        )
+      ))
+    )`);
+  }
   if (filters.q) {
     const token = add(likeContains(filters.q));
     const columns = [
@@ -725,16 +817,39 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
 
 function seedHome(filters: SearchFilters, page: number): HomeDocket {
   const records = loadSeed().records;
-  const filtered = filterRecords(records, filters);
-  const paged = slicePage(filtered, page);
+  const nrcRecords = loadNrcSeed().records;
+  const cited = new Set(bundledIncidentIds());
+  const phmsaFiltered = (filters.recordType === "nrc" ? [] : filterRecords(records, filters)).filter((record) =>
+    filters.linked ? recordParticipatesInLink(record, cited) : true,
+  );
+  const nrcFiltered = filterNrc(nrcRecords, filters);
+  const paged = pageDated(
+    [...phmsaFiltered.map(phmsaDatedItem), ...nrcFiltered.map(nrcDatedItem)],
+    page,
+  );
+  const summary = summarizeRecords(records);
+  const locations = collectLocations(records);
   return {
     source: "seed",
-    summary: summarizeRecords(records),
-    years: collectYears(records),
-    locations: collectLocations(records),
-    records: paged.items,
+    summary: { ...summary, nrc: nrcRecords.length, total: summary.total + nrcRecords.length },
+    years: mergeYears(
+      collectYears(records),
+      nrcRecords.flatMap((record) => {
+        const year = Number((record.received_on ?? "").slice(0, 4));
+        return Number.isInteger(year) ? [year] : [];
+      }),
+    ),
+    locations: {
+      regions: locations.regions,
+      states: mergeStrings(
+        locations.states,
+        nrcRecords.flatMap((record) => (record.state ? [record.state] : [])),
+      ),
+    },
+    records: paged.items.map((item) => item.record),
     total: paged.total,
     page: paged.page,
+    nrcMatched: nrcFiltered.length,
   };
 }
 

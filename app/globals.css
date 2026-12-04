@@ -243,7 +243,7 @@ main {
 
 @media (min-width: 800px) {
   .metrics {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   }
 }
 
@@ -459,6 +459,70 @@ main {
 .docket-row.incident,
 .docket-card.incident {
   border-left-color: var(--color-tide);
+}
+
+.docket-card.nrc {
+  border-left-color: var(--color-brass);
+}
+
+.link-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--color-brass);
+  color: var(--color-brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nrc-disclaimer {
+  margin: 0.9rem 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-line-strong);
+  background: #f6f0df;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.nrc-disclaimer p {
+  margin: 0;
+}
+
+.nrc-disclaimer p + p {
+  margin-top: 0.45rem;
+}
+
+.nrc-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nrc-links li + li {
+  margin-top: 0.2rem;
+}
+
+.materials {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
+}
+
+.materials th,
+.materials td {
+  text-align: left;
+  padding: 0.4rem 0.7rem 0.4rem 0;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.materials th {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 .docket-row:hover,

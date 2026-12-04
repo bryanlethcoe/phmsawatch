@@ -23,7 +23,7 @@ export function SiteHeader() {
         <div className="brand">
           <Link href="/">PHMSA Watch</Link>
         </div>
-        <p className="tagline">Enforcement actions and incident / accident filings</p>
+        <p className="tagline">Enforcement actions, incident filings, and NRC initial notifications</p>
         <nav aria-label="Primary">
           <ul className="nav-list">
             {LINKS.map((link) => {

@@ -6,6 +6,23 @@ export function json(data: unknown, status = 200): NextResponse {
   return NextResponse.json(data, { status, headers: { "cache-control": "no-store" } });
 }
 
+/** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. A manual run may use ADMIN_TOKEN. */
+export function cronGuard(request: Request): NextResponse | null {
+  const secrets = [process.env.CRON_SECRET, process.env.ADMIN_TOKEN].filter((value): value is string => Boolean(value));
+  if (secrets.length === 0) return json({ error: "CRON_SECRET or ADMIN_TOKEN is not configured" }, 503);
+  const header = request.headers.get("authorization") ?? "";
+  for (const secret of secrets) {
+    if (bearerMatches(header, secret)) return null;
+  }
+  return json({ error: "Unauthorized" }, 401);
+}
+
+function bearerMatches(header: string, secret: string): boolean {
+  const actual = Buffer.from(header);
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
 export function adminGuard(request: Request): NextResponse | null {
   const token = process.env.ADMIN_TOKEN;
   if (!token) {
