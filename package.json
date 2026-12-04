@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/redact.test.ts lib/nrc-numbers.test.ts",
+    "test": "tsx --test lib/redact.test.ts lib/nrc-numbers.test.ts lib/nrc-browse.test.ts",
     "seed": "tsx scripts/seed.ts",
     "parse-nrc": "tsx scripts/parse-nrc.ts"
   },

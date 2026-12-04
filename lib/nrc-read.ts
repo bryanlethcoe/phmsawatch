@@ -10,10 +10,22 @@ import { buildOperators } from "@/lib/records";
 import { loadSeed } from "@/lib/seed";
 import type { NrcReport, PhmsaRecord, SearchFilters } from "@/lib/types";
 
+/**
+ * NRC joins the home and browse list only when the viewer picks the NRC record
+ * type. A search for an NRC report number still reaches that notification without
+ * the filter. The default list, including a year or state filter with no record
+ * type, stays PHMSA enforcement and incidents.
+ */
 export function nrcBrowseEligible(filters: SearchFilters): boolean {
   if (filters.recordType === "enforcement" || filters.recordType === "incident") return false;
   if (filters.systemType || filters.cfr || filters.linked) return false;
-  return true;
+  if (filters.recordType === "nrc") return true;
+  return nrcNumberQuery(filters.q);
+}
+
+/** A full NRC SEQNOS, 6 to 8 digits, not a company name or a short fragment. */
+export function nrcNumberQuery(q: string): boolean {
+  return /^\d{6,8}$/.test(q.trim());
 }
 
 export interface NrcMatchPage {

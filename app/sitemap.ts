@@ -18,7 +18,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "/" ? 1 : 0.7,
   }));
 
-  const [slice, nrcRecords] = await Promise.all([getSitemapSlice(), listNrcForBrowse(emptyFilters(), 300)]);
+  const [slice, nrcRecords] = await Promise.all([
+    getSitemapSlice(),
+    listNrcForBrowse({ ...emptyFilters(), recordType: "nrc" }, 300),
+  ]);
   const operators = slice.operators.map((operator) => ({
     url: absoluteUrl(operatorHref(operator.opid)),
     lastModified: operator.latest ? new Date(operator.latest) : now,

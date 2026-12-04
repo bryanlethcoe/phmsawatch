@@ -9,14 +9,13 @@ import { YearField } from "@/components/year-field";
 import { getHomeDocket } from "@/lib/data";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
-import { nrcBrowseEligible } from "@/lib/nrc-read";
 import { filterQuery, hasActiveFilters, parseSearchFilters } from "@/lib/records";
 import { absoluteUrl, siteName } from "@/lib/site";
 import { SYSTEM_TYPES } from "@/lib/types";
 
 export const metadata: Metadata = {
   description:
-    "Latest PHMSA enforcement actions, gas, hazardous liquid, and LNG incident filings, and NRC initial notifications.",
+    "Latest PHMSA enforcement actions and gas, hazardous liquid, and LNG incident filings.",
 };
 
 export default async function HomePage({
@@ -51,8 +50,8 @@ export default async function HomePage({
       <SearchMissLogger filters={filters} resultCount={docket.total} />
       <div className="wrap">
         <p className="kicker">Docket and incident file</p>
-        <h1 className="page-title">Enforcement orders, incident filings, and NRC notifications.</h1>
-        <p className="lede">PHMSA enforcement orders and incident filings, plus unverified NRC initial notifications for oil and gas.</p>
+        <h1 className="page-title">Enforcement orders and incident filings.</h1>
+        <p className="lede">PHMSA enforcement orders and operator incident filings. NRC initial notifications are a separate list.</p>
 
         <dl className="metrics">
           <div>
@@ -62,10 +61,6 @@ export default async function HomePage({
           <div>
             <dt>Incident / accident filings</dt>
             <dd>{formatNumber(summary.incident)}</dd>
-          </div>
-          <div>
-            <dt>NRC initial notifications</dt>
-            <dd>{formatNumber(summary.nrc)}</dd>
           </div>
           <div>
             <dt>Tracked operators</dt>
@@ -86,7 +81,7 @@ export default async function HomePage({
                 className="field"
                 name="q"
                 defaultValue={filters.q}
-                placeholder="Operator or case number"
+                placeholder="Operator, case, or NRC number"
               />
             </label>
             <button className="button" type="submit">
@@ -102,7 +97,7 @@ export default async function HomePage({
               <label className="field-label" htmlFor="type">
                 Record type
                 <select id="type" className="select" name="type" defaultValue={filters.recordType}>
-                  <option value="all">All</option>
+                  <option value="all">PHMSA filings</option>
                   <option value="enforcement">PHMSA enforcement</option>
                   <option value="incident">PHMSA incident</option>
                   <option value="nrc">NRC notification</option>
@@ -161,7 +156,7 @@ export default async function HomePage({
         </form>
 
         <section aria-labelledby="results-heading">
-          {filters.recordType === "nrc" || (nrcBrowseEligible(filters) && docket.nrcMatched > 0) ? <NrcDisclaimer /> : null}
+          {filters.recordType === "nrc" || docket.nrcMatched > 0 ? <NrcDisclaimer /> : null}
           <div className="section-head">
             <h2 id="results-heading">{docket.total === 0 ? "No matching filings" : active ? "Matching filings" : "Latest filings"}</h2>
             <span className="count">{formatNumber(docket.total)}</span>
