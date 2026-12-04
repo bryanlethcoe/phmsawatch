@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
+import { TrendsCharts } from "@/components/trends-charts";
 import { getTrends } from "@/lib/trends-data";
-
-const TrendsCharts = dynamic(() => import("@/components/trends-charts").then((mod) => mod.TrendsCharts), {
-  loading: () => <p className="note">Loading charts.</p>,
-});
 
 export const metadata: Metadata = {
   title: "Trends",
