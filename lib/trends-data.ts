@@ -51,9 +51,7 @@ async function computeTrends(): Promise<TrendsSnapshot> {
            FROM entries e
            CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
            WHERE e.record_type = 'enforcement' AND btrim(cited.section) <> ''
-           GROUP BY 1
-           ORDER BY count DESC, section ASC
-           LIMIT 15`,
+           GROUP BY 1`,
         ),
         query<{ year: number; label: string; count: number }>(
           `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,

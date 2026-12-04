@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
+import { cfrRedirectTarget } from "@/lib/cfr";
 import { getCfrSectionPage } from "@/lib/data";
 import { formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { formatSignedPercent } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { CFR_PART_LABELS, parseSearchFilters } from "@/lib/records";
+
+function redirectQuotedSlug(raw: string, year: string): void {
+  const target = cfrRedirectTarget(raw);
+  if (!target) return;
+  redirect(year ? `${target}?year=${encodeURIComponent(year)}` : target);
+}
 
 export async function generateMetadata({
   params,
@@ -20,6 +27,7 @@ export async function generateMetadata({
   const { section } = await params;
   const query = await searchParams;
   const filters = parseSearchFilters(query);
+  redirectQuotedSlug(section, filters.year);
   const match = await getCfrSectionPage(safeDecode(section), filters.year, parsePage(query));
   if (!match) return { title: "Section not found" };
   return {
@@ -39,6 +47,7 @@ export default async function CfrSectionPage({
   const { section: raw } = await params;
   const query = await searchParams;
   const filters = parseSearchFilters(query);
+  redirectQuotedSlug(raw, filters.year);
   const data = await getCfrSectionPage(safeDecode(raw), filters.year, parsePage(query));
   if (!data) notFound();
   const match = data.section;

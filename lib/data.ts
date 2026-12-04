@@ -13,6 +13,7 @@ import {
 } from "@/lib/db";
 import { PAGE_SIZE, slicePage } from "@/lib/paging";
 import { tallyAssessed } from "@/lib/penalty";
+import { cfrSectionAliases, displayCfrSection, normalizeCfrSections, sortedCfrSections } from "@/lib/cfr";
 import { companyScope } from "@/lib/company-read";
 import {
   buildCfrIndex,
@@ -25,6 +26,7 @@ import {
   filterRecords,
   findCfrSection,
   hasActiveFilters,
+  recordsCiting,
   recordsForOperator,
   recordsInOpids,
   sectionSlug,
@@ -137,6 +139,8 @@ interface DocketScope {
   /** Company-family OpIDs. An empty array matches nothing. Omit for every operator. */
   opids?: string[];
   cfrSection?: string;
+  /** Every stored spelling of one section, including quoted leftovers. */
+  cfrSections?: string[];
   recordType?: "enforcement" | "incident";
 }
 
@@ -290,21 +294,13 @@ export const getCfrSectionPage = cache(async (param: string, year: string, page:
          WHERE e.record_type = 'enforcement' AND cited.section <> ''`,
       );
       if (names.length > 0) {
-        const match = findCfrSection(
-          names.map((row) => ({
-            section: row.section,
-            part: cfrPart(row.section),
-            slug: sectionSlug(row.section),
-            count: 0,
-            proposed_penalty: 0,
-            assessed_penalty: 0,
-            assessed_cases: 0,
-            operator_count: 0,
-          })),
+        const aliases = cfrSectionAliases(
+          names.map((row) => row.section),
           param,
         );
-        if (!match) return null;
-        return await queryCfrSection(match.section, year, page);
+        const section = displayCfrSection(aliases);
+        if (!section) return null;
+        return await queryCfrSection(section, aliases, year, page);
       }
       const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
       if ((counts[0]?.n ?? 0) > 0) return null;
@@ -364,7 +360,7 @@ export async function getSitemapSlice(): Promise<SitemapSlice> {
     return {
       records: records.map((row) => ({ id: row.case_or_report_id, date: row.event_date })),
       operators: operators.map((row) => ({ opid: row.opid, latest: row.latest })),
-      sections: sections.map((row) => row.section),
+      sections: normalizeCfrSections(sections.map((row) => row.section)),
     };
   });
   if (live) return live;
@@ -744,10 +740,7 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
     proposedPenalty: asCount(penaltyRows[0]?.proposed),
     assessedPenalty: asCount(penaltyRows[0]?.assessed),
     assessedCases: asCount(penaltyRows[0]?.assessed_cases),
-    sections: sectionRows
-      .map((row) => row.section)
-      .filter((section) => section.trim().length > 0)
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    sections: sortedCfrSections(sectionRows.map((row) => row.section)),
     years: numberList(summary.years),
     page: safe,
     source: "postgres",
@@ -781,11 +774,12 @@ async function queryCfrIndex(page: number): Promise<CfrIndexPage | null> {
   };
 }
 
-async function queryCfrSection(section: string, year: string, page: number): Promise<CfrSectionPageData> {
+async function queryCfrSection(section: string, aliases: string[], year: string, page: number): Promise<CfrSectionPageData> {
   const filters: SearchFilters = { ...emptyFilters(), year, recordType: "enforcement" };
   const yearNumber = year ? Number(year) : null;
+  const cited = aliases.length > 0 ? aliases : [section];
   const [docket, stats, yearRows] = await Promise.all([
-    queryRecordPage(filters, page, { cfrSection: section, recordType: "enforcement" }),
+    queryRecordPage(filters, page, { cfrSections: cited, recordType: "enforcement" }),
     query<{ count: number; operator_count: number; proposed_penalty: number; assessed_penalty: number; assessed_cases: number }>(
       `SELECT count(*)::int AS count,
               count(DISTINCT opid)::int AS operator_count,
@@ -794,15 +788,22 @@ async function queryCfrSection(section: string, year: string, page: number): Pro
               count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases
        FROM entries
        WHERE record_type = 'enforcement'
-         AND cfr_sections @> jsonb_build_array($1::text)
+         AND EXISTS (
+           SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
+           WHERE cited.section = ANY($1::text[])
+         )
          AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
-      [section, yearNumber],
+      [cited, yearNumber],
     ),
     query<{ years: unknown }>(
       `SELECT COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years
        FROM entries
-       WHERE record_type = 'enforcement' AND cfr_sections @> jsonb_build_array($1::text)`,
-      [section],
+       WHERE record_type = 'enforcement'
+         AND EXISTS (
+           SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
+           WHERE cited.section = ANY($1::text[])
+         )`,
+      [cited],
     ),
   ]);
   const stat = stats[0];
@@ -867,7 +868,16 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
 
   if (scope.opid) parts.push(`opid = ${add(scope.opid)}`);
   if (scope.opids) parts.push(`opid = ANY(${add(scope.opids)}::text[])`);
-  if (scope.cfrSection) parts.push(`cfr_sections @> jsonb_build_array(${add(scope.cfrSection)}::text)`);
+  if (scope.cfrSections && scope.cfrSections.length > 0) {
+    parts.push(
+      `EXISTS (
+         SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
+         WHERE cited.section = ANY(${add(scope.cfrSections)}::text[])
+       )`,
+    );
+  } else if (scope.cfrSection) {
+    parts.push(`cfr_sections @> jsonb_build_array(${add(scope.cfrSection)}::text)`);
+  }
 
   const recordType = scope.recordType ?? (filters.recordType !== "all" ? filters.recordType : "");
   if (recordType) parts.push(`record_type = ${add(recordType)}`);
@@ -877,7 +887,7 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
     parts.push(`(LOWER(COALESCE(state, '')) = LOWER(${token}) OR LOWER(COALESCE(region, '')) = LOWER(${token}))`);
   }
   if (filters.year) parts.push(`(EXTRACT(YEAR FROM event_date))::int = ${add(Number(filters.year))}`);
-  if (filters.cfr && !scope.cfrSection) {
+  if (filters.cfr && !scope.cfrSection && !scope.cfrSections?.length) {
     parts.push(
       `EXISTS (
          SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
@@ -1026,9 +1036,7 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
     proposedPenalty: enforcementAll.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
     assessedPenalty: assessed.assessed,
     assessedCases: assessed.cases,
-    sections: [...new Set(enforcementAll.flatMap((record) => record.cfr_sections))].sort((a, b) =>
-      a.localeCompare(b, undefined, { numeric: true }),
-    ),
+    sections: sortedCfrSections(enforcementAll.flatMap((record) => record.cfr_sections)),
     years: collectYears(owned),
     page: safe,
     source: "seed",
@@ -1045,10 +1053,8 @@ function seedCfrSection(param: string, year: string, page: number): CfrSectionPa
   const records = loadSeed().records;
   const match = findCfrSection(buildCfrIndex(records), param);
   if (!match) return null;
-  const citing = filterRecords(
-    records.filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(match.section)),
-    { ...emptyFilters(), year, recordType: "enforcement" },
-  );
+  const citingAll = recordsCiting(records, match.section);
+  const citing = filterRecords(citingAll, { ...emptyFilters(), year, recordType: "enforcement" });
   const paged = slicePage(citing, page);
   const operators = new Set(citing.map((record) => record.opid));
   const assessed = tallyAssessed(citing);
@@ -1064,9 +1070,7 @@ function seedCfrSection(param: string, year: string, page: number): CfrSectionPa
     records: paged.items,
     total: paged.total,
     page: paged.page,
-    years: collectYears(
-      records.filter((record) => record.record_type === "enforcement" && record.cfr_sections.includes(match.section)),
-    ),
+    years: collectYears(citingAll),
     source: "seed",
   };
 }

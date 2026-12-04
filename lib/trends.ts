@@ -1,3 +1,4 @@
+import { normalizeCfrSection } from "@/lib/cfr";
 import { cfrHref } from "@/lib/records";
 import { SYSTEM_TYPES } from "@/lib/types";
 
@@ -119,12 +120,18 @@ export function stackByYear(rows: LabeledYearRow[], keys: readonly string[]): { 
 }
 
 export function topSections(rows: SectionCountRow[], limit = 15): NamedCount[] {
-  return rows
-    .filter((row) => (row.section ?? "").trim() && row.count > 0)
-    .map((row) => {
-      const section = (row.section ?? "").trim();
-      return { label: section, count: row.count, href: cfrHref(section) };
-    })
+  const merged = new Map<string, NamedCount>();
+  for (const row of rows) {
+    const section = normalizeCfrSection(row.section ?? "");
+    if (!section || row.count <= 0) continue;
+    const existing = merged.get(section);
+    if (existing) {
+      existing.count += row.count;
+      continue;
+    }
+    merged.set(section, { label: section, count: row.count, href: cfrHref(section) });
+  }
+  return [...merged.values()]
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
     .slice(0, limit);
 }
