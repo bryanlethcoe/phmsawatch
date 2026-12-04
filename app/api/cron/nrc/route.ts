@@ -5,7 +5,7 @@ import { buildNrcRecords, nrcWorkbookUrl } from "@/lib/nrc-build";
 import { getNrcSourceState, saveNrcSourceState, upsertNrcReports } from "@/lib/nrc-store";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 40 * 1024 * 1024;
