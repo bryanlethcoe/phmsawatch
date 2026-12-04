@@ -461,7 +461,7 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       regions: unknown;
     }>(HOME_SUMMARY_SQL),
     countAllNrc(),
-    nrcBrowseFacets(),
+    filters.recordType === "nrc" ? nrcBrowseFacets() : Promise.resolve({ years: [] as number[], states: [] as string[] }),
   ]);
   const row = totals[0];
   const enforcement = asCount(row?.enforcement);
@@ -490,17 +490,17 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
   return {
     source: nrcCount > 0 && !nrcInDatabase ? "mixed" : "postgres",
     summary: {
-      total: enforcement + incident + nrcCount,
+      total: enforcement + incident,
       enforcement,
       incident,
       nrc: nrcCount,
       operators: asCount(row?.operators),
       proposed_penalty: asCount(row?.proposed_penalty),
     },
-    years: mergeYears(numberList(row?.years), nrcFacets.years),
+    years: filters.recordType === "nrc" ? mergeYears(numberList(row?.years), nrcFacets.years) : numberList(row?.years),
     locations: {
       regions: stringList(row?.regions),
-      states: mergeStrings(stringList(row?.states), nrcFacets.states),
+      states: filters.recordType === "nrc" ? mergeStrings(stringList(row?.states), nrcFacets.states) : stringList(row?.states),
     },
     records: pageItems.map((item) => item.record),
     total,
@@ -831,20 +831,26 @@ function seedHome(filters: SearchFilters, page: number): HomeDocket {
   const locations = collectLocations(records);
   return {
     source: "seed",
-    summary: { ...summary, nrc: nrcRecords.length, total: summary.total + nrcRecords.length },
-    years: mergeYears(
-      collectYears(records),
-      nrcRecords.flatMap((record) => {
-        const year = Number((record.received_on ?? "").slice(0, 4));
-        return Number.isInteger(year) ? [year] : [];
-      }),
-    ),
+    summary: { ...summary, nrc: nrcRecords.length },
+    years:
+      filters.recordType === "nrc"
+        ? mergeYears(
+            collectYears(records),
+            nrcRecords.flatMap((record) => {
+              const year = Number((record.received_on ?? "").slice(0, 4));
+              return Number.isInteger(year) ? [year] : [];
+            }),
+          )
+        : collectYears(records),
     locations: {
       regions: locations.regions,
-      states: mergeStrings(
-        locations.states,
-        nrcRecords.flatMap((record) => (record.state ? [record.state] : [])),
-      ),
+      states:
+        filters.recordType === "nrc"
+          ? mergeStrings(
+              locations.states,
+              nrcRecords.flatMap((record) => (record.state ? [record.state] : [])),
+            )
+          : locations.states,
     },
     records: paged.items.map((item) => item.record),
     total: paged.total,
