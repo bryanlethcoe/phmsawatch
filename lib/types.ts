@@ -47,6 +47,12 @@ export interface PhmsaRecord {
   proposed_penalty: number | null;
   assessed_penalty: number | null;
   collected_penalty: number | null;
+  /** Latest PHMSA order type that resolved the penalty, when the import supplied it. */
+  resolution_type?: string | null;
+  resolution_date?: string | null;
+  penalty_withdrawn_date?: string | null;
+  /** Cleaned reasons from Basis_for_penalty_reduction. Undefined means the import omitted the field. */
+  penalty_reduction_basis?: string[] | null;
   status: string | null;
   source_url: string | null;
   source_page: string | null;

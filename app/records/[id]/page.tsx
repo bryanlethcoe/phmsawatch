@@ -10,7 +10,9 @@ import { enforcementCasesForIncident, reportsForEnforcement } from "@/lib/incide
 import type { RelatedIncidentReport } from "@/lib/incident-links";
 import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
+import { dojForCpf } from "@/lib/doj";
 import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
+import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrHref, operatorHref } from "@/lib/records";
@@ -56,6 +58,12 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   );
   const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
   const company = await companyForOpid(record.opid);
+  const doj = record.record_type === "enforcement" ? await dojForCpf(record.case_or_report_id) : null;
+  const penalty = civilPenaltyView(
+    record,
+    doj ? { civil_penalty: doj.civil_penalty, case_numbers: doj.case_numbers, cpfs: doj.cpfs } : null,
+    record.case_or_report_id,
+  );
 
   return (
     <div className="page">
@@ -120,9 +128,17 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               : null}
           </Fact>
           <Fact term="Closed">{record.closed_date ? formatDate(record.closed_date) : null}</Fact>
-          <Fact term="Proposed penalty">{record.proposed_penalty != null ? formatMoney(record.proposed_penalty) : null}</Fact>
-          <Fact term="Assessed penalty">{record.assessed_penalty != null ? formatMoney(record.assessed_penalty) : null}</Fact>
-          <Fact term="Collected penalty">{record.collected_penalty != null ? formatMoney(record.collected_penalty) : null}</Fact>
+          <Fact term="Civil penalty">
+            {penalty ? (
+              <>
+                {penalty.line}
+                {penalty.basis ? <span className="note"> · {penalty.basis}</span> : null}
+                {penalty.relatedCpfs.length > 0 ? (
+                  <span className="note"> · The published DOJ civil penalty also covers {penalty.relatedCpfs.join(", ")}.</span>
+                ) : null}
+              </>
+            ) : null}
+          </Fact>
           <Fact term="Cause">{record.cause}</Fact>
           <Fact term="Subcause">{record.subcause}</Fact>
           <Fact term="Commodity">{record.commodity}</Fact>

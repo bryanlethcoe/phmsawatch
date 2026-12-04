@@ -57,6 +57,30 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS nrc_report_numbers TEXT[];
 -- NULL means the enforcement import has not supplied Report_Number yet.
 -- An empty array means the case cites no incident report.
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS related_incident_reports JSONB;
+-- How a proposed civil penalty was resolved. Null until an import supplies the export fields.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS resolution_type TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS resolution_date DATE;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS penalty_withdrawn_date DATE;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS penalty_reduction_basis TEXT[];
+
+CREATE TABLE IF NOT EXISTS doj_case (
+  id TEXT PRIMARY KEY,
+  case_numbers TEXT[] NOT NULL DEFAULT '{}',
+  civil_penalty NUMERIC,
+  closed_date DATE,
+  region TEXT,
+  operators JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_url TEXT,
+  data_as_of TEXT
+);
+
+CREATE TABLE IF NOT EXISTS doj_case_cpf (
+  doj_id TEXT NOT NULL REFERENCES doj_case (id) ON DELETE CASCADE,
+  cpf TEXT NOT NULL,
+  PRIMARY KEY (doj_id, cpf)
+);
+
+CREATE INDEX IF NOT EXISTS doj_case_cpf_cpf_idx ON doj_case_cpf (cpf);
 
 -- record_type is the docket "type". pipeline_type_raw is PHMSA's Pipeline_Type.
 CREATE INDEX IF NOT EXISTS entries_type_idx ON entries (record_type);
