@@ -6,7 +6,11 @@ import { EnforcementPdfLink } from "@/components/pdf-link";
 import { getRecord } from "@/lib/data";
 import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
+import { displayedNrcNumbers } from "@/lib/nrc-examples";
+import { nrcHref } from "@/lib/nrc-display";
+import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrHref, operatorHref } from "@/lib/records";
+import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -36,6 +40,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   if (!record) notFound();
 
   const documents = record.record_type === "enforcement" ? await loadCaseDocuments(record.case_or_report_id) : null;
+  const nrcNumbers = displayedNrcNumbers(record);
+  const nrcPresent = await nrcSeqnosPresent(nrcNumbers);
 
   return (
     <div className="page">
@@ -99,6 +105,21 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
             {record.record_type === "incident" && record.property_damage != null ? formatMoney(record.property_damage) : null}
           </Fact>
           <Fact term="Data as of">{record.data_as_of}</Fact>
+          <Fact term={nrcNumbers.length > 1 ? "Initial NRC reports" : "Initial NRC report"}>
+            {nrcNumbers.length > 0 ? (
+              <ul className="nrc-links">
+                {nrcNumbers.map((number) => (
+                  <li key={number}>
+                    {nrcPresent.has(number) ? (
+                      <Link href={nrcHref(number)}>Initial NRC report #{number}</Link>
+                    ) : (
+                      <span>Initial NRC report #{number}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Fact>
         </dl>
 
         {record.violation_categories.length > 0 ? (
@@ -189,7 +210,7 @@ async function loadCaseDocuments(cpf: string): Promise<{ pdfUrl: string | null; 
 }
 
 function IncidentNarrative({ narrative }: { narrative?: string | null }) {
-  const text = narrative?.trim() ?? "";
+  const text = redactNarrative(narrative) ?? "";
   if (!text) {
     return <p className="note narrative-missing">No narrative included in this PHMSA filing.</p>;
   }

@@ -1,8 +1,11 @@
+import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
+import { redactNarrative } from "@/lib/redact";
 import type {
   CfrSectionSummary,
   DatasetSummary,
   OperatorSummary,
   PhmsaRecord,
+  PhmsaRecordType,
   RecordType,
   SearchFilters,
   SeedFile,
@@ -11,8 +14,12 @@ import { SYSTEM_TYPES } from "@/lib/types";
 
 const SYSTEM_TYPE_SET = new Set<string>(SYSTEM_TYPES);
 
-export function isRecordType(value: string): value is RecordType {
+export function isRecordType(value: string): value is PhmsaRecordType {
   return value === "enforcement" || value === "incident";
+}
+
+export function isBrowseRecordType(value: string): value is RecordType {
+  return value === "enforcement" || value === "incident" || value === "nrc";
 }
 
 export function isSystemType(value: string): boolean {
@@ -64,7 +71,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     latest_order_date: asString(input.latest_order_date)?.slice(0, 10) ?? null,
     title: asString(input.title) ?? `${operator} (${caseId})`,
     summary: asString(input.summary) ?? "",
-    narrative: asString(input.narrative),
+    narrative: redactNarrative(asString(input.narrative)),
     violation_categories: asStringList(input.violation_categories),
     cfr_sections: asStringList(input.cfr_sections),
     notice_actions: asString(input.notice_actions),
@@ -83,6 +90,15 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     fatalities: asNumber(input.fatalities),
     injuries: asNumber(input.injuries),
     property_damage: asNumber(input.property_damage),
+    nrc_report_numbers: nrcNumbersProvided(input)
+      ? parseNrcReportNumbers(
+          input.nrc_rpt_num,
+          input.NRC_RPT_NUM,
+          input.additional_nrc_report_numbers,
+          input.ADDITIONAL_NRC_REPORT_NUMBERS,
+          input.nrc_report_numbers,
+        )
+      : undefined,
   };
 }
 
@@ -119,7 +135,7 @@ export function parseSearchFilters(params: URLSearchParams | Record<string, stri
   const year = read("year");
   return {
     q: read("q").slice(0, 200),
-    recordType: type === "enforcement" || type === "incident" ? type : "all",
+    recordType: type === "enforcement" || type === "incident" || type === "nrc" ? type : "all",
     systemType: isSystemType(system) ? system : "",
     cfr: read("cfr").slice(0, 80),
     location: read("loc").slice(0, 40),
@@ -203,6 +219,7 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     total: records.length,
     enforcement,
     incident,
+    nrc: 0,
     operators: operators.size,
     proposed_penalty: proposed,
   };

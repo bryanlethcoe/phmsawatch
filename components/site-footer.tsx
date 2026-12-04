@@ -15,7 +15,7 @@ export function SiteFooter() {
           {" · "}
           <Link href="/sponsor">Sponsor the site</Link>
         </p>
-        <p>Enforcement figures come from PHMSA pipeline enforcement records. Incident figures come from operator-submitted accident and incident files. Confirm anything material against the official source linked on each record.</p>
+        <p>Enforcement figures come from PHMSA pipeline enforcement records. Incident figures come from operator-submitted accident and incident files. NRC rows are unverified initial notifications from the National Response Center, kept separate from PHMSA filings. Confirm anything material against the official source linked on each record.</p>
       </div>
     </footer>
   );

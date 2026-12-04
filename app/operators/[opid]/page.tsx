@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DualPager } from "@/components/pager";
+import { NrcDisclaimer } from "@/components/nrc-disclaimer";
+import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { getOperatorPage } from "@/lib/data";
+import { nrcForOperator } from "@/lib/nrc-read";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { cfrHref, parseSearchFilters } from "@/lib/records";
@@ -41,6 +43,9 @@ export default async function OperatorPage({
   const filters = parseSearchFilters(query);
   const data = await getOperatorPage(opid, filters.year, parsePage(query));
   if (!data) notFound();
+  const nrcPage = parsePage({ page: query.npage });
+  const nrc = await nrcForOperator(data.operator.operator_name, data.operator.opid, filters.year, nrcPage);
+  const years = [...new Set([...data.years, ...(nrc?.years ?? [])])].sort((a, b) => b - a);
 
   const operator = data.operator;
   const yearQuery = filters.year ? { year: filters.year } : {};
@@ -69,7 +74,7 @@ export default async function OperatorPage({
         </p>
 
         <form className="inline-filters" action={`/operators/${encodeURIComponent(operator.opid)}`} method="get">
-          <YearField id="operator-year" years={data.years} value={filters.year} />
+          <YearField id="operator-year" years={years} value={filters.year} />
           <button className="button" type="submit">
             Apply
           </button>
@@ -126,8 +131,47 @@ export default async function OperatorPage({
           pageSize={PAGE_SIZE}
           enforcementTotal={data.enforcementTotal}
           incidentTotal={data.incidentTotal}
-          hrefFor={(next) => pageHref(`/operators/${encodeURIComponent(operator.opid)}`, yearQuery, next)}
+          hrefFor={(next) =>
+            pageHref(
+              `/operators/${encodeURIComponent(operator.opid)}`,
+              { ...yearQuery, npage: nrc && nrc.page > 1 ? String(nrc.page) : undefined },
+              next,
+            )
+          }
         />
+        {nrc ? (
+          <section aria-labelledby="nrc-history" style={{ marginTop: "1.6rem" }}>
+            <div className="section-head">
+              <h2 id="nrc-history">NRC initial notifications</h2>
+              <span className="count">{formatNumber(nrc.total)}</span>
+            </div>
+            <NrcDisclaimer />
+            <p className="note">
+              Matched on the company name only. These are unverified initial reports, not PHMSA filings.
+            </p>
+            <RecordList
+              records={nrc.records}
+              empty={nrc.total === 0 ? "No NRC initial notifications in this year." : "No NRC initial notifications on this page."}
+            />
+            <Pager
+              page={nrc.page}
+              pageSize={PAGE_SIZE}
+              total={nrc.total}
+              label="NRC notification pagination"
+              hrefFor={(next) =>
+                pageHref(
+                  `/operators/${encodeURIComponent(operator.opid)}`,
+                  {
+                    ...yearQuery,
+                    page: data.page > 1 ? String(data.page) : undefined,
+                    npage: next > 1 ? String(next) : undefined,
+                  },
+                  1,
+                )
+              }
+            />
+          </section>
+        ) : null}
 
         <p className="source-line">
           Official sources:{" "}
@@ -140,6 +184,10 @@ export default async function OperatorPage({
             rel="noopener noreferrer"
           >
             PHMSA incident and accident data
+          </a>
+          {" · "}
+          <a href="https://nrc.uscg.mil/" rel="noopener noreferrer">
+            National Response Center
           </a>
         </p>
       </div>

@@ -34,7 +34,9 @@ export function formatNumber(value: number): string {
 }
 
 export function recordTypeLabel(recordType: string): string {
-  return recordType === "incident" ? "Incident" : "Enforcement";
+  if (recordType === "incident") return "PHMSA incident";
+  if (recordType === "nrc") return "NRC initial notification";
+  return "PHMSA enforcement";
 }
 
 export function isHttpUrl(value: string | null | undefined): boolean {

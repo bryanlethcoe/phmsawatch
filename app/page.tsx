@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { SearchMissLogger } from "@/components/search-miss-logger";
@@ -8,13 +9,14 @@ import { YearField } from "@/components/year-field";
 import { getHomeDocket } from "@/lib/data";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { nrcBrowseEligible } from "@/lib/nrc-read";
 import { filterQuery, hasActiveFilters, parseSearchFilters } from "@/lib/records";
 import { absoluteUrl, siteName } from "@/lib/site";
 import { SYSTEM_TYPES } from "@/lib/types";
 
 export const metadata: Metadata = {
   description:
-    "Latest PHMSA enforcement actions and gas, hazardous liquid, and LNG incident filings, with operator and 49 CFR citation pages.",
+    "Latest PHMSA enforcement actions, gas, hazardous liquid, and LNG incident filings, and NRC initial notifications.",
 };
 
 export default async function HomePage({
@@ -49,8 +51,8 @@ export default async function HomePage({
       <SearchMissLogger filters={filters} resultCount={docket.total} />
       <div className="wrap">
         <p className="kicker">Docket and incident file</p>
-        <h1 className="page-title">Enforcement orders and incident filings, in one place.</h1>
-        <p className="lede">Enforcement orders and incident filings for gas, hazardous liquid, and LNG.</p>
+        <h1 className="page-title">Enforcement orders, incident filings, and NRC notifications.</h1>
+        <p className="lede">PHMSA enforcement orders and incident filings, plus unverified NRC initial notifications for oil and gas.</p>
 
         <dl className="metrics">
           <div>
@@ -60,6 +62,10 @@ export default async function HomePage({
           <div>
             <dt>Incident / accident filings</dt>
             <dd>{formatNumber(summary.incident)}</dd>
+          </div>
+          <div>
+            <dt>NRC initial notifications</dt>
+            <dd>{formatNumber(summary.nrc)}</dd>
           </div>
           <div>
             <dt>Tracked operators</dt>
@@ -97,8 +103,9 @@ export default async function HomePage({
                 Record type
                 <select id="type" className="select" name="type" defaultValue={filters.recordType}>
                   <option value="all">All</option>
-                  <option value="enforcement">Enforcement</option>
-                  <option value="incident">Incident</option>
+                  <option value="enforcement">PHMSA enforcement</option>
+                  <option value="incident">PHMSA incident</option>
+                  <option value="nrc">NRC notification</option>
                 </select>
               </label>
               <label className="field-label" htmlFor="system">
@@ -147,6 +154,7 @@ export default async function HomePage({
         </form>
 
         <section aria-labelledby="results-heading">
+          {filters.recordType === "nrc" || (nrcBrowseEligible(filters) && docket.nrcMatched > 0) ? <NrcDisclaimer /> : null}
           <div className="section-head">
             <h2 id="results-heading">{docket.total === 0 ? "No matching filings" : active ? "Matching filings" : "Latest filings"}</h2>
             <span className="count">{formatNumber(docket.total)}</span>
@@ -157,15 +165,19 @@ export default async function HomePage({
             <p className="note" style={{ marginTop: "0.7rem" }}>
               <Link href="/?type=enforcement">All {formatNumber(summary.enforcement)} enforcement actions</Link>
               {" · "}
-              <Link href="/?type=incident">All {formatNumber(summary.incident)} incident filings</Link>
+              <Link href="/?type=incident">All {formatNumber(summary.incident)} PHMSA incident filings</Link>
+              {" · "}
+              <Link href="/?type=nrc">All {formatNumber(summary.nrc)} NRC initial notifications</Link>
             </p>
           ) : null}
         </section>
 
         <p className="source-line">
-          {docket.source === "postgres"
-            ? "Reading the live database."
-            : "Reading the bundled public dataset. Connect DATABASE_URL and run the seed to switch this view to Postgres."}{" "}
+          {docket.source === "seed"
+            ? "Reading the bundled public dataset. Connect DATABASE_URL and run the seed to switch PHMSA filings to Postgres."
+            : docket.source === "mixed"
+              ? "PHMSA filings are read from the live database. NRC initial notifications are the bundled CY26 oil-and-gas extract until that table is loaded."
+              : "Reading the live database."}{" "}
           Enforcement source data as of 12/02/2026; incident files as of 2026-11-30.
         </p>
 

@@ -6,7 +6,8 @@ export const SYSTEM_TYPES = [
 ] as const;
 
 export type SystemType = (typeof SYSTEM_TYPES)[number];
-export type RecordType = "enforcement" | "incident";
+export type PhmsaRecordType = "enforcement" | "incident";
+export type RecordType = PhmsaRecordType | "nrc";
 
 /** One non-text PDF posted on a PHMSA enforcement case page. */
 export interface EnforcementDocument {
@@ -21,7 +22,7 @@ export interface PhmsaRecord {
   pipeline_type_raw: string | null;
   state: string | null;
   region: string | null;
-  record_type: RecordType;
+  record_type: PhmsaRecordType;
   case_or_report_id: string;
   case_type: string | null;
   how_discovered: string | null;
@@ -54,6 +55,68 @@ export interface PhmsaRecord {
   /** Cached direct PDF. Absent on seed rows and on records not yet checked. */
   pdf_url?: string | null;
   pdf_documents?: EnforcementDocument[];
+  /**
+   * NRC report numbers taken from NRC_RPT_NUM and ADDITIONAL_NRC_REPORT_NUMBERS.
+   * Undefined means this import did not include the fields. An empty array means
+   * the fields were present and held no report number.
+   */
+  nrc_report_numbers?: string[] | null;
+}
+
+export interface NrcMaterial {
+  name: string | null;
+  chris_code: string | null;
+  amount: string | null;
+  unit: string | null;
+  reached_water: string | null;
+  amount_in_water: string | null;
+  amount_in_water_unit: string | null;
+}
+
+/** One oil-and-gas NRC initial notification. Caller and reporter contacts are never stored. */
+export interface NrcReport {
+  seqnos: string;
+  received_at: string | null;
+  received_on: string | null;
+  call_type: string | null;
+  responsible_company: string | null;
+  responsible_org_type: string | null;
+  company_key: string | null;
+  incident_type: string | null;
+  incident_cause: string | null;
+  incident_datetime: string | null;
+  incident_dtg: string | null;
+  description: string | null;
+  city: string | null;
+  state: string | null;
+  county: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  potential: boolean;
+  offshore: string | null;
+  fire_involved: string | null;
+  any_evacuations: string | null;
+  number_evacuated: number | null;
+  any_injuries: string | null;
+  number_injured: number | null;
+  any_fatalities: string | null;
+  number_fatalities: number | null;
+  federal_agencies: string | null;
+  pipeline_type: string | null;
+  dot_regulated: string | null;
+  fixed_object_types: string[];
+  platform_rig_name: string | null;
+  platform_letter: string | null;
+  location_area: string | null;
+  location_block: string | null;
+  ocsg_number: string | null;
+  ocsp_number: string | null;
+  materials: NrcMaterial[];
+  match_reasons: string[];
+  source_year: number | null;
+  source_url: string | null;
+  data_as_of: string | null;
+  content_hash: string;
 }
 
 export interface SeedMeta {
@@ -108,6 +171,7 @@ export interface DatasetSummary {
   total: number;
   enforcement: number;
   incident: number;
+  nrc: number;
   operators: number;
   proposed_penalty: number;
 }
@@ -134,6 +198,7 @@ export interface AdminStats {
   entries: {
     enforcement: number;
     incident: number;
+    nrc: number;
     lng: number;
     total: number;
     operators: number;

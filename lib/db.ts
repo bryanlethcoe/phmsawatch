@@ -151,6 +151,7 @@ const ENTRY_COLUMNS = [
   "fatalities",
   "injuries",
   "property_damage",
+  "nrc_report_numbers",
 ] as const;
 
 function entryParams(record: PhmsaRecord): unknown[] {
@@ -190,7 +191,12 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.fatalities,
     record.injuries,
     record.property_damage,
+    record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers),
   ];
+}
+
+function pgTextArray(values: string[]): string {
+  return `{${values.map((value) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`;
 }
 
 /** Assign every imported column on conflict. A blank narrative leaves the stored filing text in place. */
@@ -199,6 +205,9 @@ function conflictAssignments(): string {
     .map((column) => {
       if (column === "narrative") {
         return `narrative = CASE WHEN EXCLUDED.narrative IS NULL OR btrim(EXCLUDED.narrative) = '' THEN entries.narrative ELSE EXCLUDED.narrative END`;
+      }
+      if (column === "nrc_report_numbers") {
+        return `nrc_report_numbers = COALESCE(EXCLUDED.nrc_report_numbers, entries.nrc_report_numbers)`;
       }
       return `${column} = EXCLUDED.${column}`;
     })
@@ -279,6 +288,7 @@ const COLUMN_CASTS: Partial<Record<(typeof ENTRY_COLUMNS)[number], string>> = {
   property_damage: "numeric",
   fatalities: "int",
   injuries: "int",
+  nrc_report_numbers: "text[]",
 };
 
 function batchUpsertSql(): string {
@@ -319,6 +329,8 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
     }
     case "system_type":
       return record.system_type;
+    case "nrc_report_numbers":
+      return record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers);
     default: {
       const value = record[column as keyof PhmsaRecord];
       if (value == null) return null;
@@ -405,6 +417,7 @@ export interface EntryRow extends QueryResultRow {
   property_damage: number | null;
   pdf_url?: string | null;
   pdf_documents?: unknown;
+  nrc_report_numbers?: string[] | null;
 }
 
 export function rowToRecord(row: EntryRow): PhmsaRecord | null {
@@ -447,16 +460,17 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     property_damage: row.property_damage,
     pdf_url: row.pdf_url ?? null,
     pdf_documents: pdfDocumentsFromJson(row.pdf_documents),
+    nrc_report_numbers: row.nrc_report_numbers === undefined ? undefined : (row.nrc_report_numbers ?? null),
   };
 }
 
 /** List and pagination selects. Narrative text stays off these queries. */
-const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative");
+const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative" && column !== "nrc_report_numbers");
 
 export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
 
-/** Record detail. Includes the operator narrative. */
-export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative`;
+/** Record detail. Includes the operator narrative and any NRC report numbers. */
+export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative, nrc_report_numbers`;
 
 function pdfDocumentsFromJson(value: unknown): { label: string; url: string }[] {
   if (!Array.isArray(value)) return [];
