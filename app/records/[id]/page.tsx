@@ -9,7 +9,7 @@ import { enforcementCasesForIncident, reportsForEnforcement } from "@/lib/incide
 import type { RelatedIncidentReport } from "@/lib/incident-links";
 import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
-import { displayedNrcNumbers } from "@/lib/nrc-examples";
+import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrHref, operatorHref } from "@/lib/records";
@@ -44,13 +44,16 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
   const documents = record.record_type === "enforcement" ? await loadCaseDocuments(record.case_or_report_id) : null;
   const nrcNumbers = displayedNrcNumbers(record);
-  const nrcPresent = await nrcSeqnosPresent(nrcNumbers);
   const relatedReports =
     record.record_type === "enforcement"
       ? await enrichIncidentReports(record.case_or_report_id, reportsForEnforcement(record))
       : [];
   const relatedIncidents = await Promise.all(relatedReports.map((report) => getRecord(report.report_id)));
   const relatedCases = record.record_type === "incident" ? await enforcementCasesForIncident(record.case_or_report_id) : [];
+  const relatedNrc = relatedReports.map((report, index) =>
+    relatedIncidents[index] ? displayedNrcNumbers(relatedIncidents[index]) : exampleNrcNumbers(report.report_id),
+  );
+  const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
 
   return (
     <div className="page">
@@ -81,6 +84,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               <span className="mono">{record.case_or_report_id}</span>
             )}
           </Fact>
+          {record.record_type === "incident" ? (
+            <Fact term={nrcNumbers.length > 1 ? "Initial NRC reports" : "Initial NRC report"}>
+              <NrcNumberList numbers={nrcNumbers} present={nrcPresent} />
+            </Fact>
+          ) : null}
           <Fact term="Date">
             <time dateTime={record.date ?? undefined}>{formatDate(record.date)}</time>
           </Fact>
@@ -114,21 +122,6 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
             {record.record_type === "incident" && record.property_damage != null ? formatMoney(record.property_damage) : null}
           </Fact>
           <Fact term="Data as of">{record.data_as_of}</Fact>
-          <Fact term={nrcNumbers.length > 1 ? "Initial NRC reports" : "Initial NRC report"}>
-            {nrcNumbers.length > 0 ? (
-              <ul className="nrc-links">
-                {nrcNumbers.map((number) => (
-                  <li key={number}>
-                    {nrcPresent.has(number) ? (
-                      <Link href={nrcHref(number)}>Initial NRC report #{number}</Link>
-                    ) : (
-                      <span>Initial NRC report #{number}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </Fact>
         </dl>
 
         {record.violation_categories.length > 0 ? (
@@ -162,7 +155,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}
 
         {record.record_type === "enforcement" ? (
-          <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} />
+          <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
 
@@ -237,12 +230,33 @@ function IncidentNarrative({ narrative }: { narrative?: string | null }) {
   );
 }
 
+function NrcNumberList({ numbers, present }: { numbers: string[]; present: Set<string> }) {
+  if (numbers.length === 0) return null;
+  return (
+    <ul className="nrc-links">
+      {numbers.map((number, index) => {
+        const label = index === 0 ? "Initial NRC report" : "Additional NRC report";
+        const text = `${label} #${number}`;
+        return (
+          <li key={number}>
+            {present.has(number) ? <Link href={nrcHref(number)}>{text}</Link> : <span>{text}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function RelatedIncidents({
   reports,
   incidents,
+  nrcNumbers,
+  present,
 }: {
   reports: RelatedIncidentReport[];
   incidents: (PhmsaRecord | null)[];
+  nrcNumbers: string[][];
+  present: Set<string>;
 }) {
   if (reports.length === 0) return null;
   return (
@@ -251,6 +265,7 @@ function RelatedIncidents({
       <ul className="doc-list">
         {reports.map((report, index) => {
           const incident = incidents[index];
+          const numbers = nrcNumbers[index] ?? [];
           return (
             <li key={report.report_id}>
               {incident ? (
@@ -264,6 +279,7 @@ function RelatedIncidents({
                   <span className="note"> · Not in the loaded incident archive</span>
                 </span>
               )}
+              <NrcNumberList numbers={numbers} present={present} />
               {report.pdf_url ? (
                 <a href={report.pdf_url} target="_blank" rel="noopener noreferrer">
                   30-day report PDF ↗
