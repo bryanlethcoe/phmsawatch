@@ -37,6 +37,64 @@ export function sortedCfrSections(values: readonly unknown[]): string[] {
   return normalizeCfrSections(values).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
+/**
+ * A bare part token, such as `195` or `Part 40`, cites the part in general.
+ * `195.402(a)` is a section and is not part-only. Pipeline parts are 190–199.
+ */
+export function isPartOnlyCitation(section: string): boolean {
+  const clean = normalizeCfrSection(section);
+  const match = clean.match(/^(?:part\s+)?(\d+)$/i);
+  if (!match) return false;
+  const part = Number(match[1]);
+  return part === 40 || (part >= 190 && part <= 199);
+}
+
+/** `195` → `Part 195 (general)`. A real section is returned unchanged. */
+export function cfrCitationLabel(section: string): string {
+  const clean = normalizeCfrSection(section);
+  if (!clean) return section.trim();
+  if (!isPartOnlyCitation(clean)) return clean;
+  const part = clean.match(/(\d+)/)?.[1] ?? clean;
+  return `Part ${part} (general)`;
+}
+
+/** Link text. Part-only tokens omit the section sign. */
+export function cfrCitationText(section: string): string {
+  if (isPartOnlyCitation(section)) return cfrCitationLabel(section);
+  const clean = normalizeCfrSection(section);
+  return `§${clean || section.trim()}`;
+}
+
+/** Specific sections first, then part-only tokens. Neither group is a ranking. */
+export function displayCfrSections(values: readonly unknown[]): string[] {
+  const sections: string[] = [];
+  const parts: string[] = [];
+  for (const section of normalizeCfrSections(values)) {
+    if (isPartOnlyCitation(section)) parts.push(section);
+    else sections.push(section);
+  }
+  const byName = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+  sections.sort(byName);
+  parts.sort(byName);
+  return [...sections, ...parts];
+}
+
+export function partitionCfrCitations<T extends { section: string }>(rows: readonly T[]): { sections: T[]; parts: T[] } {
+  const sections: T[] = [];
+  const parts: T[] = [];
+  for (const row of rows) {
+    if (isPartOnlyCitation(row.section)) parts.push(row);
+    else sections.push(row);
+  }
+  return { sections, parts };
+}
+
+/** True when the case cites at least one real section, not only a bare part. */
+export function hasSpecificCfrCitation(values: unknown): boolean {
+  const list = Array.isArray(values) ? values : [];
+  return normalizeCfrSections(list).some((section) => !isPartOnlyCitation(section));
+}
+
 export function sectionSlugFromCfr(section: string): string {
   return normalizeCfrSection(section)
     .toLowerCase()
