@@ -168,6 +168,9 @@ export interface OperatorSummary {
   incident_count: number;
   record_count: number;
   proposed_penalty: number;
+  /** Sum of real assessed amounts for this operator. Null assessments are not counted as zero. */
+  assessed_penalty: number;
+  assessed_cases: number;
   system_types: string[];
   states: string[];
   regions: string[];
@@ -180,6 +183,9 @@ export interface CfrSectionSummary {
   slug: string;
   count: number;
   proposed_penalty: number;
+  /** Sum of real assessed amounts on the cases in this section total. */
+  assessed_penalty: number;
+  assessed_cases: number;
   operator_count: number;
 }
 
@@ -190,6 +196,11 @@ export interface DatasetSummary {
   nrc: number;
   operators: number;
   proposed_penalty: number;
+  /** Sum of assessed_penalty on enforcement cases. Null means not assessed and is excluded. Department of Justice settlements are not included. */
+  assessed_penalty: number;
+  assessed_cases: number;
+  /** Earliest event year among cases with a real assessed amount. */
+  assessed_since: number | null;
 }
 
 export interface SponsorWeek {

@@ -27,7 +27,7 @@ export function OperatorIndex({ operators }: { operators: OperatorRow[] }) {
             {operator.enforcement_count} enforcement
             {" · "}
             {operator.incident_count} incident{operator.incident_count === 1 ? "" : "s"}
-            {operator.proposedLabel ? ` · ${operator.proposedLabel} proposed` : ""}
+            {operator.proposedLabel ? ` · ${operator.proposedLabel}` : ""}
             {operator.latestLabel ? ` · latest ${operator.latestLabel}` : ""}
           </div>
           <div className="docket-meta">{operator.system_types.join(" · ") || "System not listed"}</div>

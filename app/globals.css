@@ -268,6 +268,18 @@ main {
   line-height: 1.1;
 }
 
+.metric-qual {
+  display: block;
+  margin-top: 0.28rem;
+  max-width: 16rem;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
 .search-box {
   margin-top: 1.15rem;
   padding: 0.85rem;

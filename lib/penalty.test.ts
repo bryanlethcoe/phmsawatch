@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { civilPenaltyView, cleanReductionBasis } from "@/lib/penalty";
+import { aggregatePenaltyText, assessedHomeQualifier, civilPenaltyView, cleanReductionBasis, tallyAssessed } from "@/lib/penalty";
+import { formatCompactMoney, formatMoney } from "@/lib/format";
 
 const base = {
   record_type: "enforcement" as const,
@@ -75,4 +76,29 @@ test("Panhandle shows the PHMSA withdrawal and the DOJ civil penalty", () => {
 test("messy reduction text is omitted", () => {
   assert.deepEqual(cleanReductionBasis("Additional evidenceNot enough evidence"), ["Additional evidence", "Not enough evidence"]);
   assert.deepEqual(cleanReductionBasis("see the order for a long narrative that is not a coded reason at all"), []);
+});
+
+test("an aggregate shows assessed beside proposed for the same cases", () => {
+  assert.equal(aggregatePenaltyText(3866734, 2868100, 1, formatMoney), "$3,866,734 proposed · $2,868,100 assessed (−25.8%)");
+  assert.equal(aggregatePenaltyText(1_200_000, 900_000, 4, formatCompactMoney), "$1.2M proposed · $900.0K assessed (−25.0%)");
+  assert.equal(aggregatePenaltyText(100, 0, 1, formatMoney), "$100 proposed · $0 assessed (−100.0%)");
+  assert.equal(aggregatePenaltyText(100, 0, 0, formatMoney), "$100 proposed");
+  assert.equal(aggregatePenaltyText(0, 0, 0, formatMoney), null);
+});
+
+test("the home qualifier counts assessed cases and excludes DOJ settlements", () => {
+  assert.equal(
+    assessedHomeQualifier({ assessed: 75, proposed: 100, cases: 2104, since: 2002 }),
+    "across 2,104 cases since 2002 · −25.0% vs proposed · DOJ settlements excluded",
+  );
+});
+
+test("a null assessment is not treated as zero", () => {
+  const tally = tallyAssessed([
+    { record_type: "enforcement", assessed_penalty: 100, date: "2010-01-01" },
+    { record_type: "enforcement", assessed_penalty: null, date: "2002-01-01" },
+    { record_type: "enforcement", assessed_penalty: 0, date: "2020-06-01" },
+    { record_type: "incident", assessed_penalty: 50, date: "2001-01-01" },
+  ]);
+  assert.deepEqual(tally, { assessed: 100, cases: 2, since: 2010 });
 });

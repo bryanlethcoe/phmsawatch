@@ -4,6 +4,7 @@ import { OperatorIndex } from "@/components/operator-index";
 import { Pager } from "@/components/pager";
 import { getOperatorDirectory } from "@/lib/data";
 import { formatCompactMoney, formatDate, formatNumber } from "@/lib/format";
+import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 
 export const metadata: Metadata = {
@@ -27,7 +28,9 @@ export default async function OperatorsPage({
     enforcement_count: operator.enforcement_count,
     incident_count: operator.incident_count,
     system_types: operator.system_types,
-    proposedLabel: operator.proposed_penalty > 0 ? formatCompactMoney(operator.proposed_penalty) : "",
+    proposedLabel:
+      aggregatePenaltyText(operator.proposed_penalty, operator.assessed_penalty, operator.assessed_cases, formatCompactMoney) ??
+      "",
     latestLabel: operator.latest_date ? formatDate(operator.latest_date) : "",
   }));
 

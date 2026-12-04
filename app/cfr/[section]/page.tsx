@@ -6,6 +6,7 @@ import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { getCfrSectionPage } from "@/lib/data";
 import { formatMoney, formatNumber, safeDecode } from "@/lib/format";
+import { formatSignedPercent } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { CFR_PART_LABELS, parseSearchFilters } from "@/lib/records";
 
@@ -41,6 +42,7 @@ export default async function CfrSectionPage({
   const data = await getCfrSectionPage(safeDecode(raw), filters.year, parsePage(query));
   if (!data) notFound();
   const match = data.section;
+  const assessedPercent = formatSignedPercent(match.assessed_penalty, match.proposed_penalty);
 
   return (
     <div className="page">
@@ -57,6 +59,9 @@ export default async function CfrSectionPage({
           {formatNumber(match.operator_count)} {match.operator_count === 1 ? "operator" : "operators"}
           {filters.year ? ` in ${filters.year}` : ""}.
           {match.proposed_penalty > 0 ? ` Proposed penalties on those cases total ${formatMoney(match.proposed_penalty)}.` : ""}
+          {match.assessed_cases > 0
+            ? ` Assessed civil penalties on those cases total ${formatMoney(match.assessed_penalty)}${assessedPercent ? ` (${assessedPercent})` : ""}.`
+            : ""}
         </p>
         <form className="inline-filters" action={`/cfr/${match.slug}`} method="get">
           <YearField id="cfr-year" years={data.years} value={filters.year} />

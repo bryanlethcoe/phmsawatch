@@ -40,6 +40,8 @@ export interface CompanyPageData {
   incidents: number;
   enforcement: number;
   proposedPenalty: number;
+  assessedPenalty: number;
+  assessedCases: number;
   nrcTotal: number;
   years: CompanyYearCount[];
   incidentRecords: PhmsaRecord[];
@@ -111,6 +113,8 @@ export async function getCompanyPage(slug: string, page: number, nrcPage: number
     incidents: totals.incident,
     enforcement: totals.enforcement,
     proposedPenalty: totals.proposed,
+    assessedPenalty: totals.assessed,
+    assessedCases: totals.assessedCases,
     nrcTotal: nrc.total,
     years,
     incidentRecords: incidents,
@@ -214,11 +218,17 @@ async function filingCounts(opids: string[]): Promise<Map<string, { incident: nu
   return counts;
 }
 
-async function filingTotals(opids: string[]): Promise<{ incident: number; enforcement: number; proposed: number }> {
-  if (!canQueryDatabase()) return { incident: 0, enforcement: 0, proposed: 0 };
+async function filingTotals(
+  opids: string[],
+): Promise<{ incident: number; enforcement: number; proposed: number; assessed: number; assessedCases: number }> {
+  if (!canQueryDatabase()) return { incident: 0, enforcement: 0, proposed: 0, assessed: 0, assessedCases: 0 };
   await ensureSchemaOnce();
-  const rows = await query<{ record_type: string; n: number; proposed: number }>(
-    `SELECT record_type, count(*)::int AS n, COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed
+  const rows = await query<{ record_type: string; n: number; proposed: number; assessed: number; assessed_cases: number }>(
+    `SELECT record_type,
+            count(*)::int AS n,
+            COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+            COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed,
+            count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases
      FROM entries
      WHERE opid = ANY($1::text[])
      GROUP BY record_type`,
@@ -227,14 +237,18 @@ async function filingTotals(opids: string[]): Promise<{ incident: number; enforc
   let incident = 0;
   let enforcement = 0;
   let proposed = 0;
+  let assessed = 0;
+  let assessedCases = 0;
   for (const row of rows) {
     if (row.record_type === "incident") incident = row.n;
     if (row.record_type === "enforcement") {
       enforcement = row.n;
       proposed = Number(row.proposed);
+      assessed = Number(row.assessed);
+      assessedCases = row.assessed_cases;
     }
   }
-  return { incident, enforcement, proposed };
+  return { incident, enforcement, proposed, assessed, assessedCases };
 }
 
 async function yearCounts(opids: string[], family: CompanyFamily): Promise<CompanyYearCount[]> {

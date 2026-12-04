@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssessedNote } from "@/components/assessed-note";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { getCompanyPage } from "@/lib/company-read";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
-import { assessedRollup } from "@/lib/penalty-stats";
+import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -35,7 +34,12 @@ export default async function CompanyPage({
   if (!company) notFound();
   const asOf = company.dataAsOf ? company.dataAsOf.slice(0, 10) : "the file date";
   const family = company.family;
-  const assessed = await assessedRollup(family.members.map((member) => member.opid));
+  const penaltyCompact = aggregatePenaltyText(
+    company.proposedPenalty,
+    company.assessedPenalty,
+    company.assessedCases,
+    formatCompactMoney,
+  );
 
   return (
     <div className="page">
@@ -50,9 +54,8 @@ export default async function CompanyPage({
         <p className="lede">
           {formatNumber(family.opid_count)} OpIDs · {formatNumber(company.incidents)} incident {company.incidents === 1 ? "filing" : "filings"} ·{" "}
           {formatNumber(company.enforcement)} enforcement {company.enforcement === 1 ? "case" : "cases"}
-          {company.proposedPenalty > 0 ? ` · ${formatCompactMoney(company.proposedPenalty)} proposed` : ""}
+          {penaltyCompact ? ` · ${penaltyCompact}` : ""}
         </p>
-        {assessed ? <AssessedNote assessed={assessed} /> : null}
         <p className="note">
           PHMSA says this data does not imply a financial or legal relationship. This is a current snapshot as of {asOf}. Each record keeps the name it was filed under.
         </p>

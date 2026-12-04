@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssessedNote } from "@/components/assessed-note";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
@@ -10,7 +9,7 @@ import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
 import { nrcForOperator } from "@/lib/nrc-read";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
-import { assessedRollup } from "@/lib/penalty-stats";
+import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { cfrHref, parseSearchFilters } from "@/lib/records";
 
@@ -52,7 +51,8 @@ export default async function OperatorPage({
 
   const operator = data.operator;
   const company = await companyForOpid(operator.opid);
-  const assessed = await assessedRollup([operator.opid]);
+  const penaltyCompact = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatCompactMoney);
+  const penaltyFull = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatMoney);
   const yearQuery = filters.year ? { year: filters.year } : {};
 
   return (
@@ -77,10 +77,9 @@ export default async function OperatorPage({
           {formatNumber(data.enforcementTotal)} enforcement {data.enforcementTotal === 1 ? "case" : "cases"}
           {" · "}
           {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
-          {data.proposedPenalty > 0 ? ` · ${formatCompactMoney(data.proposedPenalty)} proposed` : ""}
+          {penaltyCompact ? ` · ${penaltyCompact}` : ""}
           {filters.year ? ` · ${filters.year}` : ""}
         </p>
-        {assessed ? <AssessedNote assessed={assessed} /> : null}
         <p className="note" style={{ marginTop: "0.45rem" }}>
           {operator.system_types.join(" · ") || "System not listed"}
           {operator.regions.length ? ` · ${operator.regions.join(", ")}` : ""}
@@ -116,7 +115,7 @@ export default async function OperatorPage({
           <section aria-labelledby="enf-history">
             <div className="section-head">
               <h2 id="enf-history">Enforcement history</h2>
-              <span className="count">{formatMoney(data.proposedPenalty)} proposed</span>
+              <span className="count">{penaltyFull ?? `${formatMoney(data.proposedPenalty)} proposed`}</span>
             </div>
             <RecordList
               records={data.enforcement}
