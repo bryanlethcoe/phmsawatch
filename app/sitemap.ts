@@ -12,7 +12,7 @@ const SITEMAP_URL_CAP = 2_000;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticRoutes = ["/", "/operators", "/companies", "/doj-cases", "/cfr", "/submit", "/sponsor", "/newsletter"].map((path) => ({
+  const staticRoutes = ["/", "/trends", "/operators", "/companies", "/doj-cases", "/cfr", "/submit", "/sponsor", "/newsletter"].map((path) => ({
     url: absoluteUrl(path),
     lastModified: now,
     changeFrequency: "daily" as const,
