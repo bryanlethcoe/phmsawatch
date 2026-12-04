@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 
 const REDUCTION_REASONS = [
   "Not constitute violation of the regulation",
@@ -95,6 +95,71 @@ export function reductionPercent(assessed: number, proposed: number): number | n
   return ((assessed - proposed) / proposed) * 100;
 }
 
+export function formatSignedPercent(assessed: number, proposed: number): string | null {
+  const pct = reductionPercent(assessed, proposed);
+  if (pct == null) return null;
+  const rounded = Math.round(pct * 10) / 10;
+  const abs = Math.abs(rounded).toFixed(1);
+  return `${rounded < 0 ? "−" : "+"}${abs}%`;
+}
+
+/** Real assessed amounts only. A null assessment is omitted. A zero assessment is counted. */
+export function tallyAssessed(
+  records: { record_type: string; assessed_penalty: number | null; date?: string | null }[],
+): { assessed: number; cases: number; since: number | null } {
+  let assessed = 0;
+  let cases = 0;
+  let since: number | null = null;
+  for (const record of records) {
+    if (record.record_type !== "enforcement" || record.assessed_penalty == null) continue;
+    assessed += record.assessed_penalty;
+    cases += 1;
+    const year = Number((record.date ?? "").slice(0, 4));
+    if (Number.isInteger(year) && year >= 1900 && year <= 2100) {
+      since = since == null ? year : Math.min(since, year);
+    }
+  }
+  return { assessed, cases, since };
+}
+
+/** Proposed and assessed totals for one set of cases. The percent compares those two sums. */
+export function aggregatePenaltyText(
+  proposed: number,
+  assessed: number,
+  assessedCases: number,
+  money: (value: number) => string = formatMoney,
+): string | null {
+  const showProposed = proposed > 0;
+  const showAssessed = assessedCases > 0;
+  if (!showProposed && !showAssessed) return null;
+  const parts: string[] = [];
+  if (showProposed) parts.push(`${money(proposed)} proposed`);
+  if (showAssessed) {
+    const pct = showProposed ? formatSignedPercent(assessed, proposed) : null;
+    parts.push(`${money(assessed)} assessed${pct ? ` (${pct})` : ""}`);
+  }
+  return parts.join(" · ");
+}
+
+export function assessedHomeQualifier(input: {
+  assessed: number;
+  proposed: number;
+  cases: number;
+  since: number | null;
+}): string {
+  const casesLabel = input.cases === 1 ? "case" : "cases";
+  const scope =
+    input.cases > 0 && input.since != null
+      ? `across ${formatNumber(input.cases)} ${casesLabel} since ${input.since}`
+      : input.cases > 0
+        ? `across ${formatNumber(input.cases)} ${casesLabel}`
+        : input.since != null
+          ? `since ${input.since}`
+          : "";
+  const pct = formatSignedPercent(input.assessed, input.proposed);
+  return [scope, pct ? `${pct} vs proposed` : "", "DOJ settlements excluded"].filter(Boolean).join(" · ");
+}
+
 export function cleanReductionBasis(value: string | string[] | null | undefined): string[] {
   const raw = Array.isArray(value) ? value.join(";") : (value ?? "");
   if (!raw.trim()) return [];
@@ -138,8 +203,5 @@ function basisLabel(values: string[] | null | undefined): string | null {
 }
 
 function signedPercent(assessed: number, proposed: number): string {
-  const pct = reductionPercent(assessed, proposed) ?? 0;
-  const rounded = Math.round(pct * 10) / 10;
-  const abs = Math.abs(rounded).toFixed(1);
-  return `${rounded < 0 ? "−" : "+"}${abs}%`;
+  return formatSignedPercent(assessed, proposed) ?? "+0.0%";
 }

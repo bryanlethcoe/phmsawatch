@@ -7,7 +7,8 @@ import { RecordList } from "@/components/record-list";
 import { SearchMissLogger } from "@/components/search-miss-logger";
 import { YearField } from "@/components/year-field";
 import { getHomeDocket } from "@/lib/data";
-import { formatCompactMoney, formatNumber } from "@/lib/format";
+import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
+import { assessedHomeQualifier } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { filterQuery, hasActiveFilters, parseSearchFilters } from "@/lib/records";
 import { absoluteUrl, siteName } from "@/lib/site";
@@ -69,6 +70,24 @@ export default async function HomePage({
           <div>
             <dt>Proposed penalties</dt>
             <dd>{formatCompactMoney(summary.proposed_penalty)}</dd>
+          </div>
+          <div>
+            <dt>Assessed civil penalties</dt>
+            <dd title={formatMoney(summary.assessed_penalty)}>
+              {formatCompactMoney(summary.assessed_penalty)}
+              <span className="metric-qual">
+                {assessedHomeQualifier({
+                  assessed: summary.assessed_penalty,
+                  proposed: summary.proposed_penalty,
+                  cases: summary.assessed_cases,
+                  since: summary.assessed_since,
+                })}
+              </span>
+              <span className="metric-qual">
+                The percentage compares assessed penalties with all proposed penalties, including open cases that have no
+                assessment yet.
+              </span>
+            </dd>
           </div>
         </dl>
 

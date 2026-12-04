@@ -12,6 +12,7 @@ import {
   type EntryRow,
 } from "@/lib/db";
 import { PAGE_SIZE, slicePage } from "@/lib/paging";
+import { tallyAssessed } from "@/lib/penalty";
 import {
   buildCfrIndex,
   buildOperators,
@@ -85,6 +86,8 @@ export interface OperatorPageData {
   enforcementTotal: number;
   incidentTotal: number;
   proposedPenalty: number;
+  assessedPenalty: number;
+  assessedCases: number;
   sections: string[];
   years: number[];
   page: number;
@@ -127,6 +130,8 @@ interface OperatorSqlRow {
   enforcement_count: number;
   incident_count: number;
   proposed_penalty: number;
+  assessed_penalty: number;
+  assessed_cases: number;
   system_types: string[] | null;
   states: string[] | null;
   regions: string[] | null;
@@ -139,6 +144,8 @@ interface CfrSqlRow {
   count: number;
   operator_count: number;
   proposed_penalty: number;
+  assessed_penalty: number;
+  assessed_cases: number;
 }
 
 const HOME_SUMMARY_SQL = `
@@ -147,6 +154,9 @@ const HOME_SUMMARY_SQL = `
     count(*) FILTER (WHERE record_type = 'incident')::int AS incident,
     count(DISTINCT opid)::int AS operators,
     COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+    count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
+    MIN((EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL AND event_date IS NOT NULL) AS assessed_since,
     COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years,
     COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
     COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions
@@ -161,6 +171,8 @@ const OPERATOR_SQL = `
     count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement_count,
     count(*) FILTER (WHERE record_type = 'incident')::int AS incident_count,
     COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+    count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
     COALESCE(ARRAY_AGG(DISTINCT system_type) FILTER (WHERE system_type IS NOT NULL AND btrim(system_type) <> ''), '{}') AS system_types,
     COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
     COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions,
@@ -176,7 +188,9 @@ const CFR_AGG = `
     cited.section AS section,
     count(*)::int AS count,
     count(DISTINCT e.opid)::int AS operator_count,
-    COALESCE(SUM(e.proposed_penalty), 0)::float8 AS proposed_penalty
+    COALESCE(SUM(e.proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(SUM(e.assessed_penalty) FILTER (WHERE e.assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+    count(*) FILTER (WHERE e.assessed_penalty IS NOT NULL)::int AS assessed_cases
   FROM entries e
   CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
   WHERE e.record_type = 'enforcement' AND cited.section <> ''
@@ -250,6 +264,8 @@ export const getCfrSectionPage = cache(async (param: string, year: string, page:
             slug: sectionSlug(row.section),
             count: 0,
             proposed_penalty: 0,
+            assessed_penalty: 0,
+            assessed_cases: 0,
             operator_count: 0,
           })),
           param,
@@ -456,6 +472,9 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       incident: number;
       operators: number;
       proposed_penalty: number;
+      assessed_penalty: number;
+      assessed_cases: number;
+      assessed_since: number | null;
       years: unknown;
       states: unknown;
       regions: unknown;
@@ -496,6 +515,9 @@ async function queryHome(filters: SearchFilters, page: number): Promise<HomeDock
       nrc: nrcCount,
       operators: asCount(row?.operators),
       proposed_penalty: asCount(row?.proposed_penalty),
+      assessed_penalty: asCount(row?.assessed_penalty),
+      assessed_cases: asCount(row?.assessed_cases),
+      assessed_since: asYear(row?.assessed_since),
     },
     years: filters.recordType === "nrc" ? mergeYears(numberList(row?.years), nrcFacets.years) : numberList(row?.years),
     locations: {
@@ -592,6 +614,8 @@ const OPERATOR_DIRECTORY_SQL = `
     count(*) FILTER (WHERE record_type = 'enforcement')::int AS enforcement_count,
     count(*) FILTER (WHERE record_type = 'incident')::int AS incident_count,
     COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+    COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+    count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
     COALESCE(ARRAY_AGG(DISTINCT system_type) FILTER (WHERE system_type IS NOT NULL AND btrim(system_type) <> ''), '{}') AS system_types,
     COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
     COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions,
@@ -609,8 +633,10 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
       queryRecordPage(filters, target, { opid, recordType: "incident" }, false),
     ]);
   const [penaltyRows, sectionRows, first] = await Promise.all([
-    query<{ proposed: number }>(
-      `SELECT COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed
+    query<{ proposed: number; assessed: number; assessed_cases: number }>(
+      `SELECT COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+              COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed,
+              count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases
        FROM entries
        WHERE opid = $1 AND record_type = 'enforcement'
          AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
@@ -638,6 +664,8 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
     enforcementTotal: enforcement.total,
     incidentTotal: incidents.total,
     proposedPenalty: asCount(penaltyRows[0]?.proposed),
+    assessedPenalty: asCount(penaltyRows[0]?.assessed),
+    assessedCases: asCount(penaltyRows[0]?.assessed_cases),
     sections: sectionRows
       .map((row) => row.section)
       .filter((section) => section.trim().length > 0)
@@ -680,10 +708,12 @@ async function queryCfrSection(section: string, year: string, page: number): Pro
   const yearNumber = year ? Number(year) : null;
   const [docket, stats, yearRows] = await Promise.all([
     queryRecordPage(filters, page, { cfrSection: section, recordType: "enforcement" }),
-    query<{ count: number; operator_count: number; proposed_penalty: number }>(
+    query<{ count: number; operator_count: number; proposed_penalty: number; assessed_penalty: number; assessed_cases: number }>(
       `SELECT count(*)::int AS count,
               count(DISTINCT opid)::int AS operator_count,
-              COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty
+              COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
+              COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
+              count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases
        FROM entries
        WHERE record_type = 'enforcement'
          AND cfr_sections @> jsonb_build_array($1::text)
@@ -706,6 +736,8 @@ async function queryCfrSection(section: string, year: string, page: number): Pro
       count: asCount(stat?.count),
       operator_count: asCount(stat?.operator_count),
       proposed_penalty: asCount(stat?.proposed_penalty),
+      assessed_penalty: asCount(stat?.assessed_penalty),
+      assessed_cases: asCount(stat?.assessed_cases),
     },
     records: docket.records,
     total: docket.total,
@@ -880,6 +912,7 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
   const filtered = filterRecords(owned, { ...emptyFilters(), year });
   const enforcementAll = filtered.filter((record) => record.record_type === "enforcement");
   const incidentAll = filtered.filter((record) => record.record_type === "incident");
+  const assessed = tallyAssessed(enforcementAll);
   const pageCount = Math.max(1, Math.ceil(enforcementAll.length / PAGE_SIZE), Math.ceil(incidentAll.length / PAGE_SIZE));
   const safe = Math.min(page, pageCount);
   const start = (safe - 1) * PAGE_SIZE;
@@ -890,6 +923,8 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
     enforcementTotal: enforcementAll.length,
     incidentTotal: incidentAll.length,
     proposedPenalty: enforcementAll.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
+    assessedPenalty: assessed.assessed,
+    assessedCases: assessed.cases,
     sections: [...new Set(enforcementAll.flatMap((record) => record.cfr_sections))].sort((a, b) =>
       a.localeCompare(b, undefined, { numeric: true }),
     ),
@@ -915,12 +950,15 @@ function seedCfrSection(param: string, year: string, page: number): CfrSectionPa
   );
   const paged = slicePage(citing, page);
   const operators = new Set(citing.map((record) => record.opid));
+  const assessed = tallyAssessed(citing);
   return {
     section: {
       ...match,
       count: citing.length,
       operator_count: operators.size,
       proposed_penalty: citing.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
+      assessed_penalty: assessed.assessed,
+      assessed_cases: assessed.cases,
     },
     records: paged.items,
     total: paged.total,
@@ -944,6 +982,8 @@ function mapOperator(row: OperatorSqlRow): OperatorSummary {
     incident_count: asCount(row.incident_count),
     record_count: asCount(row.record_count),
     proposed_penalty: asCount(row.proposed_penalty),
+    assessed_penalty: asCount(row.assessed_penalty),
+    assessed_cases: asCount(row.assessed_cases),
     system_types: stringList(row.system_types),
     states: stringList(row.states),
     regions: stringList(row.regions),
@@ -959,12 +999,20 @@ function toCfrSummary(row: CfrSqlRow): CfrSectionSummary {
     count: asCount(row.count),
     operator_count: asCount(row.operator_count),
     proposed_penalty: asCount(row.proposed_penalty),
+    assessed_penalty: asCount(row.assessed_penalty),
+    assessed_cases: asCount(row.assessed_cases),
   };
 }
 
 function asCount(value: unknown): number {
   const number = typeof value === "number" ? value : Number(value);
   return Number.isFinite(number) ? number : 0;
+}
+
+function asYear(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isInteger(number) && number >= 1900 && number <= 2100 ? number : null;
 }
 
 function numberList(value: unknown): number[] {

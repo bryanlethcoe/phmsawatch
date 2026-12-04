@@ -1,5 +1,5 @@
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
-import { cleanReductionBasis } from "@/lib/penalty";
+import { cleanReductionBasis, tallyAssessed } from "@/lib/penalty";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
 import { redactNarrative } from "@/lib/redact";
 import type {
@@ -254,6 +254,7 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     else incident += 1;
     if (record.proposed_penalty != null) proposed += record.proposed_penalty;
   }
+  const assessed = tallyAssessed(records);
   return {
     total: records.length,
     enforcement,
@@ -261,6 +262,9 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     nrc: 0,
     operators: operators.size,
     proposed_penalty: proposed,
+    assessed_penalty: assessed.assessed,
+    assessed_cases: assessed.cases,
+    assessed_since: assessed.since,
   };
 }
 
@@ -299,6 +303,8 @@ export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
         incident_count: 0,
         record_count: 0,
         proposed_penalty: 0,
+        assessed_penalty: 0,
+        assessed_cases: 0,
         system_types: [],
         states: [],
         regions: [],
@@ -315,6 +321,10 @@ export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
     if (record.record_type === "enforcement") entry.enforcement_count += 1;
     else entry.incident_count += 1;
     if (record.proposed_penalty != null) entry.proposed_penalty += record.proposed_penalty;
+    if (record.record_type === "enforcement" && record.assessed_penalty != null) {
+      entry.assessed_penalty += record.assessed_penalty;
+      entry.assessed_cases += 1;
+    }
     if (record.system_type && !entry.system_types.includes(record.system_type)) {
       entry.system_types.push(record.system_type);
     }
@@ -332,6 +342,8 @@ export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
         incident_count: entry.incident_count,
         record_count: entry.record_count,
         proposed_penalty: entry.proposed_penalty,
+        assessed_penalty: entry.assessed_penalty,
+        assessed_cases: entry.assessed_cases,
         system_types: entry.system_types.sort(),
         states: entry.states.sort(),
         regions: entry.regions.sort(),
@@ -370,18 +382,22 @@ export const CFR_PART_LABELS: Record<string, string> = {
 };
 
 export function buildCfrIndex(records: PhmsaRecord[]): CfrSectionSummary[] {
-  const grouped = new Map<string, { count: number; proposed: number; operators: Set<string> }>();
+  const grouped = new Map<string, { count: number; proposed: number; assessed: number; assessedCases: number; operators: Set<string> }>();
   for (const record of records) {
     if (record.record_type !== "enforcement") continue;
     for (const section of record.cfr_sections) {
       let entry = grouped.get(section);
       if (!entry) {
-        entry = { count: 0, proposed: 0, operators: new Set() };
+        entry = { count: 0, proposed: 0, assessed: 0, assessedCases: 0, operators: new Set() };
         grouped.set(section, entry);
       }
       entry.count += 1;
       entry.operators.add(record.opid);
       if (record.proposed_penalty != null) entry.proposed += record.proposed_penalty;
+      if (record.assessed_penalty != null) {
+        entry.assessed += record.assessed_penalty;
+        entry.assessedCases += 1;
+      }
     }
   }
 
@@ -392,6 +408,8 @@ export function buildCfrIndex(records: PhmsaRecord[]): CfrSectionSummary[] {
       slug: sectionSlug(section),
       count: entry.count,
       proposed_penalty: entry.proposed,
+      assessed_penalty: entry.assessed,
+      assessed_cases: entry.assessedCases,
       operator_count: entry.operators.size,
     }))
     .sort((a, b) => b.count - a.count || a.section.localeCompare(b.section, undefined, { numeric: true }));
