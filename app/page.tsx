@@ -83,6 +83,10 @@ export default async function HomePage({
                   since: summary.assessed_since,
                 })}
               </span>
+              <span className="metric-qual">
+                The percentage compares assessed penalties with all proposed penalties, including open cases that have no
+                assessment yet.
+              </span>
             </dd>
           </div>
         </dl>
