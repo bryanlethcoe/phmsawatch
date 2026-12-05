@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildTrendsSnapshot,
+  damageByYear,
   normalizeCaseType,
   penaltiesByYear,
   rollupCompanyPenalties,
@@ -94,10 +95,24 @@ test("cause chart is omitted when the categories are too thin", () => {
   assert.equal(causes?.length, 4);
 });
 
+test("property damage years sum incident reports and skip a blank year", () => {
+  const years = damageByYear([
+    { year: 2010, amount: 1_000, incidents: 2 },
+    { year: 2010, amount: 27_000_000, incidents: 1 },
+    { year: 2011, amount: 0, incidents: 4 },
+    { year: null, amount: 9_000_000, incidents: 1 },
+  ]);
+  assert.deepEqual(years, [
+    { year: 2010, amount: 27_001_000, incidents: 3 },
+    { year: 2011, amount: 0, incidents: 4 },
+  ]);
+});
+
 test("the snapshot keeps Department of Justice amounts out of the assessed series", () => {
   const snapshot = buildTrendsSnapshot({
     dataAsOf: "12/02/2026",
     penalties: [{ year: 2024, proposed: 200, assessed: 50 }],
+    propertyDamage: [{ year: 2024, amount: 80, incidents: 3 }],
     caseTypes: [{ year: 2024, label: "Notice of Probable Violation", count: 2 }],
     sections: [{ section: "192.614", count: 2 }],
     incidents: [{ year: 2024, label: "Hazardous Liquid", count: 3 }],
@@ -110,6 +125,8 @@ test("the snapshot keeps Department of Justice amounts out of the assessed serie
     ],
   });
   assert.equal(snapshot.penalties[0]?.assessed, 50);
+  assert.equal(snapshot.propertyDamage[0]?.amount, 80);
+  assert.equal(snapshot.propertyDamage[0]?.incidents, 3);
   assert.equal(snapshot.enforcement.keys[0], "NOPV");
   assert.equal(snapshot.companies[0]?.name, "Energy Transfer");
   assert.equal(snapshot.incidents.keys[0], "Hazardous Liquid");

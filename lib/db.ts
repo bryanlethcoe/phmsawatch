@@ -157,6 +157,7 @@ const ENTRY_COLUMNS = [
   "fatalities",
   "injuries",
   "property_damage",
+  "property_damage_current",
   "nrc_report_numbers",
   "related_incident_reports",
 ] as const;
@@ -202,6 +203,7 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.fatalities,
     record.injuries,
     record.property_damage,
+    record.property_damage_current ?? null,
     record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers),
     record.related_incident_reports == null ? null : JSON.stringify(record.related_incident_reports),
   ];
@@ -223,6 +225,9 @@ function conflictAssignments(): string {
       }
       if (column === "related_incident_reports") {
         return `related_incident_reports = COALESCE(EXCLUDED.related_incident_reports, entries.related_incident_reports)`;
+      }
+      if (column === "property_damage_current") {
+        return `property_damage_current = COALESCE(EXCLUDED.property_damage_current, entries.property_damage_current)`;
       }
       if (
         column === "resolution_type" ||
@@ -312,6 +317,7 @@ const COLUMN_CASTS: Partial<Record<(typeof ENTRY_COLUMNS)[number], string>> = {
   penalty_withdrawn_date: "date",
   penalty_reduction_basis: "text[]",
   property_damage: "numeric",
+  property_damage_current: "numeric",
   fatalities: "int",
   injuries: "int",
   nrc_report_numbers: "text[]",
@@ -354,7 +360,8 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
     case "collected_penalty":
     case "fatalities":
     case "injuries":
-    case "property_damage": {
+    case "property_damage":
+    case "property_damage_current": {
       const value = record[column];
       return value == null ? null : String(value);
     }
@@ -452,6 +459,7 @@ export interface EntryRow extends QueryResultRow {
   fatalities: number | null;
   injuries: number | null;
   property_damage: number | null;
+  property_damage_current?: number | null;
   pdf_url?: string | null;
   pdf_documents?: unknown;
   nrc_report_numbers?: string[] | null;
@@ -513,7 +521,11 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
  * document list stay off these queries. List cards use the title and pdf_url.
  */
 const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter(
-  (column) => column !== "narrative" && column !== "nrc_report_numbers" && column !== "summary",
+  (column) =>
+    column !== "narrative" &&
+    column !== "nrc_report_numbers" &&
+    column !== "summary" &&
+    column !== "property_damage_current",
 );
 
 export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url`;

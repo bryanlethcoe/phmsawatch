@@ -39,6 +39,7 @@ import {
   recordsInOpids,
   sectionSlug,
   summarizeRecords,
+  tallyPropertyDamage,
 } from "@/lib/records";
 import { filterCacheKey, remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
@@ -92,6 +93,8 @@ export interface OperatorFilterTotals {
   proposed: number;
   assessed: number;
   assessedCases: number;
+  propertyDamage: number;
+  propertyDamageIncidents: number;
 }
 
 export interface OperatorDirectory {
@@ -114,6 +117,8 @@ export interface OperatorPageData {
   proposedPenalty: number;
   assessedPenalty: number;
   assessedCases: number;
+  propertyDamage: number;
+  propertyDamageIncidents: number;
   sections: string[];
   years: number[];
   page: number;
@@ -191,6 +196,8 @@ const HOME_SUMMARY_SQL = `
     COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
     count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
     MIN((EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL AND event_date IS NOT NULL) AS assessed_since,
+    COALESCE(SUM(property_damage) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL), 0)::float8 AS property_damage,
+    count(*) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL)::int AS property_damage_incidents,
     COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE event_date IS NOT NULL), '{}') AS years,
     COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
     COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions
@@ -206,7 +213,9 @@ const FILTERED_SUMMARY_SQL = `
     COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
     COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
     count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
-    MIN((EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL AND event_date IS NOT NULL) AS assessed_since
+    MIN((EXTRACT(YEAR FROM event_date))::int) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL AND event_date IS NOT NULL) AS assessed_since,
+    COALESCE(SUM(property_damage) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL), 0)::float8 AS property_damage,
+    count(*) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL)::int AS property_damage_incidents
   FROM entries
 `;
 
@@ -250,7 +259,7 @@ export const getHomeDocket = cache(async (filters: SearchFilters, page: number):
     return seedHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
   }
   try {
-    const live = await remember(["home-docket-v1", filterCacheKey(filters), String(page)], async () => {
+      const live = await remember(["home-docket-v2", filterCacheKey(filters), String(page)], async () => {
       const scope = filters.company ? await companyScope(filters.company) : null;
       return queryHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
     });
@@ -287,7 +296,7 @@ export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> =
 export const getOperatorDirectory = cache(async (q: string, page: number, opids: string[] | null = null): Promise<OperatorDirectory> => {
   if (!canQueryDatabase()) return seedOperatorDirectory(q, page, opids);
   try {
-    const live = await remember(["operators-v1", q.trim(), String(page), opids === null ? "*" : opids.join(",")], () =>
+    const live = await remember(["operators-v2", q.trim(), String(page), opids === null ? "*" : opids.join(",")], () =>
       queryOperatorDirectory(q, page, opids),
     );
     if (live) return live;
@@ -301,7 +310,7 @@ export const getOperatorDirectory = cache(async (q: string, page: number, opids:
 export const getOperatorPage = cache(async (opid: string, year: string, page: number): Promise<OperatorPageData | null> => {
   if (canQueryDatabase()) {
     try {
-      const found = await remember(["operator-v1", opid, year, String(page)], async () => {
+      const found = await remember(["operator-v2", opid, year, String(page)], async () => {
         await ensureSchemaOnce();
         const summaries = await query<OperatorSqlRow>(OPERATOR_SQL, [opid]);
         const summary = summaries[0];
@@ -575,6 +584,8 @@ async function queryHome(
       assessed_penalty: number;
       assessed_cases: number;
       assessed_since: number | null;
+      property_damage: number;
+      property_damage_incidents: number;
       years: unknown;
       states: unknown;
       regions: unknown;
@@ -588,6 +599,8 @@ async function queryHome(
           assessed_penalty: number;
           assessed_cases: number;
           assessed_since: number | null;
+          property_damage: number;
+          property_damage_incidents: number;
         }>(`${FILTERED_SUMMARY_SQL} ${docketWhere.where}`, docketWhere.params)
       : Promise.resolve(null),
     countAllNrc(),
@@ -620,6 +633,8 @@ async function queryHome(
       assessed_penalty: asCount(row?.assessed_penalty),
       assessed_cases: asCount(row?.assessed_cases),
       assessed_since: asYear(row?.assessed_since),
+      property_damage: asCount(row?.property_damage),
+      property_damage_incidents: asCount(row?.property_damage_incidents),
     },
     years: filters.recordType === "nrc" ? mergeYears(numberList(facets?.years), nrcFacets.years) : numberList(facets?.years),
     locations: {
@@ -722,7 +737,9 @@ async function queryOperatorDirectory(q: string, page: number, opids: string[] |
                   COALESCE(SUM(incident_count), 0)::int AS incident,
                   COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
                   COALESCE(SUM(assessed_penalty), 0)::float8 AS assessed,
-                  COALESCE(SUM(assessed_cases), 0)::int AS "assessedCases"
+                  COALESCE(SUM(assessed_cases), 0)::int AS "assessedCases",
+                  COALESCE(SUM(property_damage), 0)::float8 AS "propertyDamage",
+                  COALESCE(SUM(property_damage_incidents), 0)::int AS "propertyDamageIncidents"
            FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}`,
           params,
         )
@@ -755,6 +772,8 @@ async function queryOperatorDirectory(q: string, page: number, opids: string[] |
           proposed: asCount(summed.proposed),
           assessed: asCount(summed.assessed),
           assessedCases: asCount(summed.assessedCases),
+          propertyDamage: asCount(summed.propertyDamage),
+          propertyDamageIncidents: asCount(summed.propertyDamageIncidents),
         }
       : null,
     source: "postgres",
@@ -771,6 +790,8 @@ const OPERATOR_DIRECTORY_SQL = `
     COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed_penalty,
     COALESCE(SUM(assessed_penalty) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL), 0)::float8 AS assessed_penalty,
     count(*) FILTER (WHERE record_type = 'enforcement' AND assessed_penalty IS NOT NULL)::int AS assessed_cases,
+    COALESCE(SUM(property_damage) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL), 0)::float8 AS property_damage,
+    count(*) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL)::int AS property_damage_incidents,
     COALESCE(ARRAY_AGG(DISTINCT system_type) FILTER (WHERE system_type IS NOT NULL AND btrim(system_type) <> ''), '{}') AS system_types,
     COALESCE(ARRAY_AGG(DISTINCT state) FILTER (WHERE state IS NOT NULL AND btrim(state) <> ''), '{}') AS states,
     COALESCE(ARRAY_AGG(DISTINCT region) FILTER (WHERE region IS NOT NULL AND btrim(region) <> ''), '{}') AS regions,
@@ -787,13 +808,21 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
       queryRecordPage(filters, target, { opid, recordType: "enforcement" }, false),
       queryRecordPage(filters, target, { opid, recordType: "incident" }, false),
     ]);
-  const [penaltyRows, sectionRows, first] = await Promise.all([
+  const [penaltyRows, damageRows, sectionRows, first] = await Promise.all([
     query<{ proposed: number; assessed: number; assessed_cases: number }>(
       `SELECT COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
               COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed,
               count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases
        FROM entries
        WHERE opid = $1 AND record_type = 'enforcement'
+         AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
+      [opid, yearNumber],
+    ),
+    query<{ property_damage: number; incidents: number }>(
+      `SELECT COALESCE(SUM(property_damage) FILTER (WHERE property_damage IS NOT NULL), 0)::float8 AS property_damage,
+              count(*) FILTER (WHERE property_damage IS NOT NULL)::int AS incidents
+       FROM entries
+       WHERE opid = $1 AND record_type = 'incident'
          AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
       [opid, yearNumber],
     ),
@@ -821,6 +850,8 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
     proposedPenalty: asCount(penaltyRows[0]?.proposed),
     assessedPenalty: asCount(penaltyRows[0]?.assessed),
     assessedCases: asCount(penaltyRows[0]?.assessed_cases),
+    propertyDamage: asCount(damageRows[0]?.property_damage),
+    propertyDamageIncidents: asCount(damageRows[0]?.incidents),
     sections: displayCfrSections(sectionRows.map((row) => row.section)),
     years: numberList(summary.years),
     page: safe,
@@ -1105,6 +1136,7 @@ function seedOperatorDirectory(q: string, page: number, opids: string[] | null):
           proposed: operators.reduce((sum, operator) => sum + operator.proposed_penalty, 0),
           assessed: operators.reduce((sum, operator) => sum + operator.assessed_penalty, 0),
           assessedCases: operators.reduce((sum, operator) => sum + operator.assessed_cases, 0),
+          ...directoryDamage(loadSeed().records.filter((record) => operators.some((operator) => operator.opid === record.opid))),
         }
       : null,
     source: "seed",
@@ -1132,6 +1164,7 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
     proposedPenalty: enforcementAll.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
     assessedPenalty: assessed.assessed,
     assessedCases: assessed.cases,
+    ...directoryDamage(incidentAll),
     sections: displayCfrSections(enforcementAll.flatMap((record) => record.cfr_sections)),
     years: collectYears(owned),
     page: safe,
@@ -1214,6 +1247,11 @@ function toCfrSummary(row: CfrSqlRow): CfrSectionSummary {
     assessed_penalty: asCount(row.assessed_penalty),
     assessed_cases: asCount(row.assessed_cases),
   };
+}
+
+function directoryDamage(records: PhmsaRecord[]): { propertyDamage: number; propertyDamageIncidents: number } {
+  const damage = tallyPropertyDamage(records);
+  return { propertyDamage: damage.amount, propertyDamageIncidents: damage.incidents };
 }
 
 function asCount(value: unknown): number {

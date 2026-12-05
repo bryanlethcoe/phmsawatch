@@ -59,7 +59,10 @@ export interface PhmsaRecord {
   data_as_of: string | null;
   fatalities: number | null;
   injuries: number | null;
+  /** As-reported nominal property damage from the incident filing. Not a civil penalty. */
   property_damage: number | null;
+  /** Current-dollar property damage. Stored when the import supplies it. Not displayed. */
+  property_damage_current?: number | null;
   /** Cached direct PDF. Absent on seed rows and on records not yet checked. */
   pdf_url?: string | null;
   pdf_documents?: EnforcementDocument[];
@@ -203,6 +206,10 @@ export interface DatasetSummary {
   assessed_cases: number;
   /** Earliest event year among cases with a real assessed amount. */
   assessed_since: number | null;
+  /** Sum of incident property_damage. Enforcement rows are not included. */
+  property_damage: number;
+  /** Incident filings in this total that reported a property damage amount. */
+  property_damage_incidents: number;
 }
 
 export interface SponsorWeek {

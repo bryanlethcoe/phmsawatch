@@ -9,6 +9,7 @@ import { YearField } from "@/components/year-field";
 import { CompanyField } from "@/components/company-field";
 import { companyChoices, companyScope } from "@/lib/company-read";
 import { getHomeDocket } from "@/lib/data";
+import { IncidentDamageLine, EnforcementBlock } from "@/components/incident-damage";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
 import { assessedHomeQualifier } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
@@ -77,29 +78,40 @@ export default async function HomePage({
             <dt>Tracked operators</dt>
             <dd>{formatNumber(summary.operators)}</dd>
           </div>
-          <div>
-            <dt>Proposed penalties</dt>
-            <dd>{formatCompactMoney(summary.proposed_penalty)}</dd>
-          </div>
-          <div>
-            <dt>Assessed civil penalties</dt>
-            <dd title={formatMoney(summary.assessed_penalty)}>
-              {formatCompactMoney(summary.assessed_penalty)}
-              <span className="metric-qual">
-                {assessedHomeQualifier({
-                  assessed: summary.assessed_penalty,
-                  proposed: summary.proposed_penalty,
-                  cases: summary.assessed_cases,
-                  since: summary.assessed_since,
-                })}
-              </span>
-              <span className="metric-qual">
-                The percentage compares assessed penalties with all proposed penalties, including open cases that have no
-                assessment yet.
-              </span>
-            </dd>
-          </div>
         </dl>
+        <div className="figure-groups">
+          <EnforcementBlock>
+            <dl className="metrics">
+              <div>
+                <dt>Proposed penalties</dt>
+                <dd>{formatCompactMoney(summary.proposed_penalty)}</dd>
+              </div>
+              <div>
+                <dt>Assessed civil penalties</dt>
+                <dd title={formatMoney(summary.assessed_penalty)}>
+                  {formatCompactMoney(summary.assessed_penalty)}
+                  <span className="metric-qual">
+                    {assessedHomeQualifier({
+                      assessed: summary.assessed_penalty,
+                      proposed: summary.proposed_penalty,
+                      cases: summary.assessed_cases,
+                      since: summary.assessed_since,
+                    })}
+                  </span>
+                  <span className="metric-qual">
+                    The percentage compares assessed penalties with all proposed penalties, including open cases that have no
+                    assessment yet.
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </EnforcementBlock>
+          <IncidentDamageLine
+            amount={summary.property_damage}
+            incidents={summary.property_damage_incidents}
+            incidentFilings={summary.incident}
+          />
+        </div>
 
         <form className="search-box" action="/" method="get" role="search" aria-label="Search filings">
           <div className="search-primary">

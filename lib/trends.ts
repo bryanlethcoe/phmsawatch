@@ -14,6 +14,13 @@ export interface YearAmount {
   assessed: number;
 }
 
+/** Incident-year property damage. Not a penalty series. */
+export interface DamageYear {
+  year: number;
+  amount: number;
+  incidents: number;
+}
+
 export interface YearStack {
   year: number;
   counts: number[];
@@ -38,6 +45,7 @@ export interface CompanyPenalty {
 export interface TrendsSnapshot {
   dataAsOf: string | null;
   penalties: YearAmount[];
+  propertyDamage: DamageYear[];
   enforcement: { keys: string[]; rows: YearStack[] };
   sections: NamedCount[];
   incidents: { keys: string[]; rows: YearStack[] };
@@ -49,6 +57,12 @@ export interface PenaltyYearRow {
   year: number | null;
   proposed: number;
   assessed: number;
+}
+
+export interface DamageYearRow {
+  year: number | null;
+  amount: number;
+  incidents: number;
 }
 
 export interface LabeledYearRow {
@@ -99,6 +113,18 @@ export function penaltiesByYear(rows: PenaltyYearRow[]): YearAmount[] {
     const current = byYear.get(row.year) ?? { year: row.year, proposed: 0, assessed: 0 };
     current.proposed += finite(row.proposed);
     current.assessed += finite(row.assessed);
+    byYear.set(row.year, current);
+  }
+  return [...byYear.values()].sort((a, b) => a.year - b.year);
+}
+
+export function damageByYear(rows: DamageYearRow[]): DamageYear[] {
+  const byYear = new Map<number, DamageYear>();
+  for (const row of rows) {
+    if (!isYear(row.year)) continue;
+    const current = byYear.get(row.year) ?? { year: row.year, amount: 0, incidents: 0 };
+    current.amount += finite(row.amount);
+    current.incidents += finite(row.incidents);
     byYear.set(row.year, current);
   }
   return [...byYear.values()].sort((a, b) => a.year - b.year);
@@ -191,6 +217,7 @@ export function topCauses(rows: { cause: string | null; count: number }[], limit
 export function buildTrendsSnapshot(input: {
   dataAsOf: string | null;
   penalties: PenaltyYearRow[];
+  propertyDamage: DamageYearRow[];
   caseTypes: LabeledYearRow[];
   sections: SectionCountRow[];
   incidents: LabeledYearRow[];
@@ -211,6 +238,7 @@ export function buildTrendsSnapshot(input: {
   return {
     dataAsOf: input.dataAsOf,
     penalties: penaltiesByYear(input.penalties),
+    propertyDamage: damageByYear(input.propertyDamage),
     enforcement: stackByYear(normalizedCases, CASE_TYPE_ORDER),
     sections: topSections(input.sections),
     incidents: stackByYear(normalizedIncidents, [...SYSTEM_TYPES, "Other"]),

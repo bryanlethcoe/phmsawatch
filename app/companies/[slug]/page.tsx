@@ -5,6 +5,7 @@ import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { getCompanyPage } from "@/lib/company-read";
+import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
@@ -52,9 +53,18 @@ export default async function CompanyPage({
         <p className="kicker">Operators sharing PHMSA safety programs</p>
         <h1 className="page-title">{family.display_name}</h1>
         <p className="lede">
-          {formatNumber(family.opid_count)} OpIDs · {formatNumber(company.incidents)} incident {company.incidents === 1 ? "filing" : "filings"} ·{" "}
-          {formatNumber(company.enforcement)} enforcement {company.enforcement === 1 ? "case" : "cases"}
+          <span className="kicker">Enforcement</span>
+          {formatNumber(company.enforcement)} {company.enforcement === 1 ? "case" : "cases"}
           {penaltyCompact ? ` · ${penaltyCompact}` : ""}
+          {` · ${formatNumber(family.opid_count)} OpIDs`}
+        </p>
+        <IncidentDamageLine
+          amount={company.propertyDamage}
+          incidents={company.propertyDamageIncidents}
+          incidentFilings={company.incidents}
+        />
+        <p className="note">
+          {formatNumber(company.incidents)} incident {company.incidents === 1 ? "filing" : "filings"}.
         </p>
         <p className="note">
           PHMSA says this data does not imply a financial or legal relationship. This is a current snapshot as of {asOf}. Each record keeps the name it was filed under.
