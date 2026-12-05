@@ -80,7 +80,7 @@ test("cited sections keep the top counts and link to the section page", () => {
     ],
     1,
   );
-  assert.deepEqual(sections, [{ label: "195.402", count: 9, href: "/cfr/195-402", summary: null }]);
+  assert.deepEqual(sections, [{ label: "195.402", count: 9, href: "/cfr/195-402", summary: "Procedure Manual" }]);
 });
 
 test("cause chart is omitted when the categories are too thin", () => {

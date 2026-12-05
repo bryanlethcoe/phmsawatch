@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cfrSectionSummary, cfrTrendLabel, ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
+import { cfrLabelCount, cfrSectionSummary, cfrTrendLabel, ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
 
 test("eCFR links use the paragraph anchor eCFR publishes", () => {
   assert.equal(
@@ -39,8 +39,13 @@ test("trend labels are looked up from the normalized section", () => {
   assert.equal(cfrSectionSummary("195.402(a)"), "Procedure Manual - General");
   assert.equal(cfrTrendLabel('"192.605(a)'), "O&M Manual - General");
   assert.equal(cfrTrendLabel("195.452(f)(3)"), "IM - Risk Analysis");
-  assert.equal(cfrTrendLabel("195.402"), null);
-  assert.equal(cfrTrendLabel("195"), null);
+  assert.equal(cfrTrendLabel("195.402"), "Procedure Manual");
+  assert.equal(cfrTrendLabel("195"), "Part 195 - General");
+  assert.equal(cfrSectionSummary("193"), "Part 193 - General");
+  assert.equal(cfrSectionSummary("40.25(a)"), "DOT Testing - Prior Employer Check");
+  assert.equal(cfrSectionSummary("60108(a)(1)"), "49 USC 60108 - Inspection Plan");
+  assert.equal(cfrSectionSummary("60132"), "49 USC 60132 - National Pipeline Mapping");
+  assert.equal(cfrLabelCount, 1880);
   assert.equal(cfrSectionSummary("195.402(a)", { "195.402(a)": "   " }), null);
   assert.equal(
     cfrSectionSummary("199.1(a)", { "199.1(a)": "Drug Testing - General" }),

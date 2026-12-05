@@ -1,3 +1,4 @@
+import rawCfrLabels from "@/data/cfr-labels.json";
 import { isPartOnlyCitation, normalizeCfrSection } from "@/lib/cfr";
 
 const ECFR_TITLE = "https://www.ecfr.gov/current/title-49";
@@ -5,35 +6,20 @@ const ECFR_TITLE = "https://www.ecfr.gov/current/title-49";
 /**
  * Short subjects keyed by the normalized citation, such as
  * `195.402(a)` → `Procedure Manual - General`.
- * A later load can supply the same shape from JSON or a database table.
  */
 export type CfrSummaryCatalog = Readonly<Record<string, string>>;
 
 /**
- * The labels written so far. Trends and the /cfr most-cited table both read
- * this catalog through `cfrSectionSummary`.
+ * Owner labels in `data/cfr-labels.json`. Trends and the /cfr tables both
+ * read this catalog through `cfrSectionSummary`.
  */
-export const bundledCfrSummaries: CfrSummaryCatalog = {
-  "195.402(a)": "Procedure Manual - General",
-  "192.605(a)": "O&M Manual - General",
-  "195.402(c)(3)": "Procedure Manual - O&M Requirements",
-  "195.428(a)": "Overpressure Device Inspection",
-  "195.505(b)": "OQ - Evaluation",
-  "195.432(b)": "Breakout Tank Inspection",
-  "195.452(f)(1)": "IM - Segment Identification",
-  "195.412(a)": "Pipeline Patrol",
-  "195.420(b)": "Valve Inspection",
-  "195.402(c)(13)": "Procedure Manual - Work Review",
-  "192.605(b)(1)": "O&M Manual - Code Compliance",
-  "192.805(b)": "OQ - Evaluation",
-  "195.589(c)": "Corrosion Control Records",
-  "195.452(f)(3)": "IM - Risk Analysis",
-  "195.583(a)": "Atmospheric Corrosion Inspection",
-};
+export const bundledCfrSummaries: CfrSummaryCatalog = rawCfrLabels;
+
+/** Unique keys the loader sees after JSON parse. */
+export const cfrLabelCount = Object.keys(bundledCfrSummaries).length;
 
 /**
- * Subject line for a citation. `catalog` defaults to the bundled map; pass
- * another catalog when a JSON file or database table is loaded.
+ * Subject line for a citation. `catalog` defaults to `data/cfr-labels.json`.
  * Returns null when the section has no label, including a blank entry.
  */
 export function cfrSectionSummary(section: string, catalog: CfrSummaryCatalog = bundledCfrSummaries): string | null {
