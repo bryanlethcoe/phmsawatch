@@ -26,19 +26,7 @@ export function TrendsCharts({ data }: { data: TrendsSnapshot }) {
 
       <ChartCard id="sections" title="Most-cited 49 CFR sections">
         <HorizontalBars rows={data.sections} />
-        <CountTable
-          rows={data.sections}
-          label="Section"
-          renderLabel={(row) =>
-            row.href ? (
-              <Link href={row.href}>
-                §{row.label}
-              </Link>
-            ) : (
-              row.label
-            )
-          }
-        />
+        <SectionTable rows={data.sections} />
       </ChartCard>
 
       <ChartCard id="incidents" title="Incident and accident filings by year">
@@ -302,6 +290,36 @@ function StackTable({ keys, rows }: { keys: string[]; rows: YearStack[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function SectionTable({ rows }: { rows: NamedCount[] }) {
+  return (
+    <table className="trend-table">
+      <caption className="sr-only">Most-cited 49 CFR sections</caption>
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th className="trend-summary">Summary</th>
+          <th>Cases</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.label}>
+            <td>
+              {row.href ? (
+                <Link href={row.href}>§{row.label}</Link>
+              ) : (
+                `§${row.label}`
+              )}
+            </td>
+            <td className="trend-summary">{row.summary ? row.summary : "—"}</td>
+            <td>{formatNumber(row.count)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

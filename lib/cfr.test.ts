@@ -130,7 +130,7 @@ test("the top-cited chart adds counts that normalize to the same section", () =>
     2,
   );
   assert.deepEqual(sections, [
-    { label: "192.605(a)", count: 13, href: "/cfr/192-605-a" },
-    { label: "195.402", count: 4, href: "/cfr/195-402" },
+    { label: "192.605(a)", count: 13, href: "/cfr/192-605-a", summary: "O&M Manual - General" },
+    { label: "195.402", count: 4, href: "/cfr/195-402", summary: null },
   ]);
 });
