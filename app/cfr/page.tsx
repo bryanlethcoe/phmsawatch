@@ -5,6 +5,7 @@ import { getCfrIndex } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
 import { cfrCitationText } from "@/lib/cfr";
+import { cfrSectionSummary } from "@/lib/ecfr";
 import { CFR_PART_LABELS, cfrHref } from "@/lib/records";
 
 export const metadata: Metadata = {
@@ -36,12 +37,13 @@ export default async function CfrPage({
             <span className="count">{formatNumber(index.total)} sections</span>
           </div>
           <div className="table-scroll">
-            <table className="table-index">
+            <table className="table-index table-most-cited">
               <thead>
                 <tr>
                   <th>Section</th>
-                  <th>Cases</th>
-                  <th>Operators</th>
+                  <th>Summary</th>
+                  <th className="num">Cases</th>
+                  <th className="num">Operators</th>
                 </tr>
               </thead>
               <tbody>
@@ -52,8 +54,9 @@ export default async function CfrPage({
                         {cfrCitationText(entry.section)}
                       </Link>
                     </td>
-                    <td>{formatNumber(entry.count)}</td>
-                    <td>{formatNumber(entry.operator_count)}</td>
+                    <td className="summary">{cfrSectionSummary(entry.section) ?? "—"}</td>
+                    <td className="num">{formatNumber(entry.count)}</td>
+                    <td className="num">{formatNumber(entry.operator_count)}</td>
                   </tr>
                 ))}
               </tbody>

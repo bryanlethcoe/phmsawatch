@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cfrTrendLabel, ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
+import { cfrSectionSummary, cfrTrendLabel, ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
 
 test("eCFR links use the paragraph anchor eCFR publishes", () => {
   assert.equal(
@@ -36,8 +36,14 @@ test("a non-CFR token does not get an eCFR link", () => {
 
 test("trend labels are looked up from the normalized section", () => {
   assert.equal(cfrTrendLabel("195.402(a)"), "Procedure Manual - General");
+  assert.equal(cfrSectionSummary("195.402(a)"), "Procedure Manual - General");
   assert.equal(cfrTrendLabel('"192.605(a)'), "O&M Manual - General");
   assert.equal(cfrTrendLabel("195.452(f)(3)"), "IM - Risk Analysis");
   assert.equal(cfrTrendLabel("195.402"), null);
   assert.equal(cfrTrendLabel("195"), null);
+  assert.equal(cfrSectionSummary("195.402(a)", { "195.402(a)": "   " }), null);
+  assert.equal(
+    cfrSectionSummary("199.1(a)", { "199.1(a)": "Drug Testing - General" }),
+    "Drug Testing - General",
+  );
 });

@@ -844,6 +844,21 @@ main {
   color: var(--color-tide);
 }
 
+.table-most-cited {
+  min-width: 34rem;
+}
+
+.table-most-cited .summary {
+  min-width: 9.5rem;
+}
+
+.table-most-cited .num {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .honeypot {
   position: absolute;
   left: -9999px;
