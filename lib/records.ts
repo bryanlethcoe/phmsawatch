@@ -128,6 +128,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     fatalities: asNumber(input.fatalities),
     injuries: asNumber(input.injuries),
     property_damage: asNumber(input.property_damage),
+    property_damage_current: asNumber(input.property_damage_current),
     nrc_report_numbers: nrcNumbersProvided(input)
       ? parseNrcReportNumbers(
           input.nrc_rpt_num,
@@ -274,6 +275,7 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     if (record.proposed_penalty != null) proposed += record.proposed_penalty;
   }
   const assessed = tallyAssessed(records);
+  const damage = tallyPropertyDamage(records);
   return {
     total: records.length,
     enforcement,
@@ -284,7 +286,24 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     assessed_penalty: assessed.assessed,
     assessed_cases: assessed.cases,
     assessed_since: assessed.since,
+    property_damage: damage.amount,
+    property_damage_incidents: damage.incidents,
   };
+}
+
+/** Incident filings only. A null amount is not treated as zero and is left out of the count. */
+export function tallyPropertyDamage(records: { record_type: string; property_damage?: number | null }[]): {
+  amount: number;
+  incidents: number;
+} {
+  let amount = 0;
+  let incidents = 0;
+  for (const record of records) {
+    if (record.record_type !== "incident" || record.property_damage == null) continue;
+    amount += record.property_damage;
+    incidents += 1;
+  }
+  return { amount, incidents };
 }
 
 export function collectYears(records: PhmsaRecord[]): number[] {

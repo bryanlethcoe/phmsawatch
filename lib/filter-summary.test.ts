@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { reductionPercent } from "@/lib/penalty";
-import { emptyFilters, hasActiveFilters, parseSearchFilters, recordsInOpids, summarizeRecords } from "@/lib/records";
+import { emptyFilters, hasActiveFilters, parseSearchFilters, recordsInOpids, summarizeRecords, tallyPropertyDamage } from "@/lib/records";
 import type { PhmsaRecord } from "@/lib/types";
 
 function filing(partial: Partial<PhmsaRecord>): PhmsaRecord {
@@ -34,16 +34,21 @@ test("company filter totals use only that family's cases, and null assessments s
     filing({ case_or_report_id: "a", opid: "10", proposed_penalty: 100, assessed_penalty: 40, date: "2018-06-01" }),
     filing({ case_or_report_id: "b", opid: "11", proposed_penalty: 50, assessed_penalty: null, date: "2002-01-01" }),
     filing({ case_or_report_id: "c", opid: "99", proposed_penalty: 999, assessed_penalty: 999 }),
-    filing({ case_or_report_id: "d", opid: "10", record_type: "incident", proposed_penalty: null, assessed_penalty: 5 }),
+    filing({ case_or_report_id: "d", opid: "10", record_type: "incident", proposed_penalty: null, assessed_penalty: 5, property_damage: 1000 }),
+    filing({ case_or_report_id: "e", opid: "11", record_type: "incident", property_damage: null }),
+    filing({ case_or_report_id: "f", opid: "10", record_type: "enforcement", property_damage: 999999, proposed_penalty: 0, assessed_penalty: null }),
   ];
   const summary = summarizeRecords(recordsInOpids(records, family));
-  assert.equal(summary.enforcement, 2);
-  assert.equal(summary.incident, 1);
+  assert.equal(summary.enforcement, 3);
+  assert.equal(summary.incident, 2);
   assert.equal(summary.operators, 2);
   assert.equal(summary.proposed_penalty, 150);
   assert.equal(summary.assessed_penalty, 40);
   assert.equal(summary.assessed_cases, 1);
   assert.equal(summary.assessed_since, 2018);
+  assert.equal(summary.property_damage, 1000);
+  assert.equal(summary.property_damage_incidents, 1);
+  assert.deepEqual(tallyPropertyDamage(records), { amount: 1000, incidents: 1 });
   assert.equal(reductionPercent(summary.assessed_penalty, summary.proposed_penalty), ((40 - 150) / 150) * 100);
   assert.equal(recordsInOpids(records, []).length, 0);
   assert.equal(recordsInOpids(records, null).length, records.length);

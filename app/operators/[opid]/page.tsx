@@ -8,6 +8,7 @@ import { YearField } from "@/components/year-field";
 import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
 import { nrcForOperator } from "@/lib/nrc-read";
+import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
@@ -75,11 +76,19 @@ export default async function OperatorPage({
           </p>
         ) : null}
         <p className="lede">
-          {formatNumber(data.enforcementTotal)} enforcement {data.enforcementTotal === 1 ? "case" : "cases"}
-          {" · "}
-          {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
+          <span className="kicker">Enforcement</span>
+          {formatNumber(data.enforcementTotal)} {data.enforcementTotal === 1 ? "case" : "cases"}
           {penaltyCompact ? ` · ${penaltyCompact}` : ""}
           {filters.year ? ` · ${filters.year}` : ""}
+        </p>
+        <IncidentDamageLine
+          amount={data.propertyDamage}
+          incidents={data.propertyDamageIncidents}
+          incidentFilings={data.incidentTotal}
+        />
+        <p className="note">
+          {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
+          {filters.year ? ` in ${filters.year}` : ""}.
         </p>
         <p className="note" style={{ marginTop: "0.45rem" }}>
           {operator.system_types.join(" · ") || "System not listed"}

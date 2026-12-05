@@ -5,6 +5,7 @@ import { OperatorIndex } from "@/components/operator-index";
 import { Pager } from "@/components/pager";
 import { companyChoices, companyScope } from "@/lib/company-read";
 import { getOperatorDirectory } from "@/lib/data";
+import { EnforcementBlock, IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { aggregatePenaltyText, assessedHomeQualifier } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
@@ -93,25 +94,36 @@ export default async function OperatorsPage({
                 <dt>Incident / accident filings</dt>
                 <dd>{formatNumber(totals.incident)}</dd>
               </div>
-              <div>
-                <dt>Proposed penalties</dt>
-                <dd>{formatCompactMoney(totals.proposed)}</dd>
-              </div>
-              <div>
-                <dt>Assessed civil penalties</dt>
-                <dd title={formatMoney(totals.assessed)}>
-                  {formatCompactMoney(totals.assessed)}
-                  <span className="metric-qual">
-                    {assessedHomeQualifier({
-                      assessed: totals.assessed,
-                      proposed: totals.proposed,
-                      cases: totals.assessedCases,
-                      since: null,
-                    })}
-                  </span>
-                </dd>
-              </div>
             </dl>
+            <div className="figure-groups">
+              <EnforcementBlock>
+                <dl className="metrics">
+                  <div>
+                    <dt>Proposed penalties</dt>
+                    <dd>{formatCompactMoney(totals.proposed)}</dd>
+                  </div>
+                  <div>
+                    <dt>Assessed civil penalties</dt>
+                    <dd title={formatMoney(totals.assessed)}>
+                      {formatCompactMoney(totals.assessed)}
+                      <span className="metric-qual">
+                        {assessedHomeQualifier({
+                          assessed: totals.assessed,
+                          proposed: totals.proposed,
+                          cases: totals.assessedCases,
+                          since: null,
+                        })}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </EnforcementBlock>
+              <IncidentDamageLine
+                amount={totals.propertyDamage}
+                incidents={totals.propertyDamageIncidents}
+                incidentFilings={totals.incident}
+              />
+            </div>
           </>
         ) : null}
         <p className="count" style={{ marginTop: "0.85rem" }}>

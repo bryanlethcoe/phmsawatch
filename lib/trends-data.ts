@@ -9,6 +9,7 @@ import {
   normalizeSystem,
   type LabeledYearRow,
   type OpidPenaltyRow,
+  type DamageYearRow,
   type PenaltyYearRow,
   type SectionCountRow,
   type TrendsSnapshot,
@@ -21,7 +22,7 @@ export function refreshTrends(): void {
   refreshPublicData();
 }
 
-export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v3"], {
+export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v4"], {
   revalidate: 60 * 60 * 24,
   tags: [TRENDS_TAG],
 });
@@ -30,13 +31,21 @@ async function computeTrends(): Promise<TrendsSnapshot> {
   if (canQueryDatabase()) {
     try {
       await ensureSchemaOnce();
-      const [penalties, caseTypes, sections, incidents, opids, causes, asOf, families] = await Promise.all([
+      const [penalties, propertyDamage, caseTypes, sections, incidents, opids, causes, asOf, families] = await Promise.all([
         query<PenaltyYearRow>(
           `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,
                   COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
                   COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed
            FROM entries
            WHERE record_type = 'enforcement' AND event_date IS NOT NULL
+           GROUP BY 1`,
+        ),
+        query<DamageYearRow>(
+          `SELECT (EXTRACT(YEAR FROM event_date))::int AS year,
+                  COALESCE(SUM(property_damage) FILTER (WHERE property_damage IS NOT NULL), 0)::float8 AS amount,
+                  count(*) FILTER (WHERE property_damage IS NOT NULL)::int AS incidents
+           FROM entries
+           WHERE record_type = 'incident' AND event_date IS NOT NULL
            GROUP BY 1`,
         ),
         query<{ year: number; label: string; count: number }>(
@@ -89,6 +98,7 @@ async function computeTrends(): Promise<TrendsSnapshot> {
       return buildTrendsSnapshot({
         dataAsOf: asOf[0]?.data_as_of ?? null,
         penalties,
+        propertyDamage,
         caseTypes: caseTypes.map((row) => ({ year: row.year, label: row.label, count: row.count })),
         sections,
         incidents: incidents.map((row) => ({ year: row.year, label: row.label, count: row.count })),
@@ -108,6 +118,7 @@ async function trendsFromSeed(): Promise<TrendsSnapshot> {
   const families = await listFamilies().catch(() => []);
   const records = loadSeed().records;
   const penalties = new Map<number, PenaltyYearRow>();
+  const propertyDamage = new Map<number, DamageYearRow>();
   const caseTypes: LabeledYearRow[] = [];
   const sections = new Map<string, number>();
   const incidents: LabeledYearRow[] = [];
@@ -134,11 +145,18 @@ async function trendsFromSeed(): Promise<TrendsSnapshot> {
       incidents.push({ year, label: normalizeSystem(record.system_type), count: 1 });
       const cause = record.cause ?? "";
       causes.set(cause, (causes.get(cause) ?? 0) + 1);
+      if (record.property_damage != null) {
+        const current = propertyDamage.get(year) ?? { year, amount: 0, incidents: 0 };
+        current.amount += record.property_damage;
+        current.incidents += 1;
+        propertyDamage.set(year, current);
+      }
     }
   }
   return buildTrendsSnapshot({
     dataAsOf,
     penalties: [...penalties.values()],
+    propertyDamage: [...propertyDamage.values()],
     caseTypes,
     sections: [...sections.entries()].map(([section, count]) => ({ section, count })),
     incidents,

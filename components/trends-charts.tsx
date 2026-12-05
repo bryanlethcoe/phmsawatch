@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
-import type { CompanyPenalty, NamedCount, TrendsSnapshot, YearAmount, YearStack } from "@/lib/trends";
+import type { CompanyPenalty, DamageYear, NamedCount, TrendsSnapshot, YearAmount, YearStack } from "@/lib/trends";
 
 const COLORS = ["#13241c", "#1d3a2c", "#7a3016", "#123f48", "#6d5428", "#8a8478", "#4d6b5a", "#a15c38"];
 
@@ -17,6 +17,15 @@ export function TrendsCharts({ data }: { data: TrendsSnapshot }) {
       >
         <GroupedMoneyBars rows={data.penalties} />
         <MoneyTable rows={data.penalties} />
+      </ChartCard>
+
+      <ChartCard
+        id="property-damage"
+        title="Reported property damage by year (incident reports)"
+        note="Operator-reported estimates from PHMSA incident filings. Not every incident reports a cost. This is not a civil penalty."
+      >
+        <DamageBars rows={data.propertyDamage} />
+        <DamageTable rows={data.propertyDamage} />
       </ChartCard>
 
       <ChartCard id="cases" title="Enforcement cases by year">
@@ -140,6 +149,50 @@ function GroupedMoneyBars({ rows }: { rows: YearAmount[] }) {
   );
 }
 
+function DamageBars({ rows }: { rows: DamageYear[] }) {
+  const max = Math.max(1, ...rows.map((row) => row.amount));
+  const width = Math.max(640, rows.length * 28);
+  const height = 240;
+  const pad = { top: 12, right: 8, bottom: 28, left: 52 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const slot = innerW / Math.max(1, rows.length);
+  return (
+    <div className="trend-scroll">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="property-damage" className="trend-svg" style={{ minWidth: width }}>
+        <title>Reported property damage by incident year</title>
+        {[0, 0.5, 1].map((step) => {
+          const y = pad.top + innerH * (1 - step);
+          return (
+            <g key={step}>
+              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#d9d0c3" />
+              <text x={pad.left - 6} y={y + 4} textAnchor="end" className="trend-axis">
+                {formatCompactMoney(max * step)}
+              </text>
+            </g>
+          );
+        })}
+        {rows.map((row, index) => {
+          const x = pad.left + index * slot;
+          const barH = (row.amount / max) * innerH;
+          const barW = Math.max(4, slot - 8);
+          return (
+            <g key={row.year}>
+              <rect x={x + 4} y={pad.top + innerH - barH} width={barW} height={barH} fill="#13241c">
+                <title>{`${row.year} reported property damage ${formatMoney(row.amount)} across ${row.incidents} incidents`}</title>
+              </rect>
+              <text x={x + slot / 2} y={height - 8} textAnchor="middle" className="trend-axis">
+                {String(row.year).slice(2)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <Legend items={[{ label: "Reported property damage", color: "#13241c" }]} />
+    </div>
+  );
+}
+
 function StackedBars({ keys, rows }: { keys: string[]; rows: YearStack[] }) {
   const totals = rows.map((row) => row.counts.reduce((sum, count) => sum + count, 0));
   const max = Math.max(1, ...totals);
@@ -238,6 +291,30 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function DamageTable({ rows }: { rows: DamageYear[] }) {
+  return (
+    <table className="trend-table">
+      <caption className="sr-only">Reported property damage by incident year</caption>
+      <thead>
+        <tr>
+          <th>Year</th>
+          <th>Reported property damage</th>
+          <th>Incidents reporting a cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.year}>
+            <td>{row.year}</td>
+            <td>{formatMoney(row.amount)}</td>
+            <td>{formatNumber(row.incidents)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

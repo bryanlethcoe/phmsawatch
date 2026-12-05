@@ -9,6 +9,8 @@ test("list queries leave narrative and summary text on the detail select", () =>
   assert.equal(ENTRY_SELECT_LIST.split(", ").includes("narrative"), false);
   assert.equal(ENTRY_SELECT_LIST.split(", ").includes("summary"), false);
   assert.equal(ENTRY_SELECT_LIST.split(", ").includes("pdf_documents"), false);
+  assert.equal(ENTRY_SELECT_LIST.split(", ").includes("property_damage_current"), false);
+  assert.equal(ENTRY_DETAIL_SELECT_LIST.split(", ").includes("property_damage_current"), false);
   assert.equal(ENTRY_DETAIL_SELECT_LIST.split(", ").includes("narrative"), true);
   assert.equal(ENTRY_DETAIL_SELECT_LIST.split(", ").includes("summary"), true);
   assert.equal(ENTRY_DETAIL_SELECT_LIST.split(", ").includes("nrc_report_numbers"), true);

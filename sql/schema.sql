@@ -62,6 +62,8 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS resolution_type TEXT;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS resolution_date DATE;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS penalty_withdrawn_date DATE;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS penalty_reduction_basis TEXT[];
+-- Current-dollar property damage from the incident filing, when the import supplies it. Not displayed.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS property_damage_current NUMERIC;
 
 CREATE TABLE IF NOT EXISTS doj_case (
   id TEXT PRIMARY KEY,
