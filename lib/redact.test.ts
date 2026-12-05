@@ -127,8 +127,9 @@ test("redaction is stable, so a cron hash compare cannot restore the raw name", 
   assert.notEqual(rawHash, redactedHash);
 });
 
-test("NRC sealing redacts personal names and keeps every other field verbatim", () => {
-  const description = "REPORTED BY LYNN FURGESON AT OCEANMAP@NOAA.GOV. SHEEN IN THE ARTHUR KILL. CALL 5552014567. 1124 NORTH DR MARTIN LUTHER KING JR BLVD.";
+test("NRC sealing redacts personal information and keeps place fields verbatim", () => {
+  const description =
+    "REPORTED BY LYNN FURGESON AT OCEANMAP@NOAA.GOV. SHEEN IN THE ARTHUR KILL. CALL 5552014567. 1124 NORTH DR MARTIN LUTHER KING JR BLVD. CALLER'S HOME AT 15 OAK STREET.";
   const city = "STERLING HEIGHTS";
   const county = "MACOMB";
   const federalAgencies = "USCG AND THE NATIONAL RESPONSE CENTER";
@@ -151,10 +152,13 @@ test("NRC sealing redacts personal names and keeps every other field verbatim", 
   assert.equal(record.description?.includes("ORLANDO"), false);
   assert.equal(record.description?.includes("MITCHELL"), false);
   assert.equal(record.description?.includes("[name redacted]"), true);
-  assert.equal(record.description?.includes("OCEANMAP@NOAA.GOV"), true);
-  assert.equal(record.description?.includes("5552014567"), true);
+  assert.equal(record.description?.includes("OCEANMAP@NOAA.GOV"), false);
+  assert.equal(record.description?.includes("5552014567"), false);
+  assert.equal(record.description?.includes("[redacted]"), true);
   assert.equal(record.description?.includes("ARTHUR KILL"), true);
   assert.equal(record.description?.includes("1124 NORTH DR MARTIN LUTHER KING JR BLVD"), true);
+  assert.equal(record.description?.includes("15 OAK STREET"), false);
+  assert.equal(record.description?.includes("CALLER'S HOME AT [address redacted]"), true);
   assert.equal(record.city, city);
   assert.equal(record.county, county);
   assert.equal(record.federal_agencies, federalAgencies);

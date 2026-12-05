@@ -51,20 +51,20 @@ export function redactNames(value: string): string {
   return redactNameBeforeCompany(withContacts);
 }
 
-export function redactPersonalNames(value: string | null | undefined): string | null {
-  if (value == null) return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const redacted = redactNames(trimmed).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-  return redacted.length ? redacted : null;
-}
-
 export function redactNarrative(value: string | null | undefined): string | null {
   if (value == null) return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
   const redacted = redactNames(redactContacts(trimmed)).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return redacted.length ? redacted : null;
+}
+
+export function redactNrcDescription(value: string | null | undefined): string | null {
+  const narrative = redactNarrative(value);
+  if (narrative == null) return null;
+  const homeStreet =
+    /\b(?:(?:his|her|their|caller'?s)\s+(?:home|house|residence)(?:\s+address)?|(?:private\s+)?home\s+address|private\s+residence|(?:resides|lives)\s+at)\b[:\s,-]*(?:is\s+|at\s+|of\s+)?(\d{1,6}\s+(?:[a-z0-9.'#-]+\s+){0,6}(?:street|st|road|rd|ave|avenue|hwy|highway|blvd|lane|ln|court|ct|drive|dr|place|pl|trail|parkway|pkwy|way|circle|cir)\b)/gi;
+  return narrative.replace(homeStreet, (match, street: string) => `${match.slice(0, match.length - street.length)}[address redacted]`);
 }
 
 function redactAfterCue(value: string, cue: RegExp, requireGiven: boolean): string {

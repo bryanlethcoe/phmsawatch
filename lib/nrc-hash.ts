@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { redactPersonalNames } from "@/lib/redact";
+import { redactNrcDescription } from "@/lib/redact";
 import type { NrcReport } from "@/lib/types";
 
 export function sealNrcReport(record: NrcReport): NrcReport {
-  const sealed: NrcReport = { ...record, content_hash: "", description: redactPersonalNames(record.description) };
+  const sealed: NrcReport = { ...record, content_hash: "", description: redactNrcDescription(record.description) };
   sealed.content_hash = nrcContentHash(sealed);
   return sealed;
 }
