@@ -3,11 +3,17 @@ import { isPartOnlyCitation, normalizeCfrSection } from "@/lib/cfr";
 const ECFR_TITLE = "https://www.ecfr.gov/current/title-49";
 
 /**
- * Short labels for the Trends most-cited chart, in the style of a section
- * heading plus the paragraph subject. Keyed by the normalized citation.
- * §195.402(a) is the owner's example: "Procedure Manual - General".
+ * Short subjects keyed by the normalized citation, such as
+ * `195.402(a)` → `Procedure Manual - General`.
+ * A later load can supply the same shape from JSON or a database table.
  */
-export const CFR_TREND_LABELS: Record<string, string> = {
+export type CfrSummaryCatalog = Readonly<Record<string, string>>;
+
+/**
+ * The labels written so far. Trends and the /cfr most-cited table both read
+ * this catalog through `cfrSectionSummary`.
+ */
+export const bundledCfrSummaries: CfrSummaryCatalog = {
   "195.402(a)": "Procedure Manual - General",
   "192.605(a)": "O&M Manual - General",
   "195.402(c)(3)": "Procedure Manual - O&M Requirements",
@@ -25,11 +31,24 @@ export const CFR_TREND_LABELS: Record<string, string> = {
   "195.583(a)": "Atmospheric Corrosion Inspection",
 };
 
-/** Label for a normalized citation, or null when this chart has no summary for it. */
-export function cfrTrendLabel(section: string): string | null {
+/**
+ * Subject line for a citation. `catalog` defaults to the bundled map; pass
+ * another catalog when a JSON file or database table is loaded.
+ * Returns null when the section has no label, including a blank entry.
+ */
+export function cfrSectionSummary(section: string, catalog: CfrSummaryCatalog = bundledCfrSummaries): string | null {
   const clean = normalizeCfrSection(section);
   if (!clean) return null;
-  return CFR_TREND_LABELS[clean] ?? null;
+  const source = catalog ?? bundledCfrSummaries;
+  const label = source[clean];
+  if (typeof label !== "string") return null;
+  const trimmed = label.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** Trends name for the same lookup. */
+export function cfrTrendLabel(section: string, catalog?: CfrSummaryCatalog): string | null {
+  return cfrSectionSummary(section, catalog);
 }
 
 /**
