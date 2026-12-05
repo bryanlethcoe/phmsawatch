@@ -844,15 +844,20 @@ main {
   color: var(--color-tide);
 }
 
-.table-most-cited {
+.table-labeled {
   min-width: 34rem;
 }
 
-.table-most-cited .summary {
-  min-width: 9.5rem;
+.table-labeled .cite {
+  white-space: nowrap;
 }
 
-.table-most-cited .num {
+.table-labeled .summary {
+  min-width: 9.5rem;
+  max-width: 16rem;
+}
+
+.table-labeled .num {
   width: 1%;
   white-space: nowrap;
   text-align: right;
