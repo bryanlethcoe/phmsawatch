@@ -382,6 +382,11 @@ main {
 
 .figure-block .metrics {
   border-top: none;
+  margin-top: 0.15rem;
+}
+
+.figure-block .metrics > div {
+  padding-top: 0;
 }
 
 .damage-line {
