@@ -11,6 +11,7 @@ import { nrcForOperator } from "@/lib/nrc-read";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, parseSearchFilters } from "@/lib/records";
 
 export async function generateMetadata({
@@ -101,7 +102,7 @@ export default async function OperatorPage({
               <ul className="chips">
                 {data.sections.map((section) => (
                   <li key={section}>
-                    <Link href={cfrHref(section)}>§{section}</Link>
+                    <Link href={cfrHref(section)}>{cfrCitationText(section)}</Link>
                   </li>
                 ))}
               </ul>

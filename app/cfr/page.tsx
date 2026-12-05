@@ -4,6 +4,7 @@ import { Pager } from "@/components/pager";
 import { getCfrIndex } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { cfrCitationText } from "@/lib/cfr";
 import { CFR_PART_LABELS, cfrHref } from "@/lib/records";
 
 export const metadata: Metadata = {
@@ -48,7 +49,7 @@ export default async function CfrPage({
                   <tr key={entry.section}>
                     <td>
                       <Link href={cfrHref(entry.section)} className="mono">
-                        §{entry.section}
+                        {cfrCitationText(entry.section)}
                       </Link>
                     </td>
                     <td>{formatNumber(entry.count)}</td>
@@ -81,7 +82,7 @@ export default async function CfrPage({
                   <tr key={entry.section}>
                     <td>
                       <Link href={cfrHref(entry.section)} className="mono">
-                        §{entry.section}
+                        {cfrCitationText(entry.section)}
                       </Link>
                     </td>
                     <td>{CFR_PART_LABELS[entry.part] ? `Part ${entry.part}` : entry.part}</td>
@@ -94,6 +95,37 @@ export default async function CfrPage({
           )}
           <Pager page={index.page} pageSize={PAGE_SIZE} total={index.total} hrefFor={(next) => pageHref("/cfr", {}, next)} />
         </section>
+
+        {index.parts.length > 0 ? (
+          <section aria-labelledby="part-level" style={{ marginTop: "1.6rem" }}>
+            <h2 id="part-level" className="section-head" style={{ display: "block" }}>
+              <span style={{ fontFamily: "var(--font-newsreader), Georgia, serif", fontSize: "1.35rem" }}>Part-level citations</span>
+            </h2>
+            <p className="note">These entries cite a part in general. They are not included in the most-cited ranking.</p>
+            <table className="table-index">
+              <thead>
+                <tr>
+                  <th>Citation</th>
+                  <th>Cases</th>
+                  <th>Operators</th>
+                </tr>
+              </thead>
+              <tbody>
+                {index.parts.map((entry) => (
+                  <tr key={entry.section}>
+                    <td>
+                      <Link href={cfrHref(entry.section)} className="mono">
+                        {cfrCitationText(entry.section)}
+                      </Link>
+                    </td>
+                    <td>{formatNumber(entry.count)}</td>
+                    <td>{formatNumber(entry.operator_count)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ) : null}
       </div>
     </div>
   );

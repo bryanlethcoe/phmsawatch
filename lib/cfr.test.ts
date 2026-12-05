@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  cfrCitationLabel,
+  cfrCitationText,
   cfrRedirectTarget,
   cfrSectionAliases,
   displayCfrSection,
+  displayCfrSections,
+  hasSpecificCfrCitation,
+  isPartOnlyCitation,
   normalizeCfrSection,
   normalizeCfrSections,
+  partitionCfrCitations,
   planCfrRewrite,
   sectionSlugFromCfr,
 } from "@/lib/cfr";
@@ -72,6 +78,46 @@ test("the same-case rewrite merges duplicates and is idempotent", () => {
   assert.equal(second.changed, false);
   assert.equal(second.duplicatesMerged, 0);
   assert.deepEqual(second.next, first.next);
+});
+
+test("a bare part is labeled Part N (general) and a section keeps the section sign", () => {
+  assert.equal(isPartOnlyCitation("195"), true);
+  assert.equal(isPartOnlyCitation('"195'), true);
+  assert.equal(isPartOnlyCitation("192"), true);
+  assert.equal(isPartOnlyCitation("193"), true);
+  assert.equal(isPartOnlyCitation("190"), true);
+  assert.equal(isPartOnlyCitation("199"), true);
+  assert.equal(isPartOnlyCitation("Part 40"), true);
+  assert.equal(isPartOnlyCitation("40"), true);
+  assert.equal(isPartOnlyCitation("189"), false);
+  assert.equal(isPartOnlyCitation("200"), false);
+  assert.equal(isPartOnlyCitation("195.402(a)"), false);
+  assert.equal(cfrCitationLabel("195"), "Part 195 (general)");
+  assert.equal(cfrCitationLabel("Part 40"), "Part 40 (general)");
+  assert.equal(cfrCitationText("195"), "Part 195 (general)");
+  assert.equal(cfrCitationText('"192'), "Part 192 (general)");
+  assert.equal(cfrCitationText("195.402(a)"), "§195.402(a)");
+  assert.equal(cfrCitationText("193"), "Part 193 (general)");
+});
+
+test("part-only tokens stay out of a section ranking and sort after real sections", () => {
+  const split = partitionCfrCitations([
+    { section: "195.402(a)", count: 10 },
+    { section: "195", count: 500 },
+    { section: "192.605(a)", count: 4 },
+    { section: "Part 40", count: 3 },
+  ]);
+  assert.deepEqual(
+    split.sections.map((row) => row.section),
+    ["195.402(a)", "192.605(a)"],
+  );
+  assert.deepEqual(
+    split.parts.map((row) => row.section),
+    ["195", "Part 40"],
+  );
+  assert.deepEqual(displayCfrSections(["195.402(a)", "195", "192.605(b)"]), ["192.605(b)", "195.402(a)", "195"]);
+  assert.equal(hasSpecificCfrCitation(["195", "195.402(a)"]), true);
+  assert.equal(hasSpecificCfrCitation(["195", "192"]), false);
 });
 
 test("the top-cited chart adds counts that normalize to the same section", () => {

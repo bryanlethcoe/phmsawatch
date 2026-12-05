@@ -15,6 +15,7 @@ import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
 import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
+import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
 import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
@@ -169,7 +170,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
             <ul className="chips">
               {record.cfr_sections.map((section) => (
                 <li key={section}>
-                  <Link href={cfrHref(section)}>§{section}</Link>
+                  <Link href={cfrHref(section)}>{cfrCitationText(section)}</Link>
                 </li>
               ))}
             </ul>

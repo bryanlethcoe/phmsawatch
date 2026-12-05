@@ -1,4 +1,4 @@
-import { normalizeCfrSection } from "@/lib/cfr";
+import { isPartOnlyCitation, normalizeCfrSection } from "@/lib/cfr";
 import { cfrHref } from "@/lib/records";
 import { SYSTEM_TYPES } from "@/lib/types";
 
@@ -123,7 +123,7 @@ export function topSections(rows: SectionCountRow[], limit = 15): NamedCount[] {
   const merged = new Map<string, NamedCount>();
   for (const row of rows) {
     const section = normalizeCfrSection(row.section ?? "");
-    if (!section || row.count <= 0) continue;
+    if (!section || row.count <= 0 || isPartOnlyCitation(section)) continue;
     const existing = merged.get(section);
     if (existing) {
       existing.count += row.count;

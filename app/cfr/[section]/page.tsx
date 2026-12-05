@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
-import { cfrRedirectTarget } from "@/lib/cfr";
+import { cfrCitationLabel, cfrRedirectTarget, isPartOnlyCitation } from "@/lib/cfr";
 import { getCfrSectionPage } from "@/lib/data";
 import { formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { formatSignedPercent } from "@/lib/penalty";
@@ -30,9 +30,13 @@ export async function generateMetadata({
   redirectQuotedSlug(section, filters.year);
   const match = await getCfrSectionPage(safeDecode(section), filters.year, parsePage(query));
   if (!match) return { title: "Section not found" };
+  const partOnly = isPartOnlyCitation(match.section.section);
+  const label = partOnly ? cfrCitationLabel(match.section.section) : `§${match.section.section}`;
   return {
-    title: `49 CFR §${match.section.section}`,
-    description: `PHMSA enforcement cases citing 49 CFR §${match.section.section}.`,
+    title: `49 CFR ${label}`,
+    description: partOnly
+      ? `PHMSA enforcement cases that cite 49 CFR ${label}.`
+      : `PHMSA enforcement cases citing 49 CFR ${label}.`,
     alternates: { canonical: `/cfr/${match.section.slug}` },
   };
 }
@@ -51,6 +55,8 @@ export default async function CfrSectionPage({
   const data = await getCfrSectionPage(safeDecode(raw), filters.year, parsePage(query));
   if (!data) notFound();
   const match = data.section;
+  const partOnly = isPartOnlyCitation(match.section);
+  const heading = partOnly ? cfrCitationLabel(match.section) : `§${match.section}`;
   const assessedPercent = formatSignedPercent(match.assessed_penalty, match.proposed_penalty);
 
   return (
@@ -59,10 +65,10 @@ export default async function CfrSectionPage({
         <p className="crumbs">
           <Link href="/cfr">49 CFR</Link>
           {" / "}
-          <span className="mono">{match.section}</span>
+          <span className="mono">{heading}</span>
         </p>
         <p className="kicker">{CFR_PART_LABELS[match.part] ?? `Part ${match.part}`}</p>
-        <h1 className="page-title">§{match.section}</h1>
+        <h1 className="page-title">{heading}</h1>
         <p className="lede">
           Cited in {formatNumber(match.count)} enforcement {match.count === 1 ? "case" : "cases"} across{" "}
           {formatNumber(match.operator_count)} {match.operator_count === 1 ? "operator" : "operators"}
@@ -72,6 +78,13 @@ export default async function CfrSectionPage({
             ? ` Assessed civil penalties on those cases total ${formatMoney(match.assessed_penalty)}${assessedPercent ? ` (${assessedPercent})` : ""}.`
             : ""}
         </p>
+        {partOnly && data.alsoSpecific != null ? (
+          <p className="note">
+            {"PHMSA's older records often list the part number before the specific sections. "}
+            {formatNumber(data.alsoSpecific)} of these{" "}
+            {formatNumber(match.count)} cases also cite a specific section.
+          </p>
+        ) : null}
         <form className="inline-filters" action={`/cfr/${match.slug}`} method="get">
           <YearField id="cfr-year" years={data.years} value={filters.year} />
           <button className="button" type="submit">
@@ -80,7 +93,7 @@ export default async function CfrSectionPage({
           {filters.year ? <Link href={`/cfr/${match.slug}`}>All years</Link> : null}
         </form>
         <div style={{ marginTop: "1.2rem" }}>
-          <RecordList records={data.records} empty="No cases cite this section." />
+          <RecordList records={data.records} empty={partOnly ? "No cases cite this part." : "No cases cite this section."} />
           <Pager
             page={data.page}
             pageSize={PAGE_SIZE}

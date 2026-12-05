@@ -53,6 +53,24 @@ test("a shared OpID is counted in only the first company family", () => {
   assert.equal(ranked[0]?.href, "/companies/alpha");
 });
 
+test("part-only tokens are left out of the most-cited ranking", () => {
+  const sections = topSections(
+    [
+      { section: "195", count: 500 },
+      { section: "192", count: 400 },
+      { section: "Part 40", count: 50 },
+      { section: '"193', count: 30 },
+      { section: "192.605(a)", count: 10 },
+      { section: "195.402(a)", count: 9 },
+    ],
+    2,
+  );
+  assert.deepEqual(sections, [
+    { label: "192.605(a)", count: 10, href: "/cfr/192-605-a" },
+    { label: "195.402(a)", count: 9, href: "/cfr/195-402-a" },
+  ]);
+});
+
 test("cited sections keep the top counts and link to the section page", () => {
   const sections = topSections(
     [

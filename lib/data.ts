@@ -13,7 +13,15 @@ import {
 } from "@/lib/db";
 import { PAGE_SIZE, slicePage } from "@/lib/paging";
 import { tallyAssessed } from "@/lib/penalty";
-import { cfrSectionAliases, displayCfrSection, normalizeCfrSections, sortedCfrSections } from "@/lib/cfr";
+import {
+  cfrSectionAliases,
+  displayCfrSection,
+  displayCfrSections,
+  hasSpecificCfrCitation,
+  isPartOnlyCitation,
+  normalizeCfrSections,
+  partitionCfrCitations,
+} from "@/lib/cfr";
 import { companyScope } from "@/lib/company-read";
 import {
   buildCfrIndex,
@@ -114,6 +122,8 @@ export interface OperatorPageData {
 export interface CfrIndexPage {
   top: CfrSectionSummary[];
   sections: CfrSectionSummary[];
+  /** Bare part tokens, kept out of the most-cited ranking. */
+  parts: CfrSectionSummary[];
   total: number;
   page: number;
   source: "postgres" | "seed";
@@ -125,6 +135,8 @@ export interface CfrSectionPageData {
   total: number;
   page: number;
   years: number[];
+  /** Cases on this part page that also cite a specific section. Null for section pages. */
+  alsoSpecific: number | null;
   source: "postgres" | "seed";
 }
 
@@ -740,7 +752,7 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
     proposedPenalty: asCount(penaltyRows[0]?.proposed),
     assessedPenalty: asCount(penaltyRows[0]?.assessed),
     assessedCases: asCount(penaltyRows[0]?.assessed_cases),
-    sections: sortedCfrSections(sectionRows.map((row) => row.section)),
+    sections: displayCfrSections(sectionRows.map((row) => row.section)),
     years: numberList(summary.years),
     page: safe,
     source: "postgres",
@@ -748,26 +760,20 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
 }
 
 async function queryCfrIndex(page: number): Promise<CfrIndexPage | null> {
-  const offset = (page - 1) * PAGE_SIZE;
-  const [totals, counts, topRows, firstPage] = await Promise.all([
+  const [totals, rows] = await Promise.all([
     query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`),
-    query<{ n: number }>(`SELECT count(*)::int AS n FROM (${CFR_AGG}) sections`),
-    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT 8`),
-    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT ${PAGE_SIZE} OFFSET $1`, [offset]),
+    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC`),
   ]);
   if ((totals[0]?.n ?? 0) === 0) return null;
-  const total = counts[0]?.n ?? 0;
+  const { sections, parts } = partitionCfrCitations(rows.map(toCfrSummary));
+  const total = sections.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safe = total === 0 ? 1 : Math.min(page, pageCount);
-  const pageRows =
-    safe === page
-      ? firstPage
-      : await query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC LIMIT ${PAGE_SIZE} OFFSET $1`, [
-          (safe - 1) * PAGE_SIZE,
-        ]);
+  const start = (safe - 1) * PAGE_SIZE;
   return {
-    top: topRows.map(toCfrSummary),
-    sections: pageRows.map(toCfrSummary),
+    top: sections.slice(0, 8),
+    sections: sections.slice(start, start + PAGE_SIZE),
+    parts,
     total,
     page: safe,
     source: "postgres",
@@ -807,6 +813,7 @@ async function queryCfrSection(section: string, aliases: string[], year: string,
     ),
   ]);
   const stat = stats[0];
+  const alsoSpecific = isPartOnlyCitation(section) ? await countAlsoSpecific(cited, yearNumber) : null;
   return {
     section: {
       section,
@@ -822,8 +829,24 @@ async function queryCfrSection(section: string, aliases: string[], year: string,
     total: docket.total,
     page: docket.page,
     years: numberList(yearRows[0]?.years),
+    alsoSpecific,
     source: "postgres",
   };
+}
+
+async function countAlsoSpecific(aliases: string[], yearNumber: number | null): Promise<number> {
+  const rows = await query<{ cfr_sections: unknown }>(
+    `SELECT cfr_sections
+     FROM entries
+     WHERE record_type = 'enforcement'
+       AND EXISTS (
+         SELECT 1 FROM jsonb_array_elements_text(cfr_sections) AS cited(section)
+         WHERE cited.section = ANY($1::text[])
+       )
+       AND ($2::int IS NULL OR (EXTRACT(YEAR FROM event_date))::int = $2)`,
+    [aliases, yearNumber],
+  );
+  return rows.filter((row) => hasSpecificCfrCitation(row.cfr_sections)).length;
 }
 
 async function queryRecordPage(
@@ -1036,7 +1059,7 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
     proposedPenalty: enforcementAll.reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
     assessedPenalty: assessed.assessed,
     assessedCases: assessed.cases,
-    sections: sortedCfrSections(enforcementAll.flatMap((record) => record.cfr_sections)),
+    sections: displayCfrSections(enforcementAll.flatMap((record) => record.cfr_sections)),
     years: collectYears(owned),
     page: safe,
     source: "seed",
@@ -1045,8 +1068,16 @@ function seedOperatorPage(opid: string, year: string, page: number): OperatorPag
 
 function seedCfrIndex(page: number): CfrIndexPage {
   const index = buildCfrIndex(loadSeed().records);
-  const paged = slicePage(index, page);
-  return { top: index.slice(0, 8), sections: paged.items, total: paged.total, page: paged.page, source: "seed" };
+  const { sections, parts } = partitionCfrCitations(index);
+  const paged = slicePage(sections, page);
+  return {
+    top: sections.slice(0, 8),
+    sections: paged.items,
+    parts,
+    total: paged.total,
+    page: paged.page,
+    source: "seed",
+  };
 }
 
 function seedCfrSection(param: string, year: string, page: number): CfrSectionPageData | null {
@@ -1071,6 +1102,9 @@ function seedCfrSection(param: string, year: string, page: number): CfrSectionPa
     total: paged.total,
     page: paged.page,
     years: collectYears(citingAll),
+    alsoSpecific: isPartOnlyCitation(match.section)
+      ? citing.filter((record) => hasSpecificCfrCitation(record.cfr_sections)).length
+      : null,
     source: "seed",
   };
 }
