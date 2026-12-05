@@ -1,24 +1,3 @@
-/**
- * Contact and name redaction for narratives.
- *
- * PHMSA incident narratives and NRC free text both go through `redactNarrative`.
- * That covers the cron workbook build and the admin import, and record pages call
- * it again on the way out. Redaction runs before the NRC content hash, so a later
- * cron compares redacted text with redacted text and does not write the raw
- * workbook back over a row that is already redacted.
- *
- * Names are replaced only when a cue is present. NRC text is all capitals and is
- * full of vessel, place, and company names, so a general name scan redacts places
- * such as Arthur Kill. A name is removed after an honorific (MR, MRS, MS, DR, CAPT),
- * after a contact cue (REPORTED BY, CONTACTED, SPOKE WITH, CALLER IDENTIFIED AS, POC),
- * or in "<First Last> OF/WITH/FROM <company>".
- *
- * Email addresses, separated phone numbers, and bare 10-digit phone numbers become
- * [redacted]. That includes NOAA's OCEANMAP@NOAA.GOV boilerplate, matching rows
- * already stored with the address removed. Leaving it in the cron output would
- * replace those stored rows with the address.
- */
-
 const NAME_REDACTED = "[name redacted]";
 
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;

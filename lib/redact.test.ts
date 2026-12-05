@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nrcContentHash } from "@/lib/nrc-hash";
+import { NRC_FREE_TEXT_FIELDS, nrcContentHash, sealNrcReport } from "@/lib/nrc-hash";
+import { normalizeNrcRecord } from "@/lib/nrc-record";
+import { nrcRowsForWrite } from "@/lib/nrc-store";
 import { redactNarrative } from "@/lib/redact";
 import type { NrcReport } from "@/lib/types";
 
@@ -123,4 +125,36 @@ test("redaction is stable, so a cron hash compare cannot restore the raw name", 
   const rawHash = nrcContentHash({ ...base, description: raw });
   assert.equal(repeatedHash, redactedHash);
   assert.notEqual(rawHash, redactedHash);
+});
+
+test("NRC free text is redacted before the content hash is stored", () => {
+  const raw = "REPORTED BY LYNN FURGESON AT OCEANMAP@NOAA.GOV";
+  const record = normalizeNrcRecord({
+    seqnos: "1473931",
+    call_type: "INC",
+    incident_type: "PIPELINE",
+    description: raw,
+    additional_info: "SPOKE WITH ORLANDO MITCHELL",
+    city: raw,
+    county: raw,
+    federal_agencies: raw,
+    location_area: raw,
+    data_as_of: "Monday",
+  });
+  assert.ok(record);
+  for (const field of NRC_FREE_TEXT_FIELDS) {
+    assert.equal(record[field]?.includes("LYNN"), false, field);
+    assert.equal(record[field]?.includes("OCEANMAP"), false, field);
+  }
+  assert.equal(record.description?.includes("ORLANDO"), false);
+  assert.equal(record.description?.includes("MITCHELL"), false);
+  assert.notEqual(record.content_hash, nrcContentHash({ ...record, description: raw, content_hash: "" }));
+
+  const written = nrcRowsForWrite([{ ...record, city: raw, content_hash: "stale" }]);
+  assert.equal(written[0]?.city?.includes("LYNN"), false);
+  assert.equal(written[0]?.content_hash, sealNrcReport({ ...record, city: raw }).content_hash);
+
+  const later = sealNrcReport({ ...record, data_as_of: "Tuesday" });
+  assert.equal(later.content_hash, record.content_hash);
+  assert.equal(sealNrcReport(record).content_hash, record.content_hash);
 });
