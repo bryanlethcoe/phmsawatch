@@ -9,7 +9,7 @@ import { nrcReasonLabel } from "@/lib/nrc-filter";
 import { enforcementCasesForIncident } from "@/lib/incident-link-read";
 import { getNrcReport, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
 import { operatorHref, recordHref } from "@/lib/records";
-import { redactNarrative } from "@/lib/redact";
+import { redactPersonalNames } from "@/lib/redact";
 import type { NrcMaterial, PhmsaRecord } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ seqnos: string }> }): Promise<Metadata> {
@@ -31,7 +31,7 @@ export default async function NrcPage({ params }: { params: Promise<{ seqnos: st
     phmsaIncidentsForNrc(record.seqnos),
     uniqueOperatorForCompany(record.responsible_company),
   ]);
-  const description = redactNarrative(record.description);
+  const description = redactPersonalNames(record.description);
 
   return (
     <div className="page">

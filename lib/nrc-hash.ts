@@ -1,12 +1,9 @@
 import { createHash } from "node:crypto";
-import { redactNarrative } from "@/lib/redact";
+import { redactPersonalNames } from "@/lib/redact";
 import type { NrcReport } from "@/lib/types";
 
-export const NRC_FREE_TEXT_FIELDS = ["description", "city", "county", "federal_agencies", "location_area"] as const;
-
 export function sealNrcReport(record: NrcReport): NrcReport {
-  const sealed: NrcReport = { ...record, content_hash: "" };
-  for (const field of NRC_FREE_TEXT_FIELDS) sealed[field] = redactNarrative(record[field]);
+  const sealed: NrcReport = { ...record, content_hash: "", description: redactPersonalNames(record.description) };
   sealed.content_hash = nrcContentHash(sealed);
   return sealed;
 }

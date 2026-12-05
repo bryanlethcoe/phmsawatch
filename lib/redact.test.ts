@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NRC_FREE_TEXT_FIELDS, nrcContentHash, sealNrcReport } from "@/lib/nrc-hash";
+import { nrcContentHash, sealNrcReport } from "@/lib/nrc-hash";
 import { normalizeNrcRecord } from "@/lib/nrc-record";
 import { nrcRowsForWrite } from "@/lib/nrc-store";
 import { redactNarrative } from "@/lib/redact";
@@ -127,32 +127,46 @@ test("redaction is stable, so a cron hash compare cannot restore the raw name", 
   assert.notEqual(rawHash, redactedHash);
 });
 
-test("NRC free text is redacted before the content hash is stored", () => {
-  const raw = "REPORTED BY LYNN FURGESON AT OCEANMAP@NOAA.GOV";
+test("NRC sealing redacts personal names and keeps every other field verbatim", () => {
+  const description = "REPORTED BY LYNN FURGESON AT OCEANMAP@NOAA.GOV. SHEEN IN THE ARTHUR KILL. CALL 5552014567. 1124 NORTH DR MARTIN LUTHER KING JR BLVD.";
+  const city = "STERLING HEIGHTS";
+  const county = "MACOMB";
+  const federalAgencies = "USCG AND THE NATIONAL RESPONSE CENTER";
+  const locationArea = "1124 NORTH DR MARTIN LUTHER KING JR BLVD";
   const record = normalizeNrcRecord({
     seqnos: "1473931",
     call_type: "INC",
     incident_type: "PIPELINE",
-    description: raw,
+    description,
     additional_info: "SPOKE WITH ORLANDO MITCHELL",
-    city: raw,
-    county: raw,
-    federal_agencies: raw,
-    location_area: raw,
+    city,
+    county,
+    federal_agencies: federalAgencies,
+    location_area: locationArea,
     data_as_of: "Monday",
   });
   assert.ok(record);
-  for (const field of NRC_FREE_TEXT_FIELDS) {
-    assert.equal(record[field]?.includes("LYNN"), false, field);
-    assert.equal(record[field]?.includes("OCEANMAP"), false, field);
-  }
+  assert.equal(record.description?.includes("LYNN"), false);
+  assert.equal(record.description?.includes("FURGESON"), false);
   assert.equal(record.description?.includes("ORLANDO"), false);
   assert.equal(record.description?.includes("MITCHELL"), false);
-  assert.notEqual(record.content_hash, nrcContentHash({ ...record, description: raw, content_hash: "" }));
+  assert.equal(record.description?.includes("[name redacted]"), true);
+  assert.equal(record.description?.includes("OCEANMAP@NOAA.GOV"), true);
+  assert.equal(record.description?.includes("5552014567"), true);
+  assert.equal(record.description?.includes("ARTHUR KILL"), true);
+  assert.equal(record.description?.includes("1124 NORTH DR MARTIN LUTHER KING JR BLVD"), true);
+  assert.equal(record.city, city);
+  assert.equal(record.county, county);
+  assert.equal(record.federal_agencies, federalAgencies);
+  assert.equal(record.location_area, locationArea);
+  assert.notEqual(record.content_hash, nrcContentHash({ ...record, description, content_hash: "" }));
 
-  const written = nrcRowsForWrite([{ ...record, city: raw, content_hash: "stale" }]);
-  assert.equal(written[0]?.city?.includes("LYNN"), false);
-  assert.equal(written[0]?.content_hash, sealNrcReport({ ...record, city: raw }).content_hash);
+  const written = nrcRowsForWrite([{ ...record, city, content_hash: "stale" }]);
+  assert.equal(written[0]?.city, city);
+  assert.equal(written[0]?.county, county);
+  assert.equal(written[0]?.federal_agencies, federalAgencies);
+  assert.equal(written[0]?.location_area, locationArea);
+  assert.equal(written[0]?.content_hash, sealNrcReport(record).content_hash);
 
   const later = sealNrcReport({ ...record, data_as_of: "Tuesday" });
   assert.equal(later.content_hash, record.content_hash);

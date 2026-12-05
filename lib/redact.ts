@@ -51,6 +51,14 @@ export function redactNames(value: string): string {
   return redactNameBeforeCompany(withContacts);
 }
 
+export function redactPersonalNames(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const redacted = redactNames(trimmed).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return redacted.length ? redacted : null;
+}
+
 export function redactNarrative(value: string | null | undefined): string | null {
   if (value == null) return null;
   const trimmed = value.trim();
