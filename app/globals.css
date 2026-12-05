@@ -380,6 +380,10 @@ main {
   padding-top: 0.15rem;
 }
 
+.figure-block .metrics {
+  border-top: none;
+}
+
 .damage-line {
   margin: 0.15rem 0 0;
   max-width: 40rem;
