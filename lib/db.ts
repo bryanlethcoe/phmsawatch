@@ -213,33 +213,55 @@ function pgTextArray(values: string[]): string {
   return `{${values.map((value) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`;
 }
 
-/** Assign every imported column on conflict. A blank narrative leaves the stored filing text in place. */
+const PRESERVE_WHEN_NULL = [
+  "nrc_report_numbers",
+  "related_incident_reports",
+  "property_damage_current",
+  "resolution_type",
+  "resolution_date",
+  "penalty_withdrawn_date",
+  "penalty_reduction_basis",
+] as const satisfies readonly (keyof PhmsaRecord)[];
+
+const PRESERVE_WHEN_BLANK = ["narrative"] as const satisfies readonly (keyof PhmsaRecord)[];
+
+const LEFT_UNTOUCHED = ["pdf_url", "pdf_documents"] as const satisfies readonly (keyof PhmsaRecord)[];
+
+type OptionalRecordKey = {
+  [K in keyof PhmsaRecord]-?: undefined extends PhmsaRecord[K] ? K : never;
+}[keyof PhmsaRecord];
+
+type ImportPolicy = (typeof PRESERVE_WHEN_NULL)[number] | (typeof PRESERVE_WHEN_BLANK)[number] | (typeof LEFT_UNTOUCHED)[number];
+type UnclassifiedOptionalField = Exclude<OptionalRecordKey, ImportPolicy>;
+type UnknownImportPolicy = Exclude<ImportPolicy, OptionalRecordKey>;
+type UntouchedWrittenOnImport = Extract<(typeof LEFT_UNTOUCHED)[number], (typeof ENTRY_COLUMNS)[number]>;
+
+export const omittedImportFieldsAreClassified: [UnclassifiedOptionalField, UnknownImportPolicy, UntouchedWrittenOnImport] extends [
+  never,
+  never,
+  never,
+]
+  ? true
+  : never = true;
+
 function conflictAssignments(): string {
+  const preserveNull = new Set<string>(PRESERVE_WHEN_NULL);
+  const preserveBlank = new Set<string>(PRESERVE_WHEN_BLANK);
   return ENTRY_COLUMNS.filter((column) => column !== "case_or_report_id")
     .map((column) => {
-      if (column === "narrative") {
-        return `narrative = CASE WHEN EXCLUDED.narrative IS NULL OR btrim(EXCLUDED.narrative) = '' THEN entries.narrative ELSE EXCLUDED.narrative END`;
+      if (preserveBlank.has(column)) {
+        return `${column} = CASE WHEN EXCLUDED.${column} IS NULL OR btrim(EXCLUDED.${column}) = '' THEN entries.${column} ELSE EXCLUDED.${column} END`;
       }
-      if (column === "nrc_report_numbers") {
-        return `nrc_report_numbers = COALESCE(EXCLUDED.nrc_report_numbers, entries.nrc_report_numbers)`;
-      }
-      if (column === "related_incident_reports") {
-        return `related_incident_reports = COALESCE(EXCLUDED.related_incident_reports, entries.related_incident_reports)`;
-      }
-      if (column === "property_damage_current") {
-        return `property_damage_current = COALESCE(EXCLUDED.property_damage_current, entries.property_damage_current)`;
-      }
-      if (
-        column === "resolution_type" ||
-        column === "resolution_date" ||
-        column === "penalty_withdrawn_date" ||
-        column === "penalty_reduction_basis"
-      ) {
+      if (preserveNull.has(column)) {
         return `${column} = COALESCE(EXCLUDED.${column}, entries.${column})`;
       }
       return `${column} = EXCLUDED.${column}`;
     })
     .join(", ");
+}
+
+export function entryConflictSql(): string {
+  return conflictAssignments();
 }
 
 function upsertSql(): string {
@@ -386,7 +408,7 @@ function dedupeRecords(records: PhmsaRecord[]): PhmsaRecord[] {
 }
 
 /**
- * Upsert a batch in one statement. PDF cache columns are left untouched on conflict.
+ * Upsert a batch in one statement.
  * `replaceExisting` deletes every current row in the same transaction before the insert,
  * so the first chunk of a full-archive load can drop the old unprefixed incident ids.
  */
