@@ -15,6 +15,7 @@ import {
   planCfrRewrite,
   sectionSlugFromCfr,
 } from "@/lib/cfr";
+import { writtenCfrSections } from "@/lib/db";
 import { normalizeRecord, sectionSlug } from "@/lib/records";
 import { topSections } from "@/lib/trends";
 
@@ -36,6 +37,22 @@ test("a citation list drops blanks and keeps one copy of each section", () => {
     normalizeCfrSections(['"195.492', '"195', '195.589(c)"', '"192.605(a)', '"192.605(a)', "  ", 12]),
     ["195.492", "195", "195.589(c)", "192.605(a)"],
   );
+});
+
+test("the single-row upsert and the batch upsert store the same cleaned citations", () => {
+  const base = normalizeRecord({
+    case_or_report_id: "1",
+    opid: "1",
+    operator_name: "Example",
+    record_type: "enforcement",
+    cfr_sections: [],
+  });
+  assert.ok(base);
+  const record = { ...base, cfr_sections: ['"195.492', '195.589(c)"', '"195.589(c)"'] };
+  const written = writtenCfrSections(record);
+  const cleaned = JSON.stringify(["195.492", "195.589(c)"]);
+  assert.equal(written.singleRow, cleaned);
+  assert.equal(written.batch, cleaned);
 });
 
 test("admin import and seed parsing store the cleaned citations", () => {

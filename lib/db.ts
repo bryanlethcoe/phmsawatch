@@ -162,6 +162,11 @@ const ENTRY_COLUMNS = [
   "related_incident_reports",
 ] as const;
 
+export function writtenCfrSections(record: PhmsaRecord): { singleRow: unknown; batch: string | null } {
+  const index = ENTRY_COLUMNS.indexOf("cfr_sections");
+  return { singleRow: entryParams(record)[index], batch: columnText(record, "cfr_sections") };
+}
+
 function entryParams(record: PhmsaRecord): unknown[] {
   return [
     record.case_or_report_id,
@@ -182,7 +187,7 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.summary,
     record.narrative ?? null,
     JSON.stringify(record.violation_categories),
-    JSON.stringify(record.cfr_sections),
+    storedCfrSections(record.cfr_sections),
     record.notice_actions,
     record.cause,
     record.subcause,
@@ -207,6 +212,10 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers),
     record.related_incident_reports == null ? null : JSON.stringify(record.related_incident_reports),
   ];
+}
+
+function storedCfrSections(values: readonly unknown[] | null | undefined): string {
+  return JSON.stringify(normalizeCfrSections(values ?? []));
 }
 
 function pgTextArray(values: string[]): string {
@@ -344,7 +353,7 @@ function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number])
     case "violation_categories":
       return JSON.stringify(record.violation_categories ?? []);
     case "cfr_sections":
-      return JSON.stringify(normalizeCfrSections(record.cfr_sections ?? []));
+      return storedCfrSections(record.cfr_sections);
     case "event_date":
     case "closed_date":
     case "latest_order_date":
