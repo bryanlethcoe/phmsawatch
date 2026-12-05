@@ -6,6 +6,7 @@ import { examplePhmsaIds } from "@/lib/nrc-examples";
 import { loadNrcSeed } from "@/lib/nrc-seed";
 import { NRC_LIST_COLUMNS, countNrcReports, rowToNrc } from "@/lib/nrc-store";
 import { PAGE_SIZE, slicePage } from "@/lib/paging";
+import { remember } from "@/lib/public-cache";
 import { buildOperators } from "@/lib/records";
 import { loadSeed } from "@/lib/seed";
 import type { NrcReport, PhmsaRecord, SearchFilters } from "@/lib/types";
@@ -40,7 +41,7 @@ export const nrcStored = cache(async (): Promise<boolean | null> => {
   if (!canQueryDatabase()) return null;
   try {
     await ensureSchemaOnce();
-    return (await countNrcReports()) > 0;
+    return await remember(["nrc-stored-v1"], async () => (await countNrcReports()) > 0);
   } catch (error) {
     markDatabaseDown();
     console.error("[phmsawatch] nrc count failed", error instanceof Error ? error.message : error);
@@ -51,8 +52,10 @@ export const nrcStored = cache(async (): Promise<boolean | null> => {
 export async function getNrcReport(seqnos: string): Promise<NrcReport | null> {
   const stored = await nrcStored();
   if (stored) {
-    const rows = await query<Record<string, unknown>>(`SELECT * FROM nrc_reports WHERE seqnos = $1`, [seqnos]);
-    return rows[0] ? rowToNrc(rows[0], true) : null;
+    return remember(["nrc-report-v1", seqnos], async () => {
+      const rows = await query<Record<string, unknown>>(`SELECT * FROM nrc_reports WHERE seqnos = $1`, [seqnos]);
+      return rows[0] ? rowToNrc(rows[0], true) : null;
+    });
   }
   return loadNrcSeed().records.find((record) => record.seqnos === seqnos) ?? null;
 }
@@ -69,11 +72,17 @@ export async function nrcSeqnosPresent(seqnos: string[]): Promise<Set<string>> {
   return new Set(wanted.filter((id) => known.has(id)));
 }
 
-export async function listNrcForBrowse(filters: SearchFilters, limit: number, nameKeys: string[] | null = null): Promise<NrcReport[]> {
+export async function listNrcForBrowse(
+  filters: SearchFilters,
+  limit: number,
+  nameKeys: string[] | null = null,
+  offset = 0,
+): Promise<NrcReport[]> {
   if (!nrcBrowseEligible(filters) || limit <= 0) return [];
+  const start = Math.max(0, offset);
   const stored = await nrcStored();
-  if (stored) return queryNrc(filters, limit, nameKeys);
-  return filterNrc(loadNrcSeed().records, filters, nameKeys).slice(0, limit);
+  if (stored) return queryNrc(filters, limit, nameKeys, start);
+  return filterNrc(loadNrcSeed().records, filters, nameKeys).slice(start, start + limit);
 }
 
 export async function countNrcForBrowse(filters: SearchFilters, nameKeys: string[] | null = null): Promise<number> {
@@ -141,47 +150,7 @@ export async function nrcForOperator(operatorName: string, opid: string, year: s
   if (owners.length !== 1 || owners[0] !== opid) return null;
   const stored = await nrcStored();
   if (stored) {
-    const yearNumber = year ? Number(year) : null;
-    const [counts, yearRows, first] = await Promise.all([
-      query<{ n: number }>(
-        `SELECT count(*)::int AS n FROM nrc_reports
-         WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)`,
-        [key, yearNumber],
-      ),
-      query<{ years: unknown }>(
-        `SELECT COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM received_on))::int) FILTER (WHERE received_on IS NOT NULL), '{}') AS years
-         FROM nrc_reports WHERE company_key = $1`,
-        [key],
-      ),
-      query<Record<string, unknown>>(
-        `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports
-         WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)
-         ORDER BY received_on DESC NULLS LAST, seqnos ASC
-         LIMIT ${PAGE_SIZE} OFFSET $3`,
-        [key, yearNumber, Math.max(0, page - 1) * PAGE_SIZE],
-      ),
-    ]);
-    const total = counts[0]?.n ?? 0;
-    const years = numberList(yearRows[0]?.years);
-    if (total === 0 && years.length === 0) return null;
-    const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const safe = Math.min(page, pageCount);
-    const rows =
-      safe === page
-        ? first
-        : await query<Record<string, unknown>>(
-            `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports
-             WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)
-             ORDER BY received_on DESC NULLS LAST, seqnos ASC
-             LIMIT ${PAGE_SIZE} OFFSET $3`,
-            [key, yearNumber, (safe - 1) * PAGE_SIZE],
-          );
-    return {
-      records: rows.map((row) => rowToNrc(row, false)).filter((record): record is NrcReport => record != null),
-      total,
-      page: safe,
-      years,
-    };
+    return remember(["nrc-operator-v1", key, opid, year, String(page)], () => nrcOperatorPage(key, year, page));
   }
   const matched = loadNrcSeed().records.filter((record) => record.company_key === key);
   if (matched.length === 0) return null;
@@ -197,26 +166,80 @@ export async function phmsaIncidentsForNrc(seqnos: string): Promise<PhmsaRecord[
   const exampleIds = examplePhmsaIds(seqnos);
   if (canQueryDatabase()) {
     try {
-      await ensureSchemaOnce();
-      const rows = await query<EntryRow>(
-        `SELECT ${ENTRY_SELECT_LIST}, nrc_report_numbers FROM entries
-         WHERE record_type = 'incident'
-           AND (
-             nrc_report_numbers @> ARRAY[$1]::text[]
-             OR ($3::boolean AND case_or_report_id = ANY($2::text[]))
-           )
-         ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC`,
-        [seqnos, exampleIds, exampleIds.length > 0],
-      );
-      const records = rows.map(rowToRecord).filter((record): record is PhmsaRecord => record != null);
-      if (records.length > 0 || (await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`))[0]?.n) {
-        return records.filter((record) => linkedToSeqnos(record, seqnos));
-      }
+      const matched = await remember(["nrc-phmsa-v1", seqnos], () => phmsaIncidentsFromDatabase(seqnos, exampleIds));
+      if (matched) return matched;
     } catch (error) {
       markDatabaseDown();
       console.error("[phmsawatch] nrc phmsa links failed", error instanceof Error ? error.message : error);
     }
   }
+  return seedIncidentsForNrc(seqnos);
+}
+
+async function phmsaIncidentsFromDatabase(seqnos: string, exampleIds: string[]): Promise<PhmsaRecord[] | null> {
+  await ensureSchemaOnce();
+  const rows = await query<EntryRow>(
+    `SELECT ${ENTRY_SELECT_LIST}, nrc_report_numbers FROM entries
+     WHERE record_type = 'incident'
+       AND (
+         nrc_report_numbers @> ARRAY[$1]::text[]
+         OR ($3::boolean AND case_or_report_id = ANY($2::text[]))
+       )
+     ORDER BY event_date DESC NULLS LAST, case_or_report_id ASC`,
+    [seqnos, exampleIds, exampleIds.length > 0],
+  );
+  const records = rows.map(rowToRecord).filter((record): record is PhmsaRecord => record != null);
+  if (records.length > 0 || (await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`))[0]?.n) {
+    return records.filter((record) => linkedToSeqnos(record, seqnos));
+  }
+  return null;
+}
+
+async function nrcOperatorPage(key: string, year: string, page: number): Promise<NrcMatchPage | null> {
+  const yearNumber = year ? Number(year) : null;
+  const [counts, yearRows, first] = await Promise.all([
+    query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM nrc_reports
+       WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)`,
+      [key, yearNumber],
+    ),
+    query<{ years: unknown }>(
+      `SELECT COALESCE(ARRAY_AGG(DISTINCT (EXTRACT(YEAR FROM received_on))::int) FILTER (WHERE received_on IS NOT NULL), '{}') AS years
+       FROM nrc_reports WHERE company_key = $1`,
+      [key],
+    ),
+    query<Record<string, unknown>>(
+      `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports
+       WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)
+       ORDER BY received_on DESC NULLS LAST, seqnos ASC
+       LIMIT ${PAGE_SIZE} OFFSET $3`,
+      [key, yearNumber, Math.max(0, page - 1) * PAGE_SIZE],
+    ),
+  ]);
+  const total = counts[0]?.n ?? 0;
+  const years = numberList(yearRows[0]?.years);
+  if (total === 0 && years.length === 0) return null;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = Math.min(page, pageCount);
+  const rows =
+    safe === page
+      ? first
+      : await query<Record<string, unknown>>(
+          `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports
+           WHERE company_key = $1 AND ($2::int IS NULL OR (EXTRACT(YEAR FROM received_on))::int = $2)
+           ORDER BY received_on DESC NULLS LAST, seqnos ASC
+           LIMIT ${PAGE_SIZE} OFFSET $3`,
+          [key, yearNumber, (safe - 1) * PAGE_SIZE],
+        );
+  return {
+    records: rows.map((row) => rowToNrc(row, false)).filter((record): record is NrcReport => record != null),
+    total,
+    page: safe,
+    years,
+  };
+}
+
+function seedIncidentsForNrc(seqnos: string): PhmsaRecord[] {
   return loadSeed()
     .records.filter((record) => record.record_type === "incident" && linkedToSeqnos(record, seqnos))
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
@@ -243,8 +266,10 @@ async function operatorNames(): Promise<{ opid: string; operator_name: string }[
   if (canQueryDatabase()) {
     try {
       await ensureSchemaOnce();
-      const rows = await query<{ opid: string; operator_name: string }>(
-        `SELECT opid, MODE() WITHIN GROUP (ORDER BY operator_name) AS operator_name FROM entries GROUP BY opid`,
+      const rows = await remember(["operator-names-v1"], () =>
+        query<{ opid: string; operator_name: string }>(
+          `SELECT opid, MODE() WITHIN GROUP (ORDER BY operator_name) AS operator_name FROM entries GROUP BY opid`,
+        ),
       );
       if (rows.length > 0) return rows;
     } catch (error) {
@@ -263,12 +288,12 @@ function linkedToSeqnos(record: PhmsaRecord, seqnos: string): boolean {
   return record.nrc_report_numbers.includes(seqnos);
 }
 
-async function queryNrc(filters: SearchFilters, limit: number, nameKeys: string[] | null): Promise<NrcReport[]> {
+async function queryNrc(filters: SearchFilters, limit: number, nameKeys: string[] | null, offset = 0): Promise<NrcReport[]> {
   const { where, params } = nrcWhere(filters, nameKeys);
   const rows = await query<Record<string, unknown>>(
     `SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports ${where}
      ORDER BY received_on DESC NULLS LAST, seqnos ASC
-     LIMIT ${limit}`,
+     LIMIT ${limit} OFFSET ${offset}`,
     params,
   );
   return rows.map((row) => rowToNrc(row, false)).filter((record): record is NrcReport => record != null);

@@ -1,7 +1,7 @@
 import { adminGuard, asRecord, json, readJson, requireDatabase, withErrors } from "@/lib/api";
 import { SAFETY_PROGRAMS, type SafetyProgram, type SafetyProgramCell, type SafetyProgramRow } from "@/lib/company-families";
 import { storeSafetyProgramRows } from "@/lib/company-store";
-import { refreshTrends } from "@/lib/trends-data";
+import { refreshPublicData } from "@/lib/public-cache";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       replace: body.replace === true,
       rebuild: body.rebuild === true,
     });
-    if (body.rebuild === true) refreshTrends();
+    if (body.rebuild === true) refreshPublicData();
     return json({ ok: true, snapshot_id: snapshotId, link_rows: result.stored, families: result.families, opids: result.opids });
   });
 }

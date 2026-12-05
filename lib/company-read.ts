@@ -8,6 +8,7 @@ import { loadNrcSeed } from "@/lib/nrc-seed";
 import { nrcStored } from "@/lib/nrc-read";
 import { NRC_LIST_COLUMNS, rowToNrc } from "@/lib/nrc-store";
 import { PAGE_SIZE } from "@/lib/paging";
+import { remember } from "@/lib/public-cache";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 export interface CompanySeedFile {
@@ -65,7 +66,19 @@ const catalog = cache(async (): Promise<{ families: CompanyFamily[]; dataAsOf: s
   return { families: seed.families, dataAsOf: seed.data_as_of, sourcePage: seed.source_page };
 });
 
-export async function listCompanies(q: string, page: number): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
+export async function listCompanies(
+  q: string,
+  page: number,
+): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
+  const load = () => listCompaniesUncached(q, page);
+  if (!canQueryDatabase()) return load();
+  return remember(["companies-v1", q.trim().toLowerCase(), String(page)], load);
+}
+
+async function listCompaniesUncached(
+  q: string,
+  page: number,
+): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
   const { families, dataAsOf } = await catalog();
   const needle = q.trim().toLowerCase();
   const matched = needle
@@ -97,32 +110,10 @@ export async function getCompanyPage(slug: string, page: number, nrcPage: number
   const { families, dataAsOf, sourcePage } = await catalog();
   const family = families.find((item) => item.slug === slug);
   if (!family) return null;
-  const opids = family.members.map((member) => member.opid);
-  const [totals, years, incidents, enforcement, nrc] = await Promise.all([
-    filingTotals(opids),
-    yearCounts(opids, family),
-    recordPage(opids, "incident", page),
-    recordPage(opids, "enforcement", page),
-    nrcPageFor(family, nrcPage),
-  ]);
-  const pageCount = Math.max(1, Math.ceil(totals.incident / PAGE_SIZE), Math.ceil(totals.enforcement / PAGE_SIZE));
-  return {
-    family,
-    dataAsOf,
-    sourcePage,
-    incidents: totals.incident,
-    enforcement: totals.enforcement,
-    proposedPenalty: totals.proposed,
-    assessedPenalty: totals.assessed,
-    assessedCases: totals.assessedCases,
-    nrcTotal: nrc.total,
-    years,
-    incidentRecords: incidents,
-    enforcementRecords: enforcement,
-    nrcRecords: nrc.records,
-    page: Math.min(Math.max(1, page), pageCount),
-    nrcPage: nrc.page,
-  };
+  const loaded = await remember(["company-page-v1", slug, String(page), String(nrcPage)], () =>
+    loadCompanyPage(family, page, nrcPage),
+  );
+  return { family, dataAsOf, sourcePage, ...loaded };
 }
 
 export async function companyForOpid(opid: string): Promise<{ slug: string; display_name: string; opid_count: number } | null> {
@@ -186,10 +177,49 @@ export const companyScope = cache(async (slug: string): Promise<CompanyScope | n
   return { displayName: family.display_name, opids: members.map((member) => member.opid), nameKeys: [...keys] };
 });
 
+async function loadCompanyPage(
+  family: CompanyFamily,
+  page: number,
+  nrcPage: number,
+): Promise<Omit<CompanyPageData, "family" | "dataAsOf" | "sourcePage">> {
+  const opids = family.members.map((member) => member.opid);
+  const [totals, years, incidents, enforcement, nrc] = await Promise.all([
+    filingTotals(opids),
+    yearCounts(opids, family),
+    recordPage(opids, "incident", page),
+    recordPage(opids, "enforcement", page),
+    nrcPageFor(family, nrcPage),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(totals.incident / PAGE_SIZE), Math.ceil(totals.enforcement / PAGE_SIZE));
+  return {
+    incidents: totals.incident,
+    enforcement: totals.enforcement,
+    proposedPenalty: totals.proposed,
+    assessedPenalty: totals.assessed,
+    assessedCases: totals.assessedCases,
+    nrcTotal: nrc.total,
+    years,
+    incidentRecords: incidents,
+    enforcementRecords: enforcement,
+    nrcRecords: nrc.records,
+    page: Math.min(Math.max(1, page), pageCount),
+    nrcPage: nrc.page,
+  };
+}
+
 async function familiesFromDatabase(): Promise<CompanyFamily[] | null> {
   if (!canQueryDatabase()) return null;
   try {
     await ensureSchemaOnce();
+    return await remember(["company-families-v1"], () => familiesQuery());
+  } catch (error) {
+    markDatabaseDown();
+    console.error("[phmsawatch] company catalog failed", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+async function familiesQuery(): Promise<CompanyFamily[] | null> {
     const rows = await query<{
       slug: string;
       display_name: string;
@@ -227,16 +257,13 @@ async function familiesFromDatabase(): Promise<CompanyFamily[] | null> {
       grouped.set(row.slug, family);
     }
     return [...grouped.values()];
-  } catch (error) {
-    markDatabaseDown();
-    console.error("[phmsawatch] company catalog failed", error instanceof Error ? error.message : error);
-    return null;
-  }
 }
 
 async function storedAsOf(): Promise<string | null> {
-  const rows = await query<{ as_of: string | null }>(`SELECT max(sp_data_as_of)::text AS as_of FROM safety_program_link`);
-  return rows[0]?.as_of ?? null;
+  return remember(["company-as-of-v1"], async () => {
+    const rows = await query<{ as_of: string | null }>(`SELECT max(sp_data_as_of)::text AS as_of FROM safety_program_link`);
+    return rows[0]?.as_of ?? null;
+  });
 }
 
 async function filingCounts(opids: string[]): Promise<Map<string, { incident: number; enforcement: number }>> {

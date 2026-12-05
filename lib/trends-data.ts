@@ -1,6 +1,7 @@
-import { unstable_cache, revalidateTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { listFamilies } from "@/lib/company-read";
 import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query } from "@/lib/db";
+import { refreshPublicData, TRENDS_TAG } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
 import {
   buildTrendsSnapshot,
@@ -13,11 +14,11 @@ import {
   type TrendsSnapshot,
 } from "@/lib/trends";
 
-export const TRENDS_TAG = "trends";
+export { TRENDS_TAG };
 
-/** Drop the cached chart snapshot after an enforcement import or a company rebuild. */
+/** Drop cached charts and the rest of the public pages after a data write. */
 export function refreshTrends(): void {
-  revalidateTag(TRENDS_TAG, "max");
+  refreshPublicData();
 }
 
 export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v3"], {

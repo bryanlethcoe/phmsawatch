@@ -1,6 +1,6 @@
 import { planCfrRewrite } from "@/lib/cfr";
 import { getPool } from "@/lib/db";
-import { refreshTrends } from "@/lib/trends-data";
+import { refreshPublicData } from "@/lib/public-cache";
 
 export interface CfrRewriteReport {
   dry_run: boolean;
@@ -117,6 +117,6 @@ export async function rewriteStoredCfrSections(dryRun: boolean): Promise<CfrRewr
   } finally {
     client.release();
   }
-  if (!dryRun) refreshTrends();
+  if (!dryRun) refreshPublicData();
   return report;
 }

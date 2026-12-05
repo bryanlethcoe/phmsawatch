@@ -40,6 +40,7 @@ import {
   sectionSlug,
   summarizeRecords,
 } from "@/lib/records";
+import { filterCacheKey, remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
 import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
 import { bundledCaseIds, bundledIncidentIds, recordParticipatesInLink } from "@/lib/enforcement-link-data";
@@ -244,22 +245,37 @@ const CFR_AGG = `
 `;
 
 export const getHomeDocket = cache(async (filters: SearchFilters, page: number): Promise<HomeDocket> => {
+  if (!canQueryDatabase()) {
+    const scope = filters.company ? await companyScope(filters.company) : null;
+    return seedHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
+  }
+  try {
+    const live = await remember(["home-docket-v1", filterCacheKey(filters), String(page)], async () => {
+      const scope = filters.company ? await companyScope(filters.company) : null;
+      return queryHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
+    });
+    if (live) return live;
+  } catch (error) {
+    markDatabaseDown();
+    await logError("getHomeDocket", error);
+  }
   const scope = filters.company ? await companyScope(filters.company) : null;
-  const opids = scope?.opids ?? null;
-  const nameKeys = scope?.nameKeys ?? null;
-  const live = await readDatabase("getHomeDocket", () => queryHome(filters, page, opids, nameKeys));
-  return live ?? seedHome(filters, page, opids, nameKeys);
+  return seedHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
 });
 
 export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> => {
   if (canQueryDatabase()) {
     try {
-      await ensureSchemaOnce();
-      const rows = await query<EntryRow>(`SELECT ${ENTRY_DETAIL_SELECT_LIST} FROM entries WHERE case_or_report_id = $1`, [id]);
-      const record = rows[0] ? rowToRecord(rows[0]) : null;
-      if (record) return record;
-      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
-      if ((counts[0]?.n ?? 0) > 0) return null;
+      const found = await remember(["record-v1", id], async () => {
+        await ensureSchemaOnce();
+        const rows = await query<EntryRow>(`SELECT ${ENTRY_DETAIL_SELECT_LIST} FROM entries WHERE case_or_report_id = $1`, [id]);
+        const record = rows[0] ? rowToRecord(rows[0]) : null;
+        if (record) return { hit: true as const, record };
+        const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+        return { hit: false as const, populated: (counts[0]?.n ?? 0) > 0 };
+      });
+      if (found.hit) return found.record;
+      if (found.populated) return null;
     } catch (error) {
       markDatabaseDown();
       await logError("getRecord", error, { id });
@@ -269,19 +285,32 @@ export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> =
 });
 
 export const getOperatorDirectory = cache(async (q: string, page: number, opids: string[] | null = null): Promise<OperatorDirectory> => {
-  const live = await readDatabase("getOperatorDirectory", () => queryOperatorDirectory(q, page, opids));
-  return live ?? seedOperatorDirectory(q, page, opids);
+  if (!canQueryDatabase()) return seedOperatorDirectory(q, page, opids);
+  try {
+    const live = await remember(["operators-v1", q.trim(), String(page), opids === null ? "*" : opids.join(",")], () =>
+      queryOperatorDirectory(q, page, opids),
+    );
+    if (live) return live;
+  } catch (error) {
+    markDatabaseDown();
+    await logError("getOperatorDirectory", error);
+  }
+  return seedOperatorDirectory(q, page, opids);
 });
 
 export const getOperatorPage = cache(async (opid: string, year: string, page: number): Promise<OperatorPageData | null> => {
   if (canQueryDatabase()) {
     try {
-      await ensureSchemaOnce();
-      const summaries = await query<OperatorSqlRow>(OPERATOR_SQL, [opid]);
-      const summary = summaries[0];
-      if (summary) return await queryOperatorPage(summary, opid, year, page);
-      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
-      if ((counts[0]?.n ?? 0) > 0) return null;
+      const found = await remember(["operator-v1", opid, year, String(page)], async () => {
+        await ensureSchemaOnce();
+        const summaries = await query<OperatorSqlRow>(OPERATOR_SQL, [opid]);
+        const summary = summaries[0];
+        if (summary) return { hit: true as const, page: await queryOperatorPage(summary, opid, year, page) };
+        const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+        return { hit: false as const, populated: (counts[0]?.n ?? 0) > 0, page: null };
+      });
+      if (found.hit) return found.page;
+      if (found.populated) return null;
     } catch (error) {
       markDatabaseDown();
       await logError("getOperatorPage", error, { opid });
@@ -291,31 +320,36 @@ export const getOperatorPage = cache(async (opid: string, year: string, page: nu
 });
 
 export const getCfrIndex = cache(async (page: number): Promise<CfrIndexPage> => {
-  const live = await readDatabase("getCfrIndex", () => queryCfrIndex(page));
-  return live ?? seedCfrIndex(page);
+  if (!canQueryDatabase()) return seedCfrIndex(page);
+  try {
+    const rows = await cachedCfrAggregates();
+    if (rows) return pageCfrIndex(rows, page);
+  } catch (error) {
+    markDatabaseDown();
+    await logError("getCfrIndex", error);
+  }
+  return seedCfrIndex(page);
 });
 
 export const getCfrSectionPage = cache(async (param: string, year: string, page: number): Promise<CfrSectionPageData | null> => {
   if (canQueryDatabase()) {
     try {
-      await ensureSchemaOnce();
-      const names = await query<{ section: string }>(
-        `SELECT DISTINCT cited.section AS section
-         FROM entries e
-         CROSS JOIN LATERAL jsonb_array_elements_text(e.cfr_sections) AS cited(section)
-         WHERE e.record_type = 'enforcement' AND cited.section <> ''`,
-      );
-      if (names.length > 0) {
+      const rows = await cachedCfrAggregates();
+      if (rows && rows.length > 0) {
         const aliases = cfrSectionAliases(
-          names.map((row) => row.section),
+          rows.map((row) => row.section),
           param,
         );
         const section = displayCfrSection(aliases);
         if (!section) return null;
-        return await queryCfrSection(section, aliases, year, page);
+        return await remember(["cfr-section-v1", section, year, String(page), aliases.join("\n")], () =>
+          queryCfrSection(section, aliases, year, page),
+        );
       }
-      const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
-      if ((counts[0]?.n ?? 0) > 0) return null;
+      if (rows) {
+        const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+        if ((counts[0]?.n ?? 0) > 0) return null;
+      }
     } catch (error) {
       markDatabaseDown();
       await logError("getCfrSectionPage", error, { param });
@@ -342,7 +376,20 @@ export async function getDigestRecords(): Promise<PhmsaRecord[]> {
 }
 
 export async function getSitemapSlice(): Promise<SitemapSlice> {
-  const live = await readDatabase("getSitemapSlice", async () => {
+  if (canQueryDatabase()) {
+    try {
+      const live = await remember(["sitemap-slice-v1"], () => loadSitemapSlice());
+      if (live) return live;
+    } catch (error) {
+      markDatabaseDown();
+      await logError("getSitemapSlice", error);
+    }
+  }
+  return seedSitemapSlice();
+}
+
+async function loadSitemapSlice(): Promise<SitemapSlice | null> {
+    await ensureSchemaOnce();
     const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
     if ((counts[0]?.n ?? 0) === 0) return null;
     const [records, operators, sections] = await Promise.all([
@@ -374,9 +421,9 @@ export async function getSitemapSlice(): Promise<SitemapSlice> {
       operators: operators.map((row) => ({ opid: row.opid, latest: row.latest })),
       sections: normalizeCfrSections(sections.map((row) => row.section)),
     };
-  });
-  if (live) return live;
+}
 
+function seedSitemapSlice(): SitemapSlice {
   const seed = loadSeed().records;
   return {
     records: [...seed]
@@ -396,22 +443,27 @@ export async function getSitemapSlice(): Promise<SitemapSlice> {
 export async function getActiveSponsor(): Promise<SponsorWeek | null> {
   if (!canQueryDatabase()) return null;
   try {
-    const rows = await query<SponsorWeek>(
-      `SELECT id::text, sponsor_slug, sponsor_name, tagline, target_url,
-              week_start::text, week_end::text, active
-       FROM sponsor_weeks
-       WHERE active = true
-         AND week_start <= CURRENT_DATE
-         AND (week_end IS NULL OR week_end >= CURRENT_DATE)
-       ORDER BY week_start DESC
-       LIMIT 1`,
-    );
-    return rows[0] ?? null;
+    return await remember(["active-sponsor-v1"], loadActiveSponsor);
   } catch (error) {
     markDatabaseDown();
     await logError("getActiveSponsor", error);
     return null;
   }
+}
+
+async function loadActiveSponsor(): Promise<SponsorWeek | null> {
+  await ensureSchemaOnce();
+  const rows = await query<SponsorWeek>(
+    `SELECT id::text, sponsor_slug, sponsor_name, tagline, target_url,
+            week_start::text, week_end::text, active
+     FROM sponsor_weeks
+     WHERE active = true
+       AND week_start <= CURRENT_DATE
+       AND (week_end IS NULL OR week_end >= CURRENT_DATE)
+     ORDER BY week_start DESC
+     LIMIT 1`,
+  );
+  return rows[0] ?? null;
 }
 
 export async function getLiveStats(): Promise<LiveStats | null> {
@@ -554,17 +606,7 @@ async function queryHome(
   const total = phmsaCount + nrcMatched;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safe = total === 0 ? 1 : Math.min(page, pageCount);
-  const need = safe * PAGE_SIZE;
-  const [phmsaRows, nrcRows] = await Promise.all([
-    phmsaEligible && phmsaCount > 0 ? listDocket(filters, need, opids) : Promise.resolve([]),
-    nrcMatched > 0 ? listNrcForBrowse(filters, need, nameKeys) : Promise.resolve([]),
-  ]);
-  const pageItems = mergeDocketPage(
-    phmsaRows.map(phmsaDatedItem),
-    nrcRows.map(nrcDatedItem),
-    (safe - 1) * PAGE_SIZE,
-    PAGE_SIZE,
-  );
+  const records = await docketPageRecords(filters, safe, phmsaEligible, phmsaCount, nrcMatched, opids, nameKeys);
   const nrcInDatabase = (await nrcStored()) === true;
   return {
     source: nrcCount > 0 && !nrcInDatabase ? "mixed" : "postgres",
@@ -584,11 +626,38 @@ async function queryHome(
       regions: stringList(facets?.regions),
       states: filters.recordType === "nrc" ? mergeStrings(stringList(facets?.states), nrcFacets.states) : stringList(facets?.states),
     },
-    records: pageItems.map((item) => item.record),
+    records,
     total,
     page: safe,
     nrcMatched,
   };
+}
+
+async function docketPageRecords(
+  filters: SearchFilters,
+  safe: number,
+  phmsaEligible: boolean,
+  phmsaCount: number,
+  nrcMatched: number,
+  opids: string[] | null,
+  nameKeys: string[] | null,
+): Promise<HomeDocket["records"]> {
+  const offset = (safe - 1) * PAGE_SIZE;
+  if (nrcMatched === 0) {
+    if (!phmsaEligible || phmsaCount === 0) return [];
+    const paged = await queryRecordPage(filters, safe, opids ? { opids } : {});
+    return paged.records;
+  }
+  if (!phmsaEligible || phmsaCount === 0) {
+    return listNrcForBrowse(filters, PAGE_SIZE, nameKeys, offset);
+  }
+  // Both lists are date-sorted. The merge needs each source's prefix through this page.
+  const need = safe * PAGE_SIZE;
+  const [phmsaRows, nrcRows] = await Promise.all([
+    listDocket(filters, need, opids),
+    listNrcForBrowse(filters, need, nameKeys),
+  ]);
+  return mergeDocketPage(phmsaRows.map(phmsaDatedItem), nrcRows.map(nrcDatedItem), offset, PAGE_SIZE).map((item) => item.record);
 }
 
 async function countDocket(filters: SearchFilters, opids: string[] | null): Promise<number> {
@@ -759,12 +828,16 @@ async function queryOperatorPage(summary: OperatorSqlRow, opid: string, year: st
   };
 }
 
-async function queryCfrIndex(page: number): Promise<CfrIndexPage | null> {
-  const [totals, rows] = await Promise.all([
-    query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`),
-    query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC`),
-  ]);
-  if ((totals[0]?.n ?? 0) === 0) return null;
+function cachedCfrAggregates(): Promise<CfrSqlRow[] | null> {
+  return remember(["cfr-aggregates-v1"], async () => {
+    await ensureSchemaOnce();
+    const totals = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
+    if ((totals[0]?.n ?? 0) === 0) return null;
+    return query<CfrSqlRow>(`${CFR_AGG} ORDER BY count DESC, section ASC`);
+  });
+}
+
+function pageCfrIndex(rows: CfrSqlRow[], page: number): CfrIndexPage {
   const { sections, parts } = partitionCfrCitations(rows.map(toCfrSummary));
   const total = sections.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
