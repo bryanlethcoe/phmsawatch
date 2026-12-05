@@ -318,7 +318,7 @@ async function filingTotals(opids: string[]): Promise<{
   }>(
     `SELECT record_type,
             count(*)::int AS n,
-            COALESCE(SUM(proposed_penalty), 0)::float8 AS proposed,
+            COALESCE(SUM(proposed_penalty) FILTER (WHERE record_type = 'enforcement'), 0)::float8 AS proposed,
             COALESCE(SUM(assessed_penalty) FILTER (WHERE assessed_penalty IS NOT NULL), 0)::float8 AS assessed,
             count(*) FILTER (WHERE assessed_penalty IS NOT NULL)::int AS assessed_cases,
             COALESCE(SUM(property_damage) FILTER (WHERE record_type = 'incident' AND property_damage IS NOT NULL), 0)::float8 AS property_damage,
