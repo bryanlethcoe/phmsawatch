@@ -47,8 +47,6 @@ async function run(request: Request) {
       return json({ ok: true, skipped: true, reason: "Workbook bytes unchanged", year });
     }
 
-    // buildNrcRecords redacts free text before content_hash. onlyChanged compares
-    // that hash, so an already-redacted row is not replaced with the raw workbook.
     const built = buildNrcRecords(bytes, { year, sourceUrl: url, dataAsOf: modified });
     const result = await upsertNrcReports(built.records, { onlyChanged: true });
     if (result.upserted > 0) refreshPublicData();

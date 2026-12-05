@@ -1,7 +1,6 @@
 import { companyKey } from "@/lib/company-name";
 import { evaluateNrcReport } from "@/lib/nrc-filter";
-import { nrcContentHash } from "@/lib/nrc-hash";
-import { redactNarrative } from "@/lib/redact";
+import { sealNrcReport } from "@/lib/nrc-hash";
 import type { NrcMaterial, NrcReport } from "@/lib/types";
 
 const SEQNOS = /^\d{5,8}$/;
@@ -28,7 +27,7 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
   if (!decision.qualifies) return null;
   const company = clip(text(raw.responsible_company), 300);
   const receivedOn = dateOnly(text(raw.received_on)) ?? dateOnly(text(raw.received_at));
-  const description = redactNarrative(combineNarrative(text(raw.description), text(raw.additional_info) ?? text(raw.ADDITIONAL_INFO)));
+  const description = combineNarrative(text(raw.description), text(raw.additional_info) ?? text(raw.ADDITIONAL_INFO));
   const record: NrcReport = {
     seqnos,
     received_at: clip(text(raw.received_at), 40),
@@ -42,9 +41,9 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     incident_datetime: clip(text(raw.incident_datetime), 80),
     incident_dtg: clip(text(raw.incident_dtg), 40),
     description,
-    city: clip(redactNarrative(text(raw.city)), 120),
+    city: clip(text(raw.city), 120),
     state: clip(text(raw.state), 40),
-    county: clip(redactNarrative(text(raw.county)), 80),
+    county: clip(text(raw.county), 80),
     latitude: coordinate(raw.latitude),
     longitude: coordinate(raw.longitude),
     potential: raw.potential === true || text(raw.potential)?.toUpperCase() === "Y" || text(raw.potential) === "true",
@@ -56,13 +55,13 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     number_injured: integer(raw.number_injured),
     any_fatalities: flag(raw.any_fatalities),
     number_fatalities: integer(raw.number_fatalities),
-    federal_agencies: redactNarrative(text(raw.federal_agencies)),
+    federal_agencies: text(raw.federal_agencies),
     pipeline_type: clip(text(raw.pipeline_type), 200),
     dot_regulated: flag(raw.dot_regulated),
     fixed_object_types: fixed.slice(0, 20),
     platform_rig_name: clip(text(raw.platform_rig_name), 300),
     platform_letter: clip(text(raw.platform_letter), 40),
-    location_area: clip(redactNarrative(text(raw.location_area)), 200),
+    location_area: clip(text(raw.location_area), 200),
     location_block: clip(text(raw.location_block), 80),
     ocsg_number: clip(text(raw.ocsg_number), 80),
     ocsp_number: clip(text(raw.ocsp_number), 80),
@@ -73,8 +72,7 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     data_as_of: clip(text(raw.data_as_of), 120),
     content_hash: "",
   };
-  record.content_hash = nrcContentHash(record);
-  return record;
+  return sealNrcReport(record);
 }
 
 function combineNarrative(description: string | null, additional: string | null): string | null {

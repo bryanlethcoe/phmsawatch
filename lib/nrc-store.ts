@@ -1,4 +1,5 @@
 import { ensureSchema, getPool, query } from "@/lib/db";
+import { sealNrcReport } from "@/lib/nrc-hash";
 import type { NrcMaterial, NrcReport } from "@/lib/types";
 
 const NRC_COLUMNS = [
@@ -91,11 +92,9 @@ export async function upsertNrcReports(
   await ensureSchema();
   const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
-  const deduped = dedupe(records);
+  const deduped = nrcRowsForWrite(records);
   let pending = deduped;
   let unchanged = 0;
-  // Callers hash the redacted record. A matching hash means the stored row is
-  // already the redacted text, and this update does not write over it.
   if (options.onlyChanged && !options.replaceExisting && deduped.length > 0) {
     const existing = await query<{ seqnos: string; content_hash: string | null }>(
       `SELECT seqnos, content_hash FROM nrc_reports WHERE seqnos = ANY($1::text[])`,
@@ -206,6 +205,10 @@ export function rowToNrc(row: Record<string, unknown>, includeDescription = true
     data_as_of: asText(row.data_as_of),
     content_hash: asText(row.content_hash) ?? "",
   };
+}
+
+export function nrcRowsForWrite(records: NrcReport[]): NrcReport[] {
+  return dedupe(records.map(sealNrcReport));
 }
 
 function dedupe(records: NrcReport[]): NrcReport[] {

@@ -1,24 +1,3 @@
-/**
- * Contact and name redaction for narratives.
- *
- * PHMSA incident narratives and NRC free text both go through `redactNarrative`.
- * That covers the cron workbook build and the admin import, and record pages call
- * it again on the way out. Redaction runs before the NRC content hash, so a later
- * cron compares redacted text with redacted text and does not write the raw
- * workbook back over a row that is already redacted.
- *
- * Names are replaced only when a cue is present. NRC text is all capitals and is
- * full of vessel, place, and company names, so a general name scan redacts places
- * such as Arthur Kill. A name is removed after an honorific (MR, MRS, MS, DR, CAPT),
- * after a contact cue (REPORTED BY, CONTACTED, SPOKE WITH, CALLER IDENTIFIED AS, POC),
- * or in "<First Last> OF/WITH/FROM <company>".
- *
- * Email addresses, separated phone numbers, and bare 10-digit phone numbers become
- * [redacted]. That includes NOAA's OCEANMAP@NOAA.GOV boilerplate, matching rows
- * already stored with the address removed. Leaving it in the cron output would
- * replace those stored rows with the address.
- */
-
 const NAME_REDACTED = "[name redacted]";
 
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
@@ -78,6 +57,14 @@ export function redactNarrative(value: string | null | undefined): string | null
   if (!trimmed) return null;
   const redacted = redactNames(redactContacts(trimmed)).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return redacted.length ? redacted : null;
+}
+
+export function redactNrcDescription(value: string | null | undefined): string | null {
+  const narrative = redactNarrative(value);
+  if (narrative == null) return null;
+  const homeStreet =
+    /\b(?:(?:his|her|their|caller'?s)\s+(?:home|house|residence)(?:\s+address)?|(?:private\s+)?home\s+address|private\s+residence|(?:resides|lives)\s+at)\b[:\s,-]*(?:is\s+|at\s+|of\s+)?(\d{1,6}\s+(?:[a-z0-9.'#-]+\s+){0,6}(?:street|st|road|rd|ave|avenue|hwy|highway|blvd|lane|ln|court|ct|drive|dr|place|pl|trail|parkway|pkwy|way|circle|cir)\b)/gi;
+  return narrative.replace(homeStreet, (match, street: string) => `${match.slice(0, match.length - street.length)}[address redacted]`);
 }
 
 function redactAfterCue(value: string, cue: RegExp, requireGiven: boolean): string {
