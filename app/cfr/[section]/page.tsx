@@ -71,6 +71,13 @@ export default async function CfrSectionPage({
         </p>
         <p className="kicker">{CFR_PART_LABELS[match.part] ?? `Part ${match.part}`}</p>
         <h1 className="page-title">{heading}</h1>
+        {regulationUrl ? (
+          <p className="ecfr-line">
+            <a href={regulationUrl} target="_blank" rel="noopener noreferrer">
+              {ecfrLinkLabel(match.section)}
+            </a>
+          </p>
+        ) : null}
         <p className="lede">
           Cited in {formatNumber(match.count)} enforcement {match.count === 1 ? "case" : "cases"} across{" "}
           {formatNumber(match.operator_count)} {match.operator_count === 1 ? "operator" : "operators"}
@@ -103,13 +110,6 @@ export default async function CfrSectionPage({
             hrefFor={(next) => pageHref(`/cfr/${match.slug}`, filters.year ? { year: filters.year } : {}, next)}
           />
         </div>
-        {regulationUrl ? (
-          <p className="source-line">
-            <a href={regulationUrl} target="_blank" rel="noopener noreferrer">
-              {ecfrLinkLabel(match.section)}
-            </a>
-          </p>
-        ) : null}
       </div>
     </div>
   );

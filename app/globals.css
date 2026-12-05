@@ -227,6 +227,16 @@ main {
   margin: 0.3rem 0 0.55rem;
 }
 
+.page-title:has(+ .ecfr-line) {
+  margin-bottom: 0.2rem;
+}
+
+.ecfr-line {
+  margin: 0 0 0.85rem;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
 .lede {
   max-width: 68ch;
   margin: 0;
