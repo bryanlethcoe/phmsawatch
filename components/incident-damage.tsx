@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
 
 export const PROPERTY_DAMAGE_NOTE =
-  "Operator-reported estimates from PHMSA incident filings. Amounts may be revised, and not every incident reports a cost.";
+  "PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Amounts may be revised, and not every incident reports a cost.";
 
 /** Shown only when the view includes incident filings. The count is incidents that reported a cost. */
 export function IncidentDamageLine({
@@ -20,7 +20,7 @@ export function IncidentDamageLine({
     <section className="figure-block" aria-label="Incidents">
       <p className="kicker">Incidents</p>
       <p className="damage-line">
-        Reported property damage:{" "}
+        Reported total cost:{" "}
         <span className="damage-amount" title={formatMoney(amount)}>
           {formatCompactMoney(amount)}
         </span>{" "}

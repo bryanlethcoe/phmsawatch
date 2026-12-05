@@ -21,8 +21,8 @@ export function TrendsCharts({ data }: { data: TrendsSnapshot }) {
 
       <ChartCard
         id="property-damage"
-        title="Reported property damage by year (incident reports)"
-        note="Operator-reported estimates from PHMSA incident filings. Not every incident reports a cost. This is not a civil penalty."
+        title="Reported total cost by year (incident reports)"
+        note="PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Not every incident reports a cost."
       >
         <DamageBars rows={data.propertyDamage} />
         <DamageTable rows={data.propertyDamage} />
@@ -160,7 +160,7 @@ function DamageBars({ rows }: { rows: DamageYear[] }) {
   return (
     <div className="trend-scroll">
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="property-damage" className="trend-svg" style={{ minWidth: width }}>
-        <title>Reported property damage by incident year</title>
+        <title>Reported total cost by incident year</title>
         {[0, 0.5, 1].map((step) => {
           const y = pad.top + innerH * (1 - step);
           return (
@@ -179,7 +179,7 @@ function DamageBars({ rows }: { rows: DamageYear[] }) {
           return (
             <g key={row.year}>
               <rect x={x + 4} y={pad.top + innerH - barH} width={barW} height={barH} fill="#13241c">
-                <title>{`${row.year} reported property damage ${formatMoney(row.amount)} across ${row.incidents} incidents`}</title>
+                <title>{`${row.year} reported total cost ${formatMoney(row.amount)} across ${row.incidents} incidents`}</title>
               </rect>
               <text x={x + slot / 2} y={height - 8} textAnchor="middle" className="trend-axis">
                 {String(row.year).slice(2)}
@@ -188,7 +188,7 @@ function DamageBars({ rows }: { rows: DamageYear[] }) {
           );
         })}
       </svg>
-      <Legend items={[{ label: "Reported property damage", color: "#13241c" }]} />
+      <Legend items={[{ label: "Reported total cost", color: "#13241c" }]} />
     </div>
   );
 }
@@ -297,11 +297,11 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
 function DamageTable({ rows }: { rows: DamageYear[] }) {
   return (
     <table className="trend-table">
-      <caption className="sr-only">Reported property damage by incident year</caption>
+      <caption className="sr-only">Reported total cost by incident year</caption>
       <thead>
         <tr>
           <th>Year</th>
-          <th>Reported property damage</th>
+          <th>Reported total cost</th>
           <th>Incidents reporting a cost</th>
         </tr>
       </thead>
