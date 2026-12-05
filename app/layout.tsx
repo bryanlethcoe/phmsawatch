@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { PageviewBeacon } from "@/components/pageview-beacon";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteQuote } from "@/components/site-quote";
 import { SponsorBar } from "@/components/sponsor-bar";
 import { getActiveSponsor } from "@/lib/data";
 import { siteName, siteUrl } from "@/lib/site";
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Suspense fallback={null}>
           <PageviewBeacon />
         </Suspense>
+        <SiteQuote />
         <SponsorBar sponsor={sponsor} />
         <SiteHeader />
         <main id="main">{children}</main>
