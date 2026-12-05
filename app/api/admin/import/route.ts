@@ -4,7 +4,7 @@ import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/i
 import { normalizeNrcRecord } from "@/lib/nrc-record";
 import { upsertNrcReports } from "@/lib/nrc-store";
 import { normalizeRecord } from "@/lib/records";
-import { refreshTrends } from "@/lib/trends-data";
+import { refreshPublicData } from "@/lib/public-cache";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 const MAX_ENTRIES = 1_000;
@@ -69,7 +69,7 @@ async function importPhmsa(body: Record<string, unknown>) {
   }
 
   const result = await importEntries(records, { replaceExisting: body.replaceExisting === true });
-  refreshTrends();
+  refreshPublicData();
   return json({ ok: true, upserted: result.upserted, replaced: result.replaced });
 }
 
@@ -102,6 +102,7 @@ async function importNrc(body: Record<string, unknown>) {
   }
 
   const result = await upsertNrcReports(records, { replaceExisting: body.replaceExisting === true });
+  refreshPublicData();
   return json({ ok: true, upserted: result.upserted, unchanged: result.unchanged, replaced: result.replaced });
 }
 
@@ -133,5 +134,6 @@ async function importEnforcementLinks(body: Record<string, unknown>) {
     );
   }
   const result = await updateEnforcementLinks(updates);
+  refreshPublicData();
   return json({ ok: true, updated: result.updated, missing: result.missing.slice(0, 20) });
 }

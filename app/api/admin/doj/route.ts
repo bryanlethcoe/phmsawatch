@@ -1,5 +1,6 @@
 import { adminGuard, asRecord, json, readJson, requireDatabase, withErrors } from "@/lib/api";
 import { parseDojCase, replaceDojCases } from "@/lib/doj";
+import { refreshPublicData } from "@/lib/public-cache";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
     }
     const dataAsOf = typeof body.data_as_of === "string" ? body.data_as_of : null;
     const result = await replaceDojCases(cases, dataAsOf);
+    refreshPublicData();
     return json({ ok: true, upserted: result.upserted });
   });
 }

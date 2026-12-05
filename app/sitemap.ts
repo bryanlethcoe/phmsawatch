@@ -3,10 +3,11 @@ import { companySlugs } from "@/lib/company-read";
 import { getSitemapSlice } from "@/lib/data";
 import { nrcHref } from "@/lib/nrc-display";
 import { listNrcForBrowse } from "@/lib/nrc-read";
+import { remember } from "@/lib/public-cache";
 import { cfrHref, emptyFilters, operatorHref } from "@/lib/records";
 import { absoluteUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
 const SITEMAP_URL_CAP = 2_000;
 
@@ -21,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [slice, nrcRecords, slugs] = await Promise.all([
     getSitemapSlice(),
-    listNrcForBrowse({ ...emptyFilters(), recordType: "nrc" }, 300),
+    remember(["sitemap-nrc-v1"], () => listNrcForBrowse({ ...emptyFilters(), recordType: "nrc" }, 300)),
     companySlugs(),
   ]);
   const companies = slugs.map((slug) => ({

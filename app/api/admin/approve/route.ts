@@ -1,5 +1,6 @@
 import { adminGuard, asRecord, asString, json, readJson, requireDatabase, withErrors } from "@/lib/api";
 import { promoteEntry, query } from "@/lib/db";
+import { refreshPublicData } from "@/lib/public-cache";
 import { isRecordType } from "@/lib/records";
 import type { PhmsaRecord } from "@/lib/types";
 
@@ -102,6 +103,7 @@ export async function POST(request: Request) {
       [id, status, reviewerNote],
     );
 
+    if (promoted) refreshPublicData();
     return json({ ok: true, promoted, submission: updated[0] ?? null });
   });
 }

@@ -1,5 +1,6 @@
 import { adminGuard, asRecord, asString, json, readJson, requireDatabase, withErrors } from "@/lib/api";
 import { query } from "@/lib/db";
+import { refreshPublicData } from "@/lib/public-cache";
 import { isHttpUrl } from "@/lib/format";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
         [id, slug, name, tagline, target, weekStart, weekEnd || null, active],
       );
       if (!rows[0]) return json({ error: "Sponsor week not found." }, 404);
+      refreshPublicData();
       return json({ ok: true, week: rows[0] });
     }
 
@@ -74,6 +76,7 @@ export async function POST(request: Request) {
        RETURNING id::text, sponsor_slug, sponsor_name, tagline, target_url, week_start::text, week_end::text, active`,
       [slug, name, tagline, target, weekStart, weekEnd || null, active],
     );
+    refreshPublicData();
     return json({ ok: true, week: rows[0] }, 201);
   });
 }

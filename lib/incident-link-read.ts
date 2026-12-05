@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getRecord } from "@/lib/data";
 import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query } from "@/lib/db";
+import { remember } from "@/lib/public-cache";
 import { displayedRelatedReports, loadEnforcementLinks } from "@/lib/enforcement-link-data";
 import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
 import type { PhmsaRecord } from "@/lib/types";
@@ -20,10 +21,10 @@ export async function enforcementCasesForIncident(reportId: string): Promise<Phm
          FROM entries
          WHERE record_type = 'enforcement'
            AND (
-             related_incident_reports IS NOT NULL
+             related_incident_reports @> $2::jsonb
              OR case_or_report_id = ANY($1::text[])
            )`,
-        [[...fromBundle]],
+        [[...fromBundle], JSON.stringify([{ report_id: reportId }])],
       );
       ids.clear();
       for (const row of rows) {
@@ -52,31 +53,41 @@ export function reportsForEnforcement(record: PhmsaRecord): RelatedIncidentRepor
 }
 
 export const linkedIncidentIdSet = cache(async (): Promise<Set<string>> => {
+  if (!canQueryDatabase()) return new Set(bundleIncidentIds(new Set()));
+  try {
+    const ids = await remember(["linked-incident-ids-v1"], loadLinkedIncidentIds);
+    return new Set(ids);
+  } catch (error) {
+    markDatabaseDown();
+    console.error("[phmsawatch] linked incident index failed", error instanceof Error ? error.message : error);
+    return new Set(bundleIncidentIds(new Set()));
+  }
+});
+
+async function loadLinkedIncidentIds(): Promise<string[]> {
+  await ensureSchemaOnce();
+  const rows = await query<{ case_or_report_id: string; related_incident_reports: unknown }>(
+    `SELECT case_or_report_id, related_incident_reports
+     FROM entries
+     WHERE record_type = 'enforcement' AND related_incident_reports IS NOT NULL`,
+  );
   const ids = new Set<string>();
-  const bundle = loadEnforcementLinks().links;
   const stored = new Set<string>();
-  if (canQueryDatabase()) {
-    try {
-      await ensureSchemaOnce();
-      const rows = await query<{ case_or_report_id: string; related_incident_reports: unknown }>(
-        `SELECT case_or_report_id, related_incident_reports
-         FROM entries
-         WHERE record_type = 'enforcement' AND related_incident_reports IS NOT NULL`,
-      );
-      for (const row of rows) {
-        stored.add(row.case_or_report_id);
-        for (const ref of parseRelatedIncidentReports({ related_incident_reports: row.related_incident_reports })) {
-          ids.add(ref.report_id);
-        }
-      }
-    } catch (error) {
-      markDatabaseDown();
-      console.error("[phmsawatch] linked incident index failed", error instanceof Error ? error.message : error);
+  for (const row of rows) {
+    stored.add(row.case_or_report_id);
+    for (const ref of parseRelatedIncidentReports({ related_incident_reports: row.related_incident_reports })) {
+      ids.add(ref.report_id);
     }
   }
-  for (const [cpf, refs] of Object.entries(bundle)) {
-    if (stored.has(cpf)) continue;
-    for (const ref of refs) ids.add(ref.report_id);
+  for (const id of bundleIncidentIds(stored)) ids.add(id);
+  return [...ids];
+}
+
+function bundleIncidentIds(storedCases: Set<string>): string[] {
+  const ids: string[] = [];
+  for (const [cpf, refs] of Object.entries(loadEnforcementLinks().links)) {
+    if (storedCases.has(cpf)) continue;
+    for (const ref of refs) ids.push(ref.report_id);
   }
   return ids;
-});
+}

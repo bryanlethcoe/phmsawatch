@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/redact.test.ts lib/nrc-numbers.test.ts lib/nrc-browse.test.ts lib/company-families.test.ts lib/company-families.rebuild.test.ts lib/penalty.test.ts lib/filter-summary.test.ts lib/trends.test.ts lib/cfr.test.ts lib/ecfr.test.ts",
+    "test": "tsx --test lib/redact.test.ts lib/nrc-numbers.test.ts lib/nrc-browse.test.ts lib/company-families.test.ts lib/company-families.rebuild.test.ts lib/penalty.test.ts lib/filter-summary.test.ts lib/trends.test.ts lib/cfr.test.ts lib/ecfr.test.ts lib/public-cache.test.ts",
     "seed": "tsx scripts/seed.ts",
     "parse-nrc": "tsx scripts/parse-nrc.ts"
   },

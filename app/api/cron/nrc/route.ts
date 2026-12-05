@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { cronGuard, json, withErrors } from "@/lib/api";
+import { refreshPublicData } from "@/lib/public-cache";
 import { ensureSchema } from "@/lib/db";
 import { buildNrcRecords, nrcWorkbookUrl } from "@/lib/nrc-build";
 import { getNrcSourceState, saveNrcSourceState, upsertNrcReports } from "@/lib/nrc-store";
@@ -50,6 +51,7 @@ async function run(request: Request) {
     // that hash, so an already-redacted row is not replaced with the raw workbook.
     const built = buildNrcRecords(bytes, { year, sourceUrl: url, dataAsOf: modified });
     const result = await upsertNrcReports(built.records, { onlyChanged: true });
+    if (result.upserted > 0) refreshPublicData();
     await saveNrcSourceState({
       source_year: year,
       source_url: url,

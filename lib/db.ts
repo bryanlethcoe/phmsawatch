@@ -508,13 +508,18 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
   };
 }
 
-/** List and pagination selects. Narrative text stays off these queries. */
-const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter((column) => column !== "narrative" && column !== "nrc_report_numbers");
+/**
+ * List and pagination selects. Narrative, the filing summary, and the PDF
+ * document list stay off these queries. List cards use the title and pdf_url.
+ */
+const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter(
+  (column) => column !== "narrative" && column !== "nrc_report_numbers" && column !== "summary",
+);
 
-export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url, pdf_documents`;
+export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url`;
 
-/** Record detail. Includes the operator narrative and any NRC report numbers. */
-export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, narrative, nrc_report_numbers`;
+/** Record detail. Includes the summary, the operator narrative, and any NRC report numbers. */
+export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, summary, narrative, nrc_report_numbers`;
 
 export async function updateEnforcementLinks(
   updates: { case_or_report_id: string; related_incident_reports: RelatedIncidentReport[] }[],

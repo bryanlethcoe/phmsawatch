@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import { canQueryDatabase, ensureSchema, ensureSchemaOnce, getPool, markDatabaseDown, query } from "@/lib/db";
+import { remember } from "@/lib/public-cache";
 
 export interface DojOperator {
   name: string;
@@ -101,6 +102,15 @@ async function casesFromDatabase(): Promise<DojCase[] | null> {
   if (!canQueryDatabase()) return null;
   try {
     await ensureSchemaOnce();
+    return await remember(["doj-cases-v1"], loadDojCases);
+  } catch (error) {
+    markDatabaseDown();
+    console.error("[phmsawatch] doj catalog failed", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+async function loadDojCases(): Promise<DojCase[] | null> {
     const count = await query<{ n: number }>(`SELECT count(*)::int AS n FROM doj_case`);
     if ((count[0]?.n ?? 0) === 0) return null;
     const rows = await query<{
@@ -130,11 +140,6 @@ async function casesFromDatabase(): Promise<DojCase[] | null> {
       operators: operators(row.operators),
       source_url: row.source_url,
     }));
-  } catch (error) {
-    markDatabaseDown();
-    console.error("[phmsawatch] doj catalog failed", error instanceof Error ? error.message : error);
-    return null;
-  }
 }
 
 function fromPhmsaRow(row: Record<string, unknown>): DojCase | null {
