@@ -342,6 +342,12 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+.trend-table th.trend-summary,
+.trend-table td.trend-summary {
+  text-align: left;
+  font-variant-numeric: normal;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

@@ -1,4 +1,5 @@
 import { isPartOnlyCitation, normalizeCfrSection } from "@/lib/cfr";
+import { cfrTrendLabel } from "@/lib/ecfr";
 import { cfrHref } from "@/lib/records";
 import { SYSTEM_TYPES } from "@/lib/types";
 
@@ -22,6 +23,8 @@ export interface NamedCount {
   label: string;
   count: number;
   href?: string;
+  /** Short eCFR subject for the Trends section chart. Null when this section has no label. */
+  summary?: string | null;
 }
 
 export interface CompanyPenalty {
@@ -129,7 +132,7 @@ export function topSections(rows: SectionCountRow[], limit = 15): NamedCount[] {
       existing.count += row.count;
       continue;
     }
-    merged.set(section, { label: section, count: row.count, href: cfrHref(section) });
+    merged.set(section, { label: section, count: row.count, href: cfrHref(section), summary: cfrTrendLabel(section) });
   }
   return [...merged.values()]
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))

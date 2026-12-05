@@ -5,6 +5,7 @@ import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { cfrCitationLabel, cfrRedirectTarget, isPartOnlyCitation } from "@/lib/cfr";
+import { ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
 import { getCfrSectionPage } from "@/lib/data";
 import { formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { formatSignedPercent } from "@/lib/penalty";
@@ -56,6 +57,7 @@ export default async function CfrSectionPage({
   if (!data) notFound();
   const match = data.section;
   const partOnly = isPartOnlyCitation(match.section);
+  const regulationUrl = ecfrUrl(match.section);
   const heading = partOnly ? cfrCitationLabel(match.section) : `§${match.section}`;
   const assessedPercent = formatSignedPercent(match.assessed_penalty, match.proposed_penalty);
 
@@ -101,11 +103,13 @@ export default async function CfrSectionPage({
             hrefFor={(next) => pageHref(`/cfr/${match.slug}`, filters.year ? { year: filters.year } : {}, next)}
           />
         </div>
-        <p className="source-line">
-          <a href="https://www.ecfr.gov/current/title-49" rel="noopener noreferrer">
-            Title 49 on eCFR
-          </a>
-        </p>
+        {regulationUrl ? (
+          <p className="source-line">
+            <a href={regulationUrl} target="_blank" rel="noopener noreferrer">
+              {ecfrLinkLabel(match.section)}
+            </a>
+          </p>
+        ) : null}
       </div>
     </div>
   );

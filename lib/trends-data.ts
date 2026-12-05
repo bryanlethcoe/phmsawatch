@@ -20,7 +20,7 @@ export function refreshTrends(): void {
   revalidateTag(TRENDS_TAG, "max");
 }
 
-export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v2"], {
+export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v3"], {
   revalidate: 60 * 60 * 24,
   tags: [TRENDS_TAG],
 });
