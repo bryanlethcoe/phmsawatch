@@ -103,6 +103,15 @@ export function formatSignedPercent(assessed: number, proposed: number): string 
   return `${rounded < 0 ? "−" : "+"}${abs}%`;
 }
 
+export function tallyProposed(records: { record_type: string; proposed_penalty: number | null }[]): number {
+  let proposed = 0;
+  for (const record of records) {
+    if (record.record_type !== "enforcement" || record.proposed_penalty == null) continue;
+    proposed += record.proposed_penalty;
+  }
+  return proposed;
+}
+
 /** Real assessed amounts only. A null assessment is omitted. A zero assessment is counted. */
 export function tallyAssessed(
   records: { record_type: string; assessed_penalty: number | null; date?: string | null }[],

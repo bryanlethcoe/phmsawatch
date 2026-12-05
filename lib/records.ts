@@ -1,7 +1,7 @@
 import { normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
 import { safeDecode } from "@/lib/format";
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
-import { cleanReductionBasis, tallyAssessed } from "@/lib/penalty";
+import { cleanReductionBasis, tallyAssessed, tallyProposed } from "@/lib/penalty";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
 import { redactNarrative } from "@/lib/redact";
 import type {
@@ -267,12 +267,10 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
   const operators = new Set<string>();
   let enforcement = 0;
   let incident = 0;
-  let proposed = 0;
   for (const record of records) {
     operators.add(record.opid);
     if (record.record_type === "enforcement") enforcement += 1;
     else incident += 1;
-    if (record.proposed_penalty != null) proposed += record.proposed_penalty;
   }
   const assessed = tallyAssessed(records);
   const damage = tallyPropertyDamage(records);
@@ -282,7 +280,7 @@ export function summarizeRecords(records: PhmsaRecord[]): DatasetSummary {
     incident,
     nrc: 0,
     operators: operators.size,
-    proposed_penalty: proposed,
+    proposed_penalty: tallyProposed(records),
     assessed_penalty: assessed.assessed,
     assessed_cases: assessed.cases,
     assessed_since: assessed.since,
@@ -358,7 +356,7 @@ export function buildOperators(records: PhmsaRecord[]): OperatorSummary[] {
     entry.record_count += 1;
     if (record.record_type === "enforcement") entry.enforcement_count += 1;
     else entry.incident_count += 1;
-    if (record.proposed_penalty != null) entry.proposed_penalty += record.proposed_penalty;
+    if (record.record_type === "enforcement" && record.proposed_penalty != null) entry.proposed_penalty += record.proposed_penalty;
     if (record.record_type === "enforcement" && record.assessed_penalty != null) {
       entry.assessed_penalty += record.assessed_penalty;
       entry.assessed_cases += 1;
