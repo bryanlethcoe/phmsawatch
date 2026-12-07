@@ -1,5 +1,7 @@
 import { asRecord, asString, json, readJson, requireDatabase, withErrors } from "@/lib/api";
+import { listFamilies } from "@/lib/company-read";
 import { query } from "@/lib/db";
+import { anyNameSearchMatch, normalizedNameHitSkipsMissLog } from "@/lib/name-search";
 
 export async function POST(request: Request) {
   return withErrors("api/search-miss", async () => {
@@ -29,8 +31,22 @@ export async function POST(request: Request) {
     const unavailable = requireDatabase();
     if (unavailable) return json({ ok: true, logged: false }, 200);
 
+    const searched = queryText || compact.q;
+    const loggedFilters = {
+      ...compact,
+      company: asString(filters.company).slice(0, 80),
+      linked: filters.linked === true || asString(filters.linked) === "1",
+    };
+    if (normalizedNameHitSkipsMissLog(searched, loggedFilters, true)) {
+      const families = await listFamilies().catch(() => []);
+      const companyHit = families.some((family) =>
+        anyNameSearchMatch([family.display_name, family.slug, ...family.members.map((member) => member.name)], searched),
+      );
+      if (companyHit) return json({ ok: true, logged: false }, 200);
+    }
+
     await query(`INSERT INTO zero_result_searches (query, filters) VALUES ($1, $2::jsonb)`, [
-      queryText || compact.q,
+      searched,
       JSON.stringify(compact),
     ]);
     return json({ ok: true, logged: true }, 201);
