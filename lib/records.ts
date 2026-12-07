@@ -2,6 +2,7 @@ import { normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@
 import { safeDecode } from "@/lib/format";
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
 import { cleanReductionBasis, tallyAssessed, tallyProposed } from "@/lib/penalty";
+import { nameSearchMatches } from "@/lib/name-search";
 import { nrcNumbersProvided, parseNrcReportNumbers } from "@/lib/nrc-numbers";
 import { redactNarrative } from "@/lib/redact";
 import type {
@@ -256,7 +257,7 @@ export function filterRecords(records: PhmsaRecord[], filters: SearchFilters): P
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
-        if (!haystack.includes(q)) return false;
+        if (!haystack.includes(q) && !nameSearchMatches(record.operator_name, filters.q)) return false;
       }
       return true;
     })

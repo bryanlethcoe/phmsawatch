@@ -3,6 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import type { CompanyFamily } from "@/lib/company-families";
 import { companyKey } from "@/lib/company-name";
+import { anyNameSearchMatch } from "@/lib/name-search";
 import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query, rowToRecord, ENTRY_SELECT_LIST, type EntryRow } from "@/lib/db";
 import { loadNrcSeed } from "@/lib/nrc-seed";
 import { nrcStored } from "@/lib/nrc-read";
@@ -68,13 +69,24 @@ const catalog = cache(async (): Promise<{ families: CompanyFamily[]; dataAsOf: s
   return { families: seed.families, dataAsOf: seed.data_as_of, sourcePage: seed.source_page };
 });
 
+/** Company directory match: plain substring, OpID, or the shared name key. */
+export function familiesMatchingQuery(families: CompanyFamily[], q: string): CompanyFamily[] {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return families;
+  return families.filter((family) => {
+    if (family.display_name.toLowerCase().includes(needle) || family.slug.includes(needle)) return true;
+    if (anyNameSearchMatch([family.display_name, family.slug, ...family.members.map((member) => member.name)], q)) return true;
+    return family.members.some((member) => member.opid === needle || (member.name ?? "").toLowerCase().includes(needle));
+  });
+}
+
 export async function listCompanies(
   q: string,
   page: number,
 ): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
   const load = () => listCompaniesUncached(q, page);
   if (!canQueryDatabase()) return load();
-  return remember(["companies-v1", q.trim().toLowerCase(), String(page)], load);
+  return remember(["companies-v2", q.trim().toLowerCase(), String(page)], load);
 }
 
 async function listCompaniesUncached(
@@ -82,13 +94,7 @@ async function listCompaniesUncached(
   page: number,
 ): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
   const { families, dataAsOf } = await catalog();
-  const needle = q.trim().toLowerCase();
-  const matched = needle
-    ? families.filter((family) => {
-        if (family.display_name.toLowerCase().includes(needle) || family.slug.includes(needle)) return true;
-        return family.members.some((member) => member.opid === needle || (member.name ?? "").toLowerCase().includes(needle));
-      })
-    : families;
+  const matched = familiesMatchingQuery(families, q);
   const counts = await filingCounts(matched.flatMap((family) => family.members.map((member) => member.opid)));
   const companies = matched
     .map((family) => {
