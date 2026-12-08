@@ -9,6 +9,8 @@ export function SiteFooter() {
           <strong>{disclaimer}</strong>
         </p>
         <p>
+          <Link href="/foia">FOIA reading room</Link>
+          {" · "}
           <Link href="/newsletter">Tuesday digest</Link>
           {" · "}
           <Link href="/submit">Submit a filing or correction</Link>

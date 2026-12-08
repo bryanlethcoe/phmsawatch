@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { getCompanyPage } from "@/lib/company-read";
+import { groupsForCompany } from "@/lib/foia-group";
+import { foiaCatalog } from "@/lib/foia-read";
 import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatNumber } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
@@ -35,6 +38,7 @@ export default async function CompanyPage({
   if (!company) notFound();
   const asOf = company.dataAsOf ? company.dataAsOf.slice(0, 10) : "the file date";
   const family = company.family;
+  const foia = groupsForCompany(await foiaCatalog(), family);
   const penaltyCompact = aggregatePenaltyText(
     company.proposedPenalty,
     company.assessedPenalty,
@@ -137,6 +141,8 @@ export default async function CompanyPage({
           incidentTotal={company.incidents}
           hrefFor={(next) => pageHref(`/companies/${family.slug}`, { npage: company.nrcPage > 1 ? String(company.nrcPage) : undefined }, next)}
         />
+
+        <FoiaGroupedRecords groups={foia} heading="FOIA reading room records" />
 
         <section aria-labelledby="company-nrc" style={{ marginTop: "1.6rem" }}>
           <div className="section-head">
