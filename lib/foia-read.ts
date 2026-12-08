@@ -176,7 +176,7 @@ async function loadFoiaCatalog(): Promise<FoiaCatalogItem[]> {
   const rows = await query<FoiaCatalogRow>(
     `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
             d.is_scanned, d.is_compilation, d.operator_redacted, d.match_confidence, d.classification, d.hidden_at::text,
-            p.operator_heading, l.link_type, l.target_id, e.opid, e.title AS record_title
+            p.operator_heading, l.link_type, l.target_id, e.opid, e.operator_name, e.title AS record_title
      FROM foia_document d
      JOIN foia_page p ON p.url = d.page_url
      LEFT JOIN foia_document_link l ON l.document_id = d.id
@@ -194,6 +194,7 @@ async function loadFoiaCatalog(): Promise<FoiaCatalogItem[]> {
           linkType: row.link_type,
           targetId: row.target_id,
           opid: row.opid,
+          operatorName: row.operator_name,
           recordTitle: row.record_title,
         });
       }
@@ -208,6 +209,7 @@ interface FoiaCatalogRow extends FoiaRow {
   link_type: string | null;
   target_id: string | null;
   opid: string | null;
+  operator_name: string | null;
   record_title: string | null;
 }
 

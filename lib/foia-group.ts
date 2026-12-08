@@ -6,6 +6,7 @@ export interface FoiaCatalogLink {
   linkType: "case" | "incident" | "operator" | "nrc";
   targetId: string;
   opid: string | null;
+  operatorName: string | null;
   recordTitle: string | null;
 }
 
@@ -33,7 +34,7 @@ export interface FoiaIndexSection {
   slug: string | null;
   operatorOpid: string | null;
   title: string;
-  documents: Array<FoiaCatalogItem & { caseIds: string[] }>;
+  documents: Array<FoiaCatalogItem & { caseIds: string[]; subheading: string | null }>;
 }
 
 const UNMATCHED = "Not matched to a safety-program family";
@@ -57,8 +58,8 @@ export const FOIA_HEADING_OPIDS: Record<string, string> = {
   "Denbury Gulf Coast Pipeline, LLC": "32545",
   "Cheniere Energy, LLC": "39429",
   "TC Energy Corporation": "405",
-  "TC Energy Keystone Pipeline Failure – December 7, 2022": "405",
-  "South Bow Keystone Pipeline Incident Records (NPS-30 MP-17)": "405",
+  "TC Energy Keystone Pipeline Failure – December 7, 2022": "32334",
+  "South Bow Keystone Pipeline Incident Records (NPS-30 MP-17)": "32334",
 };
 
 export function headingMatchesNames(heading: string, names: Array<string | null | undefined>): boolean {
@@ -78,22 +79,33 @@ export function groupsForCompany(items: FoiaCatalogItem[], family: FoiaFamily): 
   return groupsForScope(items, opids, familySearchNames(family));
 }
 
-export function indexByCompany(items: FoiaCatalogItem[], families: FoiaFamily[]): FoiaIndexSection[] {
+export function indexByCompany(
+  items: FoiaCatalogItem[],
+  families: FoiaFamily[],
+  operatorNames: Record<string, string> = {},
+): FoiaIndexSection[] {
+  const names = { ...namesFromLinks(items), ...operatorNames };
   const buckets = new Map<string, FoiaIndexSection>();
   const unmatched: FoiaIndexSection = { slug: null, operatorOpid: null, title: UNMATCHED, documents: [] };
   for (const item of items) {
     const family = familyForItem(item, families);
-    const listed = { ...item, caseIds: caseIds(item) };
+    const listed = { ...item, caseIds: caseIds(item), subheading: mvpSubheading(item) };
     if (family) {
       const section = buckets.get(family.slug) ?? { slug: family.slug, operatorOpid: null, title: family.display_name, documents: [] };
       section.documents.push(listed);
       buckets.set(family.slug, section);
       continue;
     }
-    const opid = operatorLevel(item) ? FOIA_HEADING_OPIDS[item.operatorHeading] : undefined;
+    const opid = resolvedOpid(item);
     if (opid) {
       const key = `operator:${opid}`;
-      const section = buckets.get(key) ?? { slug: null, operatorOpid: opid, title: item.operatorHeading, documents: [] };
+      const section = buckets.get(key) ?? {
+        slug: null,
+        operatorOpid: opid,
+        title: names[opid] ?? item.operatorHeading,
+        documents: [],
+      };
+      if (names[opid]) section.title = names[opid];
       section.documents.push(listed);
       buckets.set(key, section);
       continue;
@@ -137,6 +149,26 @@ function headingInScope(heading: string, opids: Set<string>, names: Array<string
   const curated = FOIA_HEADING_OPIDS[heading];
   if (curated && opids.has(curated)) return true;
   return headingMatchesNames(heading, names);
+}
+
+function resolvedOpid(item: FoiaCatalogItem): string | null {
+  const fromLink = item.links.find((link) => link.opid)?.opid;
+  if (fromLink) return fromLink;
+  return FOIA_HEADING_OPIDS[item.operatorHeading] ?? null;
+}
+
+function mvpSubheading(item: FoiaCatalogItem): string | null {
+  return item.operatorHeading === "Mountain Valley Pipeline" ? "Mountain Valley Pipeline" : null;
+}
+
+function namesFromLinks(items: FoiaCatalogItem[]): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const item of items) {
+    for (const link of item.links) {
+      if (link.opid && link.operatorName) names[link.opid] = link.operatorName;
+    }
+  }
+  return names;
 }
 
 function operatorLevel(item: FoiaCatalogItem): boolean {

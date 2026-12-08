@@ -28,8 +28,8 @@ export default async function FoiaIndexPage() {
           {formatNumber(total)} {total === 1 ? "document" : "documents"}. Grouped by operators sharing PHMSA safety programs. Exact copies of documents already on a case page are not listed.
         </p>
         {sections.map((section) => (
-          <section key={section.slug ?? "unmatched"} style={{ marginTop: "1.4rem" }} aria-labelledby={section.slug ?? "unmatched"}>
-            <h2 id={section.slug ?? "unmatched"} className="kicker">
+          <section key={section.slug ?? section.operatorOpid ?? "unmatched"} style={{ marginTop: "1.4rem" }} aria-labelledby={section.slug ?? section.operatorOpid ?? "unmatched"}>
+            <h2 id={section.slug ?? section.operatorOpid ?? "unmatched"} className="kicker">
               {section.slug ? (
                 <Link href={`/companies/${section.slug}`}>{section.title}</Link>
               ) : section.operatorOpid ? (
@@ -39,30 +39,44 @@ export default async function FoiaIndexPage() {
               )}
               <span className="count"> {formatNumber(section.documents.length)}</span>
             </h2>
-            <ul className="doc-list">
-              {section.documents.map((document) => (
-                <li key={document.id}>
-                  <a href={document.pageUrl} target="_blank" rel="noopener noreferrer">
-                    {document.title} ↗
-                  </a>
-                  {document.caseIds.length > 0 ? (
-                    <p className="note">
-                      {document.caseIds.map((id, index) => (
-                        <span key={id}>
-                          {index > 0 ? " · " : ""}
-                          <Link href={`/records/${encodeURIComponent(id)}`}>{id}</Link>
-                        </span>
-                      ))}
-                    </p>
-                  ) : (
-                    <p className="note">{document.operatorHeading}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {sectionGroups(section.documents).map((group) => (
+              <div key={group.subheading ?? "files"}>
+                {group.subheading ? <h3 className="kicker">{group.subheading}</h3> : null}
+                <ul className="doc-list">
+                  {group.documents.map((document) => (
+                    <li key={document.id}>
+                      <a href={document.pageUrl} target="_blank" rel="noopener noreferrer">
+                        {document.title} ↗
+                      </a>
+                      {document.caseIds.length > 0 ? (
+                        <p className="note">
+                          {document.caseIds.map((id, index) => (
+                            <span key={id}>
+                              {index > 0 ? " · " : ""}
+                              <Link href={`/records/${encodeURIComponent(id)}`}>{id}</Link>
+                            </span>
+                          ))}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         ))}
       </div>
     </div>
   );
+}
+
+function sectionGroups<T extends { subheading: string | null }>(documents: T[]): { subheading: string | null; documents: T[] }[] {
+  const groups: { subheading: string | null; documents: T[] }[] = [];
+  const ordered = [...documents.filter((document) => !document.subheading), ...documents.filter((document) => document.subheading)];
+  for (const document of ordered) {
+    const current = groups[groups.length - 1];
+    if (current && current.subheading === document.subheading) current.documents.push(document);
+    else groups.push({ subheading: document.subheading, documents: [document] });
+  }
+  return groups;
 }

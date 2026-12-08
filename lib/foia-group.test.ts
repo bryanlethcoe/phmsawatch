@@ -9,7 +9,7 @@ test("a Pegasus file follows the CPF's operator, not the ExxonMobil heading", ()
   const fir = item({
     id: "fir",
     operatorHeading: "ExxonMobil Pipeline",
-    links: [{ linkType: "case", targetId: "420135006H", opid: "300", recordTitle: "Mobil Pegasus" }],
+    links: [{ linkType: "case", targetId: "420135006H", opid: "300", operatorName: mobil, recordTitle: "Mobil Pegasus" }],
   });
   const plans = item({
     id: "plans",
@@ -29,12 +29,38 @@ test("a Pegasus file follows the CPF's operator, not the ExxonMobil heading", ()
   );
 });
 
-test("Mountain Valley and Equitrans files land on OpID 31604, and Atlantic Coast stays unmatched", () => {
+test("operators without a family are grouped by their database name, with Mountain Valley as a subheading", () => {
   const mvp = item({
     id: "mvp",
     classification: "operator_level_only",
     operatorHeading: "Mountain Valley Pipeline",
     links: [],
+  });
+  const nopso = item({
+    id: "nopso",
+    operatorHeading: "Equitrans, L.P.",
+    links: [
+      {
+        linkType: "case",
+        targetId: "12023053NOPSO",
+        opid: "31604",
+        operatorName: "EQUITRANS MIDSTREAM CORPORATION",
+        recordTitle: "NOPSO",
+      },
+    ],
+  });
+  const keystone = item({
+    id: "keystone",
+    operatorHeading: "South Bow Keystone Pipeline Incident Records (NPS-30 MP-17)",
+    links: [
+      {
+        linkType: "case",
+        targetId: "32022074CAO",
+        opid: "32334",
+        operatorName: "TC OIL PIPELINE OPERATIONS INC",
+        recordTitle: "CAO",
+      },
+    ],
   });
   const atlantic = item({
     id: "acp",
@@ -44,9 +70,16 @@ test("Mountain Valley and Equitrans files land on OpID 31604, and Atlantic Coast
   });
   const groups = groupsForOperator([mvp], "31604", "EQUITRANS MIDSTREAM CORPORATION");
   assert.deepEqual(groups.flatMap((group) => group.documents.map((document) => document.id)), ["mvp"]);
-  const sections = indexByCompany([mvp, atlantic], []);
-  assert.equal(sections.find((section) => section.operatorOpid === "31604")?.documents[0]?.id, "mvp");
-  assert.equal(sections.find((section) => section.title.startsWith("Not matched"))?.documents[0]?.id, "acp");
+  const sections = indexByCompany([mvp, nopso, keystone, atlantic], []);
+  const equitrans = sections.find((section) => section.operatorOpid === "31604");
+  assert.equal(equitrans?.title, "EQUITRANS MIDSTREAM CORPORATION");
+  assert.equal(equitrans?.documents.find((document) => document.id === "mvp")?.subheading, "Mountain Valley Pipeline");
+  assert.equal(equitrans?.documents.find((document) => document.id === "nopso")?.subheading, null);
+  assert.equal(sections.find((section) => section.operatorOpid === "32334")?.title, "TC OIL PIPELINE OPERATIONS INC");
+  assert.deepEqual(
+    sections.find((section) => section.title.startsWith("Not matched"))?.documents.map((document) => document.id),
+    ["acp"],
+  );
 });
 
 test("a company family matches member OpIDs exactly and headings through familySearchNames", () => {
