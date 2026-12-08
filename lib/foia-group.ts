@@ -63,7 +63,10 @@ export const FOIA_HEADING_OPIDS: Record<string, string> = {
 
 export function headingMatchesNames(heading: string, names: Array<string | null | undefined>): boolean {
   if (anyNameQueryHit(names, heading)) return true;
-  return names.some((name) => Boolean(name) && anyNameQueryHit([heading], name));
+  return names.some((name) => {
+    if (!name) return false;
+    return anyNameQueryHit([heading], name);
+  });
 }
 
 export function groupsForOperator(items: FoiaCatalogItem[], opid: string, operatorName: string): FoiaGroup[] {
