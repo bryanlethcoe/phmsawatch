@@ -41,7 +41,7 @@ import {
   summarizeRecords,
   tallyPropertyDamage,
 } from "@/lib/records";
-import { nameSearchKey, nameSearchMatches, sqlNameSearchKey } from "@/lib/name-search";
+import { nameKeyLike, nameQueryHit, sqlNameMatchClause } from "@/lib/name-search";
 import { filterCacheKey, remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
 import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
@@ -709,13 +709,11 @@ async function queryOperatorDirectory(q: string, page: number, opids: string[] |
   const totals = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
   if ((totals[0]?.n ?? 0) === 0) return null;
   const like = likeContains(q.trim());
-  const nameKey = nameSearchKey(q);
   const narrowed = Boolean(q.trim()) || opids !== null;
   const where = `
     WHERE (
       $1::text = ''
-      OR operator_name ILIKE $2 ESCAPE '!'
-      OR ($4::text <> '' AND ${sqlNameSearchKey("operator_name")} LIKE $4)
+      OR ${sqlNameMatchClause("operator_name", "$2", "$4")}
       OR opid ILIKE $2 ESCAPE '!'
       OR EXISTS (SELECT 1 FROM unnest(system_types) AS item WHERE item ILIKE $2 ESCAPE '!')
       OR EXISTS (SELECT 1 FROM unnest(states) AS item WHERE item ILIKE $2 ESCAPE '!')
@@ -723,7 +721,7 @@ async function queryOperatorDirectory(q: string, page: number, opids: string[] |
     )
     AND ($3::text[] IS NULL OR opid = ANY($3::text[]))
   `;
-  const params = [q.trim(), like, opids, nameKey ? `%${nameKey}%` : ""];
+  const params = [q.trim(), like, opids, nameKeyLike(q)];
   const offset = (page - 1) * PAGE_SIZE;
   const [counts, firstRows, rollup] = await Promise.all([
     query<{ n: number }>(`SELECT count(*)::int AS n FROM (${OPERATOR_DIRECTORY_SQL}) operators ${where}`, params),
@@ -1047,7 +1045,6 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
   if (filters.q) {
     const token = add(likeContains(filters.q));
     const columns = [
-      "operator_name",
       "opid",
       "case_or_report_id",
       "title",
@@ -1060,9 +1057,10 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
       "COALESCE(status, '')",
       "COALESCE(system_type, '')",
     ];
-    const clauses = columns.map((column) => `${column} ILIKE ${token} ESCAPE '!'`);
-    const nameKey = nameSearchKey(filters.q);
-    if (nameKey) clauses.push(`${sqlNameSearchKey("operator_name")} LIKE ${add(`%${nameKey}%`)}`);
+    const clauses = [
+      sqlNameMatchClause("operator_name", token, add(nameKeyLike(filters.q))),
+      ...columns.map((column) => `${column} ILIKE ${token} ESCAPE '!'`),
+    ];
     parts.push(`(${clauses.join(" OR ")})`);
   }
 
@@ -1124,7 +1122,7 @@ function seedOperatorDirectory(q: string, page: number, opids: string[] | null):
     const haystack = [operator.operator_name, operator.opid, ...operator.system_types, ...operator.states, ...operator.regions]
       .join(" ")
       .toLowerCase();
-    return haystack.includes(needle) || nameSearchMatches(operator.operator_name, q);
+    return nameQueryHit(operator.operator_name, haystack, q);
   });
   const paged = slicePage(operators, page);
   const narrowed = Boolean(needle) || opids !== null;

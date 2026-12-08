@@ -3,7 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import type { CompanyFamily } from "@/lib/company-families";
 import { companyKey } from "@/lib/company-name";
-import { anyNameSearchMatch } from "@/lib/name-search";
+import { anyNameQueryHit } from "@/lib/name-search";
 import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query, rowToRecord, ENTRY_SELECT_LIST, type EntryRow } from "@/lib/db";
 import { loadNrcSeed } from "@/lib/nrc-seed";
 import { nrcStored } from "@/lib/nrc-read";
@@ -74,9 +74,9 @@ export function familiesMatchingQuery(families: CompanyFamily[], q: string): Com
   const needle = q.trim().toLowerCase();
   if (!needle) return families;
   return families.filter((family) => {
-    if (family.display_name.toLowerCase().includes(needle) || family.slug.includes(needle)) return true;
-    if (anyNameSearchMatch([family.display_name, family.slug, ...family.members.map((member) => member.name)], q)) return true;
-    return family.members.some((member) => member.opid === needle || (member.name ?? "").toLowerCase().includes(needle));
+    const names = [family.display_name, family.slug, ...family.members.map((member) => member.name)];
+    if (anyNameQueryHit(names, q)) return true;
+    return family.members.some((member) => member.opid === needle);
   });
 }
 

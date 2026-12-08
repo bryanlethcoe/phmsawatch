@@ -41,6 +41,28 @@ export function sqlNameSearchKey(columnSql: string): string {
     WHERE token <> '' AND token <> '${nameKeySpec.droppedToken}')`;
 }
 
+/** Bound LIKE pattern for a normalized name key, or "" when the query has none. */
+export function nameKeyLike(query: string): string {
+  const key = nameSearchKey(query);
+  return key ? `%${key}%` : "";
+}
+
+/** True when `query` is a substring of `haystack` or a normalized match on `name`. */
+export function nameQueryHit(name: string | null | undefined, haystack: string, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return false;
+  return haystack.toLowerCase().includes(needle) || nameSearchMatches(name, query);
+}
+
+export function anyNameQueryHit(names: Array<string | null | undefined>, query: string): boolean {
+  return names.some((name) => nameQueryHit(name, name ?? "", query));
+}
+
+/** `likePlaceholder` and `keyPlaceholder` are SQL placeholders such as `$2`. Bind the key with {@link nameKeyLike}. */
+export function sqlNameMatchClause(columnSql: string, likePlaceholder: string, keyPlaceholder: string): string {
+  return `(${columnSql} ILIKE ${likePlaceholder} ESCAPE '!' OR (${keyPlaceholder}::text <> '' AND ${sqlNameSearchKey(columnSql)} LIKE ${keyPlaceholder}))`;
+}
+
 /** A name-only search that already matches a name is not a zero-result miss. */
 export function normalizedNameHitSkipsMissLog(
   query: string,
