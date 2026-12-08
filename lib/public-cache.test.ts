@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { crawlerDisallow } from "@/lib/crawler-policy";
 import { ENTRY_DETAIL_SELECT_LIST, ENTRY_SELECT_LIST, entryConflictSql, omittedImportFieldsAreClassified } from "@/lib/db";
@@ -45,6 +47,26 @@ test("filter cache keys change when a browse filter changes and ignore page", ()
   assert.notEqual(base, year);
   assert.notEqual(base, search);
   assert.equal(filterCacheKey(emptyFilters()), base);
+});
+
+function libTestFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...libTestFiles(full));
+    else if (entry.name.endsWith(".test.ts")) found.push(full);
+  }
+  return found.sort();
+}
+
+test("npm test discovers every lib test file", () => {
+  const files = libTestFiles("lib");
+  const script = (JSON.parse(readFileSync("package.json", "utf8")) as { scripts: { test: string } }).scripts.test;
+  assert.ok(files.length >= 12);
+  const globsLibTests = /(?:^|[\s"'])lib\/\*\*\/\*\.test\.ts(?:[\s"']|$)/.test(script);
+  if (globsLibTests) return;
+  const missing = files.filter((name) => !script.includes(name));
+  assert.deepEqual(missing, [], `npm test lists test files by hand and skipped ${missing.join(", ")}; use lib/**/*.test.ts`);
 });
 
 test("robots still allows the canonical pages and blocks filter combinations", () => {
