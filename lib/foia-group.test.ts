@@ -108,6 +108,7 @@ function item(partial: Partial<FoiaCatalogItem> & Pick<FoiaCatalogItem, "id" | "
     source: FOIA_SOURCE,
     pageUrl: "https://www.phmsa.dot.gov/foia/example",
     fileUrl: "https://www.phmsa.dot.gov/files/example.pdf",
+    fileName: "example.pdf",
     documentDate: null,
     sizeBytes: null,
     pageCount: null,
