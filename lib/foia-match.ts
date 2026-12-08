@@ -133,3 +133,45 @@ export function shouldFollow(label: string, url: string): boolean {
 export function isPipelineListing(label: string, url: string): boolean {
   return shouldFollow(label, url) && /phmsa\.dot\.gov\/foia\//i.test(url);
 }
+
+export interface ScopedAnchor {
+  url: string;
+  label: string;
+  inScope: boolean;
+}
+
+const EXCLUDED_HEADING = /bipartisan infrastructure|\bgrant awards?\b|hazardous materials|foia[- ]log|congressional|public utilities|\bcpuc\b|^\s*other\s*$/i;
+
+/** Links under Office of Pipeline Safety operator headings. BIL, CPUC, hazmat, FOIA logs, and Other stay out, including their files. */
+export function readingRoomAnchors(html: string, base = READING_ROOM): ScopedAnchor[] {
+  const token = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>|<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let region: "none" | "ops" | "skip" = "none";
+  let skipHeading = true;
+  const anchors: ScopedAnchor[] = [];
+  for (const match of html.matchAll(token)) {
+    if (match[1]) {
+      const text = (match[2] ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (/office of pipeline safety/i.test(text)) {
+        region = "ops";
+        skipHeading = false;
+      } else if (/office of|^\s*other\s*$/i.test(text)) {
+        region = "skip";
+        skipHeading = true;
+      } else if (region === "ops") {
+        skipHeading = EXCLUDED_HEADING.test(text);
+      } else {
+        skipHeading = true;
+      }
+      continue;
+    }
+    try {
+      const url = new URL(match[3] ?? "", base).toString().split("#")[0] ?? "";
+      if (!url.startsWith("https://www.phmsa.dot.gov/")) continue;
+      const label = (match[4] ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      anchors.push({ url, label, inScope: region === "ops" && !skipHeading && !isOutOfScope(label, url) });
+    } catch {
+      /* skip a malformed href */
+    }
+  }
+  return anchors;
+}

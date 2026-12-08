@@ -5,6 +5,7 @@ import {
   isOutOfScope,
   matchFoiaText,
   printablePdfText,
+  readingRoomAnchors,
   readingRoomUrl,
   shouldDownload,
   shouldFollow,
@@ -75,8 +76,12 @@ export async function runFoiaCrawl(options: { maxRequests?: number; resume?: Foi
 function discover(html: string, pageUrl: string, followPages: boolean): { files: FoiaRefreshFile[]; pages: string[] } {
   const files: FoiaRefreshFile[] = [];
   const pages: string[] = [];
-  for (const link of linksFrom(html, pageUrl)) {
-    if (isOutOfScope(link.label, link.url)) continue;
+  const links =
+    pageUrl === readingRoomUrl()
+      ? readingRoomAnchors(html, pageUrl)
+      : linksFrom(html, pageUrl).map((link) => ({ ...link, inScope: !isOutOfScope(link.label, link.url) }));
+  for (const link of links) {
+    if (!link.inScope) continue;
     if (FILE_EXT.test(link.url)) {
       files.push({
         pageUrl,

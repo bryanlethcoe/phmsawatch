@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { categoryBlock, hideRemoved, isPipelineListing, matchFoiaText, printablePdfText, shouldFollow } from "@/lib/foia-match";
+import { categoryBlock, hideRemoved, isPipelineListing, matchFoiaText, printablePdfText, readingRoomAnchors, shouldFollow } from "@/lib/foia-match";
 
 test("a CPF, a WMS id, and a report number are high-confidence matches", () => {
   const links = matchFoiaText("CPF 1-2020-014-CAO and 4-2013-5006H Report 20180092 WMS 22-245663 NRC 1428025 HL-20200087");
@@ -38,6 +38,33 @@ test("the fingerprint is the Category 4 listing, including its links", () => {
   assert.equal(block.includes("Final Opinions"), false);
   assert.equal(shouldFollow("Denbury FIR", "https://www.phmsa.dot.gov/news/phmsa-failure-investigation-report-denbury-gulf-coast-pipelines-llc"), true);
   assert.equal(shouldFollow("Incident page", "https://www.phmsa.dot.gov/incident-reporting/failure-investigation-report-example"), true);
+});
+
+test("only Office of Pipeline Safety operator headings are in scope, including their files", () => {
+  const grants = Array.from({ length: 9 }, (_, index) => `<a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/city-${index}.pdf">City ${index}</a>`);
+  const hazmat = Array.from({ length: 4 }, (_, index) => `<a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/hm-${index}.pdf">Record ${index}</a>`);
+  const html = `
+    <h2>Category 4 - Frequently Requested Records Under FOIA</h2>
+    <h3>Office of Pipeline Safety</h3>
+    <h4>Algonquin Gas Transmission, LLC</h4>
+    <a href="https://www.phmsa.dot.gov/foia/weymouth-letter">Weymouth letter</a>
+    <a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/weymouth.pdf">Weymouth.pdf</a>
+    <h4>FY 22 Bipartisan Infrastructure Law (BIL) Grant Awards</h4>
+    ${grants.join("\n")}
+    <h4>California Public Utility Commission</h4>
+    <a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/cpuc-eval.pdf">Evaluations</a>
+    <h3>Office of Hazardous Materials Safety</h3>
+    ${hazmat.join("\n")}
+    <h3>Other</h3>
+    <a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/fy2016.xlsx">Quarterly log</a>
+  `;
+  const scoped = readingRoomAnchors(html).filter((link) => link.inScope);
+  assert.deepEqual(
+    scoped.map((link) => link.label),
+    ["Weymouth letter", "Weymouth.pdf"],
+  );
+  assert.equal(readingRoomAnchors(html).filter((link) => link.url.includes("city-")).length, 9);
+  assert.equal(readingRoomAnchors(html).filter((link) => link.url.includes("hm-")).every((link) => !link.inScope), true);
 });
 
 test("pipeline listing links stay and logs, grants, hazmat, and CPUC drop", () => {

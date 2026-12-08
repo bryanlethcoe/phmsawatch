@@ -90,8 +90,8 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
       } else {
         for (const link of resolved) {
           await client.query(
-            `INSERT INTO foia_document_link (document_id, link_type, target_id, match_method, match_confidence, reviewed)
-             VALUES ($1, $2, $3, $4, 'high', true)
+            `INSERT INTO foia_document_link (document_id, link_type, target_id, match_method, match_confidence, reviewed, origin)
+             VALUES ($1, $2, $3, $4, 'high', true, 'crawler')
              ON CONFLICT (document_id, link_type, target_id) DO NOTHING`,
             [documentId, link.linkType, link.targetId, link.matchMethod],
           );
