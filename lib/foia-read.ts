@@ -1,0 +1,195 @@
+import { canQueryDatabase, ensureSchemaOnce, getPool, query } from "@/lib/db";
+import {
+  FOIA_SOURCE,
+  foiaPages,
+  foiaRecordNote,
+  foiaShownOnRecord,
+  loadFoiaInventory,
+  type FoiaDocumentSeed,
+  type FoiaLinkType,
+} from "@/lib/foia-inventory";
+import { remember } from "@/lib/public-cache";
+
+export interface FoiaRecordDocument {
+  id: string;
+  title: string;
+  source: typeof FOIA_SOURCE;
+  pageUrl: string;
+  fileUrl: string;
+  documentDate: string | null;
+  sizeBytes: number | null;
+  pageCount: number | null;
+  isScanned: boolean;
+  isCompilation: boolean;
+  operatorRedacted: boolean;
+  note: string | null;
+}
+
+interface FoiaRow {
+  id: string;
+  title: string;
+  source: string;
+  page_url: string;
+  file_url: string;
+  document_date: string | null;
+  size_bytes: string | number | null;
+  page_count: number | null;
+  is_scanned: boolean;
+  is_compilation: boolean;
+  operator_redacted: boolean;
+  classification: string;
+  hidden_at: string | null;
+}
+
+let seeded: Promise<void> | null = null;
+
+export function ensureFoiaSeeded(): Promise<void> {
+  if (!canQueryDatabase()) return Promise.resolve();
+  if (!seeded) {
+    seeded = seedFoiaInventory()
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        seeded = null;
+        throw error;
+      });
+  }
+  return seeded;
+}
+
+export async function seedFoiaInventory(): Promise<{ documents: number; links: number }> {
+  await ensureSchemaOnce();
+  const pool = getPool();
+  if (!pool) return { documents: 0, links: 0 };
+  const documents = loadFoiaInventory();
+  const client = await pool.connect();
+  let links = 0;
+  try {
+    await client.query("BEGIN");
+    for (const page of foiaPages(documents)) {
+      await client.query(
+        `INSERT INTO foia_page (url, title, operator_heading, section, parent_url)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (url) DO UPDATE SET
+           title = EXCLUDED.title,
+           operator_heading = EXCLUDED.operator_heading,
+           section = EXCLUDED.section,
+           parent_url = EXCLUDED.parent_url,
+           last_seen_at = now()`,
+        [page.url, page.title, page.operator_heading, page.section, page.parent_url],
+      );
+    }
+    for (const document of documents) {
+      await upsertDocument(client, document);
+      for (const link of document.links) {
+        links += 1;
+        await client.query(
+          `INSERT INTO foia_document_link (document_id, link_type, target_id, match_method, match_confidence, reviewed)
+           VALUES ($1, $2, $3, $4, $5, true)
+           ON CONFLICT (document_id, link_type, target_id) DO UPDATE SET
+             match_method = EXCLUDED.match_method,
+             match_confidence = EXCLUDED.match_confidence`,
+          [document.id, link.link_type, link.target_id, link.match_method, link.match_confidence],
+        );
+      }
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  return { documents: documents.length, links };
+}
+
+async function upsertDocument(client: { query: (sql: string, params: unknown[]) => Promise<unknown> }, document: FoiaDocumentSeed) {
+  await client.query(
+    `INSERT INTO foia_document (
+       id, page_url, file_url, file_name, file_type, title, source, document_date, size_bytes, page_count,
+       sha256, is_scanned, is_compilation, operator_redacted, duplicate_of, classification, match_method,
+       match_confidence, wms_activity_id, notes
+     ) VALUES (
+       $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+       $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
+     )
+     ON CONFLICT (id) DO UPDATE SET
+       page_url = EXCLUDED.page_url,
+       file_url = EXCLUDED.file_url,
+       file_name = EXCLUDED.file_name,
+       file_type = EXCLUDED.file_type,
+       title = EXCLUDED.title,
+       document_date = EXCLUDED.document_date,
+       size_bytes = EXCLUDED.size_bytes,
+       page_count = EXCLUDED.page_count,
+       sha256 = COALESCE(EXCLUDED.sha256, foia_document.sha256),
+       is_scanned = EXCLUDED.is_scanned,
+       is_compilation = EXCLUDED.is_compilation,
+       operator_redacted = EXCLUDED.operator_redacted,
+       duplicate_of = EXCLUDED.duplicate_of,
+       classification = EXCLUDED.classification,
+       match_method = EXCLUDED.match_method,
+       match_confidence = EXCLUDED.match_confidence,
+       wms_activity_id = COALESCE(EXCLUDED.wms_activity_id, foia_document.wms_activity_id),
+       notes = EXCLUDED.notes,
+       last_seen_at = now()`,
+    [
+      document.id,
+      document.page_url,
+      document.file_url,
+      document.file_name,
+      document.file_type,
+      document.title,
+      document.source,
+      document.document_date,
+      document.size_bytes,
+      document.page_count,
+      document.sha256,
+      document.is_scanned,
+      document.is_compilation,
+      document.operator_redacted,
+      document.duplicate_of,
+      document.classification,
+      document.match_method,
+      document.match_confidence,
+      document.wms_activity_id,
+      document.notes,
+    ],
+  );
+}
+
+export async function foiaForRecord(linkType: Extract<FoiaLinkType, "case" | "incident">, targetId: string): Promise<FoiaRecordDocument[]> {
+  if (!canQueryDatabase()) return [];
+  return remember(["foia-record-v1", linkType, targetId], () => loadFoiaForRecord(linkType, targetId));
+}
+
+async function loadFoiaForRecord(linkType: "case" | "incident", targetId: string): Promise<FoiaRecordDocument[]> {
+  await ensureFoiaSeeded();
+  const rows = await query<FoiaRow>(
+    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
+            d.is_scanned, d.is_compilation, d.operator_redacted, d.classification, d.hidden_at::text
+     FROM foia_document d
+     JOIN foia_document_link l ON l.document_id = d.id
+     WHERE l.link_type = $1 AND l.target_id = $2 AND d.hidden_at IS NULL
+     ORDER BY d.title ASC`,
+    [linkType, targetId],
+  );
+  return rows.filter(foiaShownOnRecord).map(toRecordDocument);
+}
+
+function toRecordDocument(row: FoiaRow): FoiaRecordDocument {
+  const sizeBytes = row.size_bytes == null ? null : Number(row.size_bytes);
+  return {
+    id: row.id,
+    title: row.title,
+    source: FOIA_SOURCE,
+    pageUrl: row.page_url,
+    fileUrl: row.file_url,
+    documentDate: row.document_date,
+    sizeBytes: Number.isFinite(sizeBytes) ? sizeBytes : null,
+    pageCount: row.page_count,
+    isScanned: row.is_scanned,
+    isCompilation: row.is_compilation,
+    operatorRedacted: row.operator_redacted,
+    note: foiaRecordNote(row),
+  };
+}

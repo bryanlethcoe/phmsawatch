@@ -63,6 +63,11 @@ export interface PhmsaRecord {
   property_damage: number | null;
   /** Current-dollar property damage. Stored when the import supplies it. Not displayed. */
   property_damage_current?: number | null;
+  /**
+   * WMS activity id from the PHMSA enforcement export, such as 23-264189.
+   * Undefined means this import omitted the field. A join key for FOIA packages. Not displayed.
+   */
+  wms_activity_id?: string | null;
   /** Cached direct PDF. Absent on seed rows and on records not yet checked. */
   pdf_url?: string | null;
   pdf_documents?: EnforcementDocument[];

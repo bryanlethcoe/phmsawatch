@@ -337,3 +337,74 @@ CREATE TABLE IF NOT EXISTS nrc_source_state (
   qualified_count INTEGER,
   fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- WMS activity id from the PHMSA enforcement export. Join key for FOIA packages. Not a display field.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS wms_activity_id TEXT;
+
+-- PHMSA FOIA Electronic Reading Room, Category 4. Separate from entries.pdf_documents,
+-- which a primis refetch overwrites.
+CREATE TABLE IF NOT EXISTS foia_page (
+  url TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  operator_heading TEXT,
+  section TEXT,
+  parent_url TEXT,
+  http_status INTEGER,
+  listed_on_main BOOLEAN NOT NULL DEFAULT true,
+  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  hidden_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS foia_document (
+  id TEXT PRIMARY KEY,
+  page_url TEXT NOT NULL REFERENCES foia_page (url),
+  file_url TEXT NOT NULL UNIQUE,
+  file_name TEXT,
+  file_type TEXT,
+  title TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'PHMSA FOIA Electronic Reading Room',
+  document_date TEXT,
+  size_bytes BIGINT,
+  page_count INTEGER,
+  sha256 TEXT,
+  is_scanned BOOLEAN NOT NULL DEFAULT false,
+  is_compilation BOOLEAN NOT NULL DEFAULT false,
+  operator_redacted BOOLEAN NOT NULL DEFAULT false,
+  duplicate_of TEXT,
+  classification TEXT NOT NULL,
+  match_method TEXT,
+  match_confidence TEXT CHECK (match_confidence IS NULL OR match_confidence IN ('high', 'medium', 'low')),
+  wms_activity_id TEXT,
+  notes TEXT,
+  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  hidden_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS foia_document_page_idx ON foia_document (page_url);
+
+CREATE TABLE IF NOT EXISTS foia_document_link (
+  document_id TEXT NOT NULL REFERENCES foia_document (id) ON DELETE CASCADE,
+  link_type TEXT NOT NULL CHECK (link_type IN ('case', 'incident', 'operator', 'nrc')),
+  target_id TEXT NOT NULL,
+  match_method TEXT,
+  match_confidence TEXT NOT NULL CHECK (match_confidence IN ('high', 'medium', 'low')),
+  reviewed BOOLEAN NOT NULL DEFAULT false,
+  PRIMARY KEY (document_id, link_type, target_id)
+);
+
+CREATE INDEX IF NOT EXISTS foia_document_link_target_idx ON foia_document_link (link_type, target_id);
+
+-- Medium, low, and unmatched files waiting for a person. High-confidence links are not queued.
+CREATE TABLE IF NOT EXISTS foia_review (
+  document_id TEXT PRIMARY KEY REFERENCES foia_document (id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS foia_crawl_state (
+  id TEXT PRIMARY KEY,
+  main_html_sha256 TEXT,
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
