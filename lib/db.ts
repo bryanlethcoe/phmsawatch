@@ -160,6 +160,7 @@ const ENTRY_COLUMNS = [
   "property_damage_current",
   "nrc_report_numbers",
   "related_incident_reports",
+  "wms_activity_id",
 ] as const;
 
 export function writtenCfrSections(record: PhmsaRecord): { singleRow: unknown; batch: string | null } {
@@ -211,6 +212,7 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.property_damage_current ?? null,
     record.nrc_report_numbers == null ? null : pgTextArray(record.nrc_report_numbers),
     record.related_incident_reports == null ? null : JSON.stringify(record.related_incident_reports),
+    record.wms_activity_id ?? null,
   ];
 }
 
@@ -230,6 +232,7 @@ const PRESERVE_WHEN_NULL = [
   "resolution_date",
   "penalty_withdrawn_date",
   "penalty_reduction_basis",
+  "wms_activity_id",
 ] as const satisfies readonly (keyof PhmsaRecord)[];
 
 const PRESERVE_WHEN_BLANK = ["narrative"] as const satisfies readonly (keyof PhmsaRecord)[];
@@ -491,6 +494,7 @@ export interface EntryRow extends QueryResultRow {
   injuries: number | null;
   property_damage: number | null;
   property_damage_current?: number | null;
+  wms_activity_id?: string | null;
   pdf_url?: string | null;
   pdf_documents?: unknown;
   nrc_report_numbers?: string[] | null;
@@ -539,6 +543,7 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     fatalities: row.fatalities,
     injuries: row.injuries,
     property_damage: row.property_damage,
+    wms_activity_id: row.wms_activity_id,
     pdf_url: row.pdf_url ?? null,
     pdf_documents: pdfDocumentsFromJson(row.pdf_documents),
     nrc_report_numbers: row.nrc_report_numbers === undefined ? undefined : (row.nrc_report_numbers ?? null),
@@ -556,13 +561,14 @@ const LIST_ENTRY_COLUMNS = ENTRY_COLUMNS.filter(
     column !== "narrative" &&
     column !== "nrc_report_numbers" &&
     column !== "summary" &&
-    column !== "property_damage_current",
+    column !== "property_damage_current" &&
+    column !== "wms_activity_id",
 );
 
 export const ENTRY_SELECT_LIST = `${LIST_ENTRY_COLUMNS.join(", ")}, pdf_url`;
 
 /** Record detail. Includes the summary, the operator narrative, and any NRC report numbers. */
-export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, summary, narrative, nrc_report_numbers`;
+export const ENTRY_DETAIL_SELECT_LIST = `${ENTRY_SELECT_LIST}, summary, narrative, nrc_report_numbers, wms_activity_id`;
 
 export async function updateEnforcementLinks(
   updates: { case_or_report_id: string; related_incident_reports: RelatedIncidentReport[] }[],

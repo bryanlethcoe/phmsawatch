@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { FoiaReadingRoom } from "@/components/foia-reading-room";
 import { EnforcementPdfLink } from "@/components/pdf-link";
 import { companyForOpid } from "@/lib/company-read";
 import { getRecord } from "@/lib/data";
@@ -17,6 +18,7 @@ import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
+import { foiaForRecord } from "@/lib/foia-read";
 import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
@@ -60,6 +62,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
   const company = await companyForOpid(record.opid);
   const doj = record.record_type === "enforcement" ? await dojForCpf(record.case_or_report_id) : null;
+  const foia = await foiaForRecord(record.record_type === "enforcement" ? "case" : "incident", record.case_or_report_id);
   const penalty = civilPenaltyView(
     record,
     doj ? { civil_penalty: doj.civil_penalty, case_numbers: doj.case_numbers, cpfs: doj.cpfs } : null,
@@ -178,6 +181,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         ) : null}
 
         {documents ? <DocumentList documents={documents.documents} casePageUrl={documents.casePageUrl} /> : null}
+        <FoiaReadingRoom documents={foia} />
 
         {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}
 

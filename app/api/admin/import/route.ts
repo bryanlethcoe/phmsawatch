@@ -4,6 +4,7 @@ import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/i
 import { normalizeNrcRecord } from "@/lib/nrc-record";
 import { upsertNrcReports } from "@/lib/nrc-store";
 import { normalizeRecord } from "@/lib/records";
+import { wmsActivityId } from "@/lib/wms-activity";
 import { refreshPublicData } from "@/lib/public-cache";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
@@ -49,7 +50,12 @@ async function importPhmsa(body: Record<string, unknown>) {
       invalid.push({ index, id: null });
       return;
     }
-    const record = normalizeRecord(entry as Partial<PhmsaRecord> & Record<string, unknown>);
+    const raw = entry as Partial<PhmsaRecord> & Record<string, unknown>;
+    const record = normalizeRecord(raw);
+    if (record) {
+      const wms = wmsActivityId(raw);
+      if (wms !== undefined) record.wms_activity_id = wms;
+    }
     if (!record) {
       const id = "case_or_report_id" in entry && typeof entry.case_or_report_id === "string" ? entry.case_or_report_id : null;
       invalid.push({ index, id });
