@@ -82,15 +82,16 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
     }
     for (const document of documents) {
       const documentId = await upsertDocument(client, document);
-      await client.query(`DELETE FROM foia_document_link WHERE document_id = $1`, [documentId]);
+      await client.query(`DELETE FROM foia_document_link WHERE document_id = $1 AND origin = 'seed'`, [documentId]);
       for (const link of document.links) {
         links += 1;
         await client.query(
-          `INSERT INTO foia_document_link (document_id, link_type, target_id, match_method, match_confidence, reviewed)
-           VALUES ($1, $2, $3, $4, $5, true)
+          `INSERT INTO foia_document_link (document_id, link_type, target_id, match_method, match_confidence, reviewed, origin)
+           VALUES ($1, $2, $3, $4, $5, true, 'seed')
            ON CONFLICT (document_id, link_type, target_id) DO UPDATE SET
              match_method = EXCLUDED.match_method,
-             match_confidence = EXCLUDED.match_confidence`,
+             match_confidence = EXCLUDED.match_confidence,
+             origin = CASE WHEN foia_document_link.origin = 'seed' THEN 'seed' ELSE foia_document_link.origin END`,
           [documentId, link.link_type, link.target_id, link.match_method, link.match_confidence],
         );
       }

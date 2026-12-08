@@ -391,10 +391,15 @@ CREATE TABLE IF NOT EXISTS foia_document_link (
   match_method TEXT,
   match_confidence TEXT NOT NULL CHECK (match_confidence IN ('high', 'medium', 'low')),
   reviewed BOOLEAN NOT NULL DEFAULT false,
+  origin TEXT NOT NULL DEFAULT 'seed' CHECK (origin IN ('seed', 'crawler', 'review')),
   PRIMARY KEY (document_id, link_type, target_id)
 );
 
 CREATE INDEX IF NOT EXISTS foia_document_link_target_idx ON foia_document_link (link_type, target_id);
+
+ALTER TABLE foia_document_link ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'seed';
+ALTER TABLE foia_document_link DROP CONSTRAINT IF EXISTS foia_document_link_origin_check;
+ALTER TABLE foia_document_link ADD CONSTRAINT foia_document_link_origin_check CHECK (origin IN ('seed', 'crawler', 'review'));
 
 -- Medium, low, and unmatched files waiting for a person. High-confidence links are not queued.
 CREATE TABLE IF NOT EXISTS foia_review (

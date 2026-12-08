@@ -29,11 +29,18 @@ export function formatCompactMoney(value: number): string {
     [1e6, "M"],
     [1e3, "K"],
   ];
-  for (const [unit, suffix] of units) {
-    if (abs >= unit) {
-      const scaled = Math.round((abs / unit) * 10) / 10;
-      return `${sign}$${scaled.toFixed(1)}${suffix}`;
+  for (let index = 0; index < units.length; index += 1) {
+    const unit = units[index]?.[0] ?? 1;
+    const suffix = units[index]?.[1] ?? "";
+    if (abs < unit) continue;
+    const scaled = Math.round((abs / unit) * 10) / 10;
+    if (scaled >= 1000 && index > 0) {
+      const larger = units[index - 1]?.[0] ?? unit;
+      const largerSuffix = units[index - 1]?.[1] ?? suffix;
+      const rolled = Math.round((abs / larger) * 10) / 10;
+      return `${sign}$${rolled.toFixed(1)}${largerSuffix}`;
     }
+    return `${sign}$${scaled.toFixed(1)}${suffix}`;
   }
   return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
 }
