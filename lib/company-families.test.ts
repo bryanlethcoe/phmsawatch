@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { deriveCompanyFamilies, type SafetyProgramRow } from "@/lib/company-families";
+import { familySearchNames } from "@/lib/company-read";
 
 test("three shared programs join a family and two do not", () => {
   const rows = [
@@ -58,3 +60,52 @@ function row(opid: string, name: string, primaries: Record<string, string>): Saf
     programs,
   };
 }
+
+const familyNameList = /\[\s*family\.display_name\s*,\s*family\.slug\s*,\s*\.\.\.family\.members\.map\(\(member\)\s*=>\s*member\.name\)\s*\]/g;
+const skipDirs = new Set(["node_modules", ".next", ".git"]);
+
+function sourceFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (skipDirs.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...sourceFiles(full));
+    else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+      if (!entry.name.endsWith(".test.ts")) found.push(full);
+    }
+  }
+  return found;
+}
+
+test("family search names are the display name, the slug, and each member name", () => {
+  assert.deepEqual(
+    familySearchNames({
+      display_name: "Energy Transfer",
+      slug: "energy-transfer",
+      members: [{ name: "MID - VALLEY PIPELINE CO" }, { name: null }],
+    }),
+    ["Energy Transfer", "energy-transfer", "MID - VALLEY PIPELINE CO", null],
+  );
+});
+
+test("the company name list is written once, in familySearchNames", () => {
+  const hits: string[] = [];
+  for (const file of sourceFiles(".")) {
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(familyNameList)) {
+      const line = text.slice(0, match.index ?? 0).split("\n").length;
+      hits.push(`${file}:${line}`);
+    }
+  }
+  assert.equal(
+    hits.length,
+    1,
+    `use familySearchNames() from lib/company-read.ts; found ${hits.join(", ") || "no list"}`,
+  );
+  assert.equal(hits[0]?.startsWith("lib/company-read.ts:"), true, hits.join(", "));
+  const owner = readFileSync("lib/company-read.ts", "utf8");
+  const start = owner.indexOf("function familySearchNames");
+  const body = owner.slice(start, start + 500);
+  familyNameList.lastIndex = 0;
+  assert.match(body, familyNameList);
+});
