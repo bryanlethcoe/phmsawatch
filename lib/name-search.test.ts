@@ -59,11 +59,10 @@ test("periods, commas, and apostrophes do not change the name key", () => {
 });
 
 test("a normalized name hit is not logged as a search miss", () => {
-  assert.equal(normalizedNameHitSkipsMissLog("Midvalley", { recordType: "all" }, true), true);
-  assert.equal(normalizedNameHitSkipsMissLog("Mid Valley", {}, true), true);
-  assert.equal(normalizedNameHitSkipsMissLog("Midvalley", { year: "2020" }, true), false);
-  assert.equal(normalizedNameHitSkipsMissLog("Midvalley", { recordType: "all" }, false), false);
-  assert.equal(normalizedNameHitSkipsMissLog("---", {}, true), false);
+  assert.equal(normalizedNameHitSkipsMissLog("Midvalley", { recordType: "all" }), true);
+  assert.equal(normalizedNameHitSkipsMissLog("Mid Valley", {}), true);
+  assert.equal(normalizedNameHitSkipsMissLog("Midvalley", { year: "2020" }), false);
+  assert.equal(normalizedNameHitSkipsMissLog("---", {}), false);
 });
 
 const nameKeyCases = [

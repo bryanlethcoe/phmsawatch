@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       company: asString(filters.company).slice(0, 80),
       linked: filters.linked === true || asString(filters.linked) === "1",
     };
-    if (normalizedNameHitSkipsMissLog(searched, loggedFilters, true)) {
+    if (normalizedNameHitSkipsMissLog(searched, loggedFilters)) {
       const families = await listFamilies().catch(() => []);
       const companyHit = families.some((family) =>
         anyNameSearchMatch(familySearchNames(family), searched),
