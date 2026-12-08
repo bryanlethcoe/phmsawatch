@@ -8,6 +8,7 @@ import {
   type FoiaDocumentSeed,
   type FoiaLinkType,
 } from "@/lib/foia-inventory";
+import type { FoiaCatalogItem } from "@/lib/foia-group";
 import { remember } from "@/lib/public-cache";
 
 export interface FoiaRecordDocument {
@@ -163,6 +164,51 @@ async function upsertDocument(
     ],
   );
   return inserted.rows?.[0]?.id ?? document.id;
+}
+
+export async function foiaCatalog(): Promise<FoiaCatalogItem[]> {
+  if (!canQueryDatabase()) return [];
+  return remember(["foia-catalog-v1"], loadFoiaCatalog);
+}
+
+async function loadFoiaCatalog(): Promise<FoiaCatalogItem[]> {
+  await ensureFoiaSeeded();
+  const rows = await query<FoiaCatalogRow>(
+    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
+            d.is_scanned, d.is_compilation, d.operator_redacted, d.match_confidence, d.classification, d.hidden_at::text,
+            p.operator_heading, l.link_type, l.target_id, e.opid, e.title AS record_title
+     FROM foia_document d
+     JOIN foia_page p ON p.url = d.page_url
+     LEFT JOIN foia_document_link l ON l.document_id = d.id
+     LEFT JOIN entries e ON e.case_or_report_id = l.target_id AND l.link_type IN ('case', 'incident')
+     WHERE d.hidden_at IS NULL AND p.hidden_at IS NULL
+     ORDER BY d.title ASC, l.target_id ASC`,
+  );
+  const byId = new Map<string, FoiaCatalogItem>();
+  for (const row of rows) {
+    if (!foiaShownOnRecord(row)) continue;
+    const item = byId.get(row.id) ?? { ...toRecordDocument(row), operatorHeading: row.operator_heading ?? "", classification: row.classification, links: [] };
+    if (row.link_type === "case" || row.link_type === "incident" || row.link_type === "operator" || row.link_type === "nrc") {
+      if (row.target_id) {
+        item.links.push({
+          linkType: row.link_type,
+          targetId: row.target_id,
+          opid: row.opid,
+          recordTitle: row.record_title,
+        });
+      }
+    }
+    byId.set(row.id, item);
+  }
+  return [...byId.values()];
+}
+
+interface FoiaCatalogRow extends FoiaRow {
+  operator_heading: string | null;
+  link_type: string | null;
+  target_id: string | null;
+  opid: string | null;
+  record_title: string | null;
 }
 
 export async function foiaForRecord(linkType: Extract<FoiaLinkType, "case" | "incident">, targetId: string): Promise<FoiaRecordDocument[]> {

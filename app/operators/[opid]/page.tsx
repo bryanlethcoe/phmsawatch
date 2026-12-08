@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
+import { groupsForOperator } from "@/lib/foia-group";
+import { foiaCatalog } from "@/lib/foia-read";
 import { nrcForOperator } from "@/lib/nrc-read";
 import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
@@ -49,6 +52,7 @@ export default async function OperatorPage({
   if (!data) notFound();
   const nrcPage = parsePage({ page: query.npage });
   const nrc = await nrcForOperator(data.operator.operator_name, data.operator.opid, filters.year, nrcPage);
+  const foia = groupsForOperator(await foiaCatalog(), data.operator.opid, data.operator.operator_name);
   const years = [...new Set([...data.years, ...(nrc?.years ?? [])])].sort((a, b) => b - a);
 
   const operator = data.operator;
@@ -195,6 +199,8 @@ export default async function OperatorPage({
             />
           </section>
         ) : null}
+
+        <FoiaGroupedRecords groups={foia} heading="FOIA reading room records" />
 
         <p className="source-line">
           Official sources:{" "}
