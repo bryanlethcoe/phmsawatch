@@ -17,6 +17,7 @@ export interface FoiaRecordDocument {
   source: typeof FOIA_SOURCE;
   pageUrl: string;
   fileUrl: string;
+  fileName: string;
   documentDate: string | null;
   sizeBytes: number | null;
   pageCount: number | null;
@@ -33,6 +34,7 @@ interface FoiaRow {
   source: string;
   page_url: string;
   file_url: string;
+  file_name: string | null;
   document_date: string | null;
   size_bytes: string | number | null;
   page_count: number | null;
@@ -168,13 +170,13 @@ async function upsertDocument(
 
 export async function foiaCatalog(): Promise<FoiaCatalogItem[]> {
   if (!canQueryDatabase()) return [];
-  return remember(["foia-catalog-v1"], loadFoiaCatalog);
+  return remember(["foia-catalog-v2"], loadFoiaCatalog);
 }
 
 async function loadFoiaCatalog(): Promise<FoiaCatalogItem[]> {
   await ensureFoiaSeeded();
   const rows = await query<FoiaCatalogRow>(
-    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
+    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.file_name, d.document_date, d.size_bytes, d.page_count,
             d.is_scanned, d.is_compilation, d.operator_redacted, d.match_confidence, d.classification, d.hidden_at::text,
             p.operator_heading, l.link_type, l.target_id, e.opid, e.operator_name, e.title AS record_title
      FROM foia_document d
@@ -215,13 +217,13 @@ interface FoiaCatalogRow extends FoiaRow {
 
 export async function foiaForRecord(linkType: Extract<FoiaLinkType, "case" | "incident">, targetId: string): Promise<FoiaRecordDocument[]> {
   if (!canQueryDatabase()) return [];
-  return remember(["foia-record-v1", linkType, targetId], () => loadFoiaForRecord(linkType, targetId));
+  return remember(["foia-record-v2", linkType, targetId], () => loadFoiaForRecord(linkType, targetId));
 }
 
 async function loadFoiaForRecord(linkType: "case" | "incident", targetId: string): Promise<FoiaRecordDocument[]> {
   await ensureFoiaSeeded();
   const rows = await query<FoiaRow>(
-    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
+    `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.file_name, d.document_date, d.size_bytes, d.page_count,
             d.is_scanned, d.is_compilation, d.operator_redacted, d.match_confidence, d.classification, d.hidden_at::text
      FROM foia_document d
      JOIN foia_document_link l ON l.document_id = d.id
@@ -240,6 +242,7 @@ function toRecordDocument(row: FoiaRow): FoiaRecordDocument {
     source: FOIA_SOURCE,
     pageUrl: row.page_url,
     fileUrl: row.file_url,
+    fileName: row.file_name ?? "",
     documentDate: row.document_date,
     sizeBytes: Number.isFinite(sizeBytes) ? sizeBytes : null,
     pageCount: row.page_count,

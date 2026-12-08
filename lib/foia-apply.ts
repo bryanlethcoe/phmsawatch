@@ -1,5 +1,6 @@
 import { canQueryDatabase, ensureSchemaOnce, getPool, query } from "@/lib/db";
 import { FOIA_SOURCE } from "@/lib/foia-inventory";
+import { isDirectFoiaFile } from "@/lib/foia-link";
 import { hideRemoved, matchFoiaText, type FoiaMatchLink } from "@/lib/foia-match";
 import { refreshPublicData } from "@/lib/public-cache";
 
@@ -47,6 +48,7 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
         hidden += await noteMissing(client, file.pageUrl, checkedAt);
         continue;
       }
+      if (!isDirectFoiaFile(file.fileUrl)) continue;
       await client.query(
         `INSERT INTO foia_page (url, title, http_status, last_seen_at)
          VALUES ($1, $2, 200, now())

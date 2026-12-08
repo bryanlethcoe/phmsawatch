@@ -1,4 +1,5 @@
 import type { FoiaGroup } from "@/lib/foia-group";
+import { foiaFileName, foiaFileNameNeeded, foiaOpenUrl } from "@/lib/foia-link";
 import type { FoiaRecordDocument } from "@/lib/foia-read";
 import Link from "next/link";
 
@@ -44,9 +45,7 @@ function FoiaDocumentList({ documents }: { documents: FoiaRecordDocument[] }) {
         const meta = [document.documentDate, formatBytes(document.sizeBytes), formatPages(document.pageCount)].filter(Boolean);
         return (
           <li key={document.id}>
-            <a href={document.pageUrl} target="_blank" rel="noopener noreferrer">
-              {document.title} ↗
-            </a>
+            <FoiaFileLink document={document} documents={documents} />
             {meta.length > 0 ? <p className="note">{meta.join(" · ")}</p> : null}
             {badges.length > 0 ? (
               <ul className="chips">
@@ -62,6 +61,34 @@ function FoiaDocumentList({ documents }: { documents: FoiaRecordDocument[] }) {
         );
       })}
     </ul>
+  );
+}
+
+export function FoiaFileLink({
+  document,
+  documents,
+}: {
+  document: FoiaRecordDocument;
+  documents: Array<Pick<FoiaRecordDocument, "title" | "pageUrl">>;
+}) {
+  const href = foiaOpenUrl(document.fileUrl, document.pageUrl);
+  const name = foiaFileName(document.fileName, document.fileUrl);
+  const showName = foiaFileNameNeeded(documents, document) && name !== document.title;
+  const listing = document.pageUrl !== href ? document.pageUrl : "";
+  return (
+    <>
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {document.title} ↗
+      </a>
+      {showName ? <p className="note">{name}</p> : null}
+      {showName && listing ? (
+        <p className="note">
+          <a href={listing} target="_blank" rel="noopener noreferrer">
+            from PHMSA listing page
+          </a>
+        </p>
+      ) : null}
+    </>
   );
 }
 

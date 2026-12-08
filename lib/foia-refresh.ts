@@ -1,4 +1,5 @@
 import { applyFoiaRefresh, type FoiaRefreshFile, type FoiaRefreshResult } from "@/lib/foia-apply";
+import { foiaFileName, isDirectFoiaFile } from "@/lib/foia-link";
 import {
   FOIA_BROWSER_HEADERS,
   foiaHtmlSha,
@@ -11,7 +12,6 @@ import {
   shouldFollow,
 } from "@/lib/foia-match";
 
-const FILE_EXT = /\.(pdf|xlsx|zip)(?:$|\?)/i;
 const REQUEST_GAP_MS = 1000;
 
 export interface FoiaCrawlResume {
@@ -73,6 +73,10 @@ export async function runFoiaCrawl(options: { maxRequests?: number; resume?: Foi
   return { ...applied, done: true, resume: null };
 }
 
+export function discoverFoiaFiles(html: string, pageUrl: string): FoiaRefreshFile[] {
+  return discover(html, pageUrl, false).files;
+}
+
 function discover(html: string, pageUrl: string, followPages: boolean): { files: FoiaRefreshFile[]; pages: string[] } {
   const files: FoiaRefreshFile[] = [];
   const pages: string[] = [];
@@ -82,7 +86,7 @@ function discover(html: string, pageUrl: string, followPages: boolean): { files:
       : linksFrom(html, pageUrl).map((link) => ({ ...link, inScope: !isOutOfScope(link.label, link.url) }));
   for (const link of links) {
     if (!link.inScope) continue;
-    if (FILE_EXT.test(link.url)) {
+    if (isDirectFoiaFile(link.url)) {
       files.push({
         pageUrl,
         pageTitle: link.label || fileNameOf(link.url),
@@ -125,8 +129,7 @@ function linksFrom(html: string, base: string): { url: string; label: string }[]
 }
 
 function fileNameOf(url: string): string {
-  const path = url.split("?")[0] ?? url;
-  return decodeURIComponent(path.slice(path.lastIndexOf("/") + 1));
+  return foiaFileName("", url);
 }
 
 async function fetchPage(url: string): Promise<{ status: number; html: string }> {

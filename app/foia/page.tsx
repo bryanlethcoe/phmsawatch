@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FoiaFileLink } from "@/components/foia-reading-room";
 import { listFamilies } from "@/lib/company-read";
 import { indexByCompany } from "@/lib/foia-group";
 import { foiaCatalog } from "@/lib/foia-read";
@@ -22,7 +23,7 @@ export default async function FoiaIndexPage() {
         <p className="kicker">PHMSA FOIA Electronic Reading Room</p>
         <h1 className="page-title">FOIA reading room</h1>
         <p className="lede">
-          Pipeline files PHMSA has posted in Category 4 of its electronic reading room. Each link leaves this site and opens the PHMSA page.
+          Pipeline files PHMSA has posted in Category 4 of its electronic reading room. Each link leaves this site and opens the file on PHMSA.
         </p>
         <p className="note">
           {formatNumber(total)} {total === 1 ? "document" : "documents"}. Grouped by operators sharing PHMSA safety programs. Exact copies of documents already on a case page are not listed.
@@ -45,9 +46,7 @@ export default async function FoiaIndexPage() {
                 <ul className="doc-list">
                   {group.documents.map((document) => (
                     <li key={document.id}>
-                      <a href={document.pageUrl} target="_blank" rel="noopener noreferrer">
-                        {document.title} ↗
-                      </a>
+                      <FoiaFileLink document={document} documents={group.documents} />
                       {document.caseIds.length > 0 ? (
                         <p className="note">
                           {document.caseIds.map((id, index) => (
