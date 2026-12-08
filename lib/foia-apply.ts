@@ -42,25 +42,16 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
   let hidden = 0;
   try {
     await client.query("BEGIN");
-    const seenFiles = new Set<string>();
     for (const file of input.files) {
       if (file.missing || !file.fileUrl) {
-        const hiddenNow = await client.query(`UPDATE foia_page SET http_status = 404, hidden_at = now() WHERE url = $1 AND hidden_at IS NULL`, [
-          file.pageUrl,
-        ]);
-        hidden += hiddenNow.rowCount ?? 0;
-        const docs = await client.query(
-          `UPDATE foia_document SET hidden_at = now() WHERE page_url = $1 AND hidden_at IS NULL`,
-          [file.pageUrl],
-        );
-        hidden += docs.rowCount ?? 0;
+        hidden += await noteMissing(client, file.pageUrl, checkedAt);
         continue;
       }
-      seenFiles.add(file.fileUrl);
       await client.query(
         `INSERT INTO foia_page (url, title, http_status, last_seen_at)
          VALUES ($1, $2, 200, now())
-         ON CONFLICT (url) DO UPDATE SET title = EXCLUDED.title, http_status = 200, last_seen_at = now(), hidden_at = NULL`,
+         ON CONFLICT (url) DO UPDATE SET
+           title = EXCLUDED.title, http_status = 200, last_seen_at = now(), hidden_at = NULL, missing_since = NULL`,
         [file.pageUrl, file.pageTitle],
       );
       const id = `url-${Buffer.from(file.fileUrl).toString("base64url").slice(0, 40)}`;
@@ -82,7 +73,8 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
            title = EXCLUDED.title,
            size_bytes = COALESCE(EXCLUDED.size_bytes, foia_document.size_bytes),
            last_seen_at = now(),
-           hidden_at = NULL`,
+           hidden_at = NULL,
+           missing_since = NULL`,
         [documentId, file.pageUrl, file.fileUrl, file.fileName, file.pageTitle, FOIA_SOURCE, file.sizeBytes],
       );
       const resolved = await resolveLinks(file.text);
@@ -115,30 +107,7 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
         }
       }
     }
-    for (const url of input.notFound ?? []) {
-      const pages = await client.query(`UPDATE foia_page SET http_status = 404, hidden_at = now() WHERE url = $1 AND hidden_at IS NULL`, [url]);
-      hidden += pages.rowCount ?? 0;
-    }
-    const stale = await client.query<{ url: string; last_seen_at: Date; http_status: number | null }>(
-      `SELECT url, last_seen_at, http_status FROM foia_page WHERE hidden_at IS NULL`,
-    );
-    for (const page of stale.rows) {
-      if (hideRemoved({ httpStatus: page.http_status, lastSeenAt: new Date(page.last_seen_at), checkedAt })) {
-        await client.query(`UPDATE foia_page SET hidden_at = now() WHERE url = $1`, [page.url]);
-        const docs = await client.query(`UPDATE foia_document SET hidden_at = now() WHERE page_url = $1 AND hidden_at IS NULL`, [page.url]);
-        hidden += (docs.rowCount ?? 0) + 1;
-      }
-    }
-    const staleDocs = await client.query<{ file_url: string; last_seen_at: Date }>(
-      `SELECT file_url, last_seen_at FROM foia_document WHERE hidden_at IS NULL`,
-    );
-    for (const document of staleDocs.rows) {
-      if (seenFiles.has(document.file_url)) continue;
-      if (hideRemoved({ httpStatus: null, lastSeenAt: new Date(document.last_seen_at), checkedAt })) {
-        await client.query(`UPDATE foia_document SET hidden_at = now() WHERE file_url = $1 AND hidden_at IS NULL`, [document.file_url]);
-        hidden += 1;
-      }
-    }
+    for (const url of input.notFound ?? []) hidden += await noteMissing(client, url, checkedAt);
     await client.query(
       `INSERT INTO foia_crawl_state (id, main_html_sha256, checked_at) VALUES ('reading-room', $1, now())
        ON CONFLICT (id) DO UPDATE SET main_html_sha256 = EXCLUDED.main_html_sha256, checked_at = now()`,
@@ -153,6 +122,27 @@ export async function applyFoiaRefresh(input: { htmlSha: string; files: FoiaRefr
   }
   refreshPublicData();
   return { unchanged: false, added, linked, queued, hidden };
+}
+
+async function noteMissing(
+  client: { query: (sql: string, params?: unknown[]) => Promise<{ rows: { missing_since: Date | null }[]; rowCount?: number | null }> },
+  url: string,
+  checkedAt: Date,
+): Promise<number> {
+  const marked = await client.query(
+    `UPDATE foia_page SET http_status = 404, missing_since = COALESCE(missing_since, now())
+     WHERE url = $1
+     RETURNING missing_since`,
+    [url],
+  );
+  const since = marked.rows[0]?.missing_since ?? null;
+  if (!hideRemoved({ httpStatus: 404, missingSince: since ? new Date(since) : checkedAt, checkedAt })) return 0;
+  const pages = await client.query(`UPDATE foia_page SET hidden_at = now() WHERE url = $1 AND hidden_at IS NULL`, [url]);
+  const docs = await client.query(`UPDATE foia_document SET hidden_at = now(), missing_since = COALESCE(missing_since, $2) WHERE page_url = $1 AND hidden_at IS NULL`, [
+    url,
+    since,
+  ]);
+  return (pages.rowCount ?? 0) + (docs.rowCount ?? 0);
 }
 
 async function resolveLinks(text: string): Promise<FoiaMatchLink[]> {

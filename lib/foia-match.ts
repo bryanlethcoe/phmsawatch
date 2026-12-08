@@ -26,11 +26,11 @@ export function foiaHtmlSha(html: string): string {
 }
 
 export function categoryBlock(html: string): string {
-  const start = html.search(/frequently requested records/i);
-  const from = start >= 0 ? start : 0;
-  const rest = html.slice(from);
-  const end = rest.slice(1).search(/category\s*[123]|final opinions|policy statements|staff manuals/i);
-  return end >= 0 ? rest.slice(0, end + 1) : rest;
+  const markers = [...html.matchAll(/category\s*4/gi)];
+  const start = markers.length > 0 ? (markers[markers.length - 1]?.index ?? 0) : 0;
+  const rest = html.slice(start);
+  const end = rest.search(/<footer|id=["']footer["']|last updated:/i);
+  return end > 0 ? rest.slice(0, end) : rest;
 }
 
 export function matchFoiaText(text: string): FoiaMatchLink[] {
@@ -109,19 +109,27 @@ export function shouldDownload(bytes: number | null, fileType: string): boolean 
   return bytes > 0 && bytes <= MAX_DOWNLOAD_BYTES;
 }
 
-export function hideRemoved(input: { httpStatus: number | null; lastSeenAt: Date; checkedAt: Date }): boolean {
-  if (input.httpStatus === 404) return true;
-  return input.checkedAt.getTime() - input.lastSeenAt.getTime() >= HIDE_AFTER_MS;
+export function hideRemoved(input: { httpStatus: number | null; missingSince: Date | null; checkedAt: Date }): boolean {
+  if (input.httpStatus !== 404 || input.missingSince == null) return false;
+  return input.checkedAt.getTime() - input.missingSince.getTime() >= HIDE_AFTER_MS;
 }
 
 export function readingRoomUrl(): string {
   return READING_ROOM;
 }
 
-export function isPipelineListing(label: string, url: string): boolean {
-  const blob = `${label} ${url}`;
-  if (/foia[- ]log|congressional correspondent|bipartisan infrastructure|hazardous materials|cpuc|public utilities commission/i.test(blob)) {
-    return false;
-  }
+const OUT_OF_SCOPE = /foia[- ]log|congressional correspondent|bipartisan infrastructure|hazardous materials|cpuc|public utilities commission/i;
+
+export function isOutOfScope(label: string, url: string): boolean {
+  return OUT_OF_SCOPE.test(`${label} ${url}`);
+}
+
+export function shouldFollow(label: string, url: string): boolean {
+  if (isOutOfScope(label, url)) return false;
+  if (/phmsa\.dot\.gov\/(?:news|incident-reporting)\//i.test(url)) return true;
   return /phmsa\.dot\.gov\/foia\//i.test(url) && !/electronic-reading-room/i.test(url);
+}
+
+export function isPipelineListing(label: string, url: string): boolean {
+  return shouldFollow(label, url) && /phmsa\.dot\.gov\/foia\//i.test(url);
 }

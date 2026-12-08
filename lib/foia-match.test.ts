@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hideRemoved, isPipelineListing, matchFoiaText, printablePdfText } from "@/lib/foia-match";
+import { categoryBlock, hideRemoved, isPipelineListing, matchFoiaText, printablePdfText, shouldFollow } from "@/lib/foia-match";
 
 test("a CPF, a WMS id, and a report number are high-confidence matches", () => {
   const links = matchFoiaText("CPF 1-2020-014-CAO and 4-2013-5006H Report 20180092 WMS 22-245663 NRC 1428025 HL-20200087");
@@ -16,13 +16,28 @@ test("a name with no identifier is not auto-attached", () => {
   assert.deepEqual(matchFoiaText("ExxonMobil Pipeline failure investigation"), []);
 });
 
-test("a 404 is hidden immediately and a missing file waits 30 days", () => {
+test("a 404 is hidden only after it stays missing for 30 days", () => {
   const checked = new Date("2026-08-17T00:00:00Z");
-  assert.equal(hideRemoved({ httpStatus: 404, lastSeenAt: checked, checkedAt: checked }), true);
-  const recent = new Date(checked.getTime() - 29 * 24 * 60 * 60 * 1000);
-  assert.equal(hideRemoved({ httpStatus: 200, lastSeenAt: recent, checkedAt: checked }), false);
+  assert.equal(hideRemoved({ httpStatus: 404, missingSince: checked, checkedAt: checked }), false);
+  assert.equal(hideRemoved({ httpStatus: 200, missingSince: null, checkedAt: checked }), false);
   const stale = new Date(checked.getTime() - 30 * 24 * 60 * 60 * 1000);
-  assert.equal(hideRemoved({ httpStatus: 200, lastSeenAt: stale, checkedAt: checked }), true);
+  assert.equal(hideRemoved({ httpStatus: 404, missingSince: stale, checkedAt: checked }), true);
+});
+
+test("the fingerprint is the Category 4 listing, including its links", () => {
+  const html = `
+    <p>Category 4 – Frequently Requested Records. See Category 1 - Final Opinions.</p>
+    <h2>Category 4 - Frequently Requested Records Under FOIA</h2>
+    <a href="/foia/denbury-report">Denbury</a>
+    <a href="/news/phmsa-failure-investigation-report-denbury">Failure report</a>
+    <footer>Last updated: Friday, July 17, 2026</footer>
+  `;
+  const block = categoryBlock(html);
+  assert.match(block, /\/foia\/denbury-report/);
+  assert.match(block, /\/news\/phmsa-failure-investigation-report-denbury/);
+  assert.equal(block.includes("Final Opinions"), false);
+  assert.equal(shouldFollow("Denbury FIR", "https://www.phmsa.dot.gov/news/phmsa-failure-investigation-report-denbury-gulf-coast-pipelines-llc"), true);
+  assert.equal(shouldFollow("Incident page", "https://www.phmsa.dot.gov/incident-reporting/failure-investigation-report-example"), true);
 });
 
 test("pipeline listing links stay and logs, grants, hazmat, and CPUC drop", () => {
