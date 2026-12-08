@@ -21,12 +21,21 @@ export function formatMoney(value: number | null | undefined): string {
 }
 
 export function formatCompactMoney(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  const units: [number, string][] = [
+    [1e12, "T"],
+    [1e9, "B"],
+    [1e6, "M"],
+    [1e3, "K"],
+  ];
+  for (const [unit, suffix] of units) {
+    if (abs >= unit) {
+      const scaled = Math.round((abs / unit) * 10) / 10;
+      return `${sign}$${scaled.toFixed(1)}${suffix}`;
+    }
+  }
+  return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
 }
 
 export function formatNumber(value: number): string {

@@ -49,6 +49,31 @@ test("scanned, operator-redacted, and compilation flags come from the inventory"
   assert.equal(documents.find((document) => document.id === "c4-28")?.wms_activity_id, "22-245663");
 });
 
+test("direct file links and reading-room duplicates are cleaned up", () => {
+  const zip = documents.find((document) => document.id === "c4-155");
+  const copy = documents.find((document) => document.id === "c4-156");
+  const msds = documents.find((document) => document.id === "c4-97");
+  const msdsCopy = documents.find((document) => document.id === "c4-153");
+  assert.ok(zip && copy && msds && msdsCopy);
+  assert.equal(zip.page_url, zip.file_url);
+  assert.equal(copy.page_url.startsWith("https://"), true);
+  assert.equal(copy.classification, "duplicate_reading_room");
+  assert.equal(foiaShownOnRecord(copy), false);
+  assert.equal(msdsCopy.classification, "duplicate_reading_room");
+  assert.equal(foiaShownOnRecord(msds), true);
+  const pegasus = documents.filter(
+    (document) => document.links.some((link) => link.target_id === "420135006H") && foiaShownOnRecord(document),
+  );
+  assert.equal(pegasus.filter((document) => document.title.includes("MSDS") || document.file_name.includes("MSDS")).length, 1);
+});
+
+test("a low-confidence operator-level file is not attached to a case", () => {
+  const enbridge = documents.find((document) => document.id === "c4-79");
+  assert.ok(enbridge);
+  assert.equal(enbridge.links.some((link) => link.link_type === "case"), false);
+  assert.equal(foiaShownOnRecord(enbridge), true);
+});
+
 test("an NRC number in the inventory becomes an NRC link", () => {
   const report = documents.find((document) => document.id === "c4-61");
   assert.ok(report);

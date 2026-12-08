@@ -49,7 +49,12 @@ export interface FoiaPageSeed {
   parent_url: string | null;
 }
 
-const HIDDEN_DUPLICATE = new Set(["duplicate_exact", "duplicate_same_content", "duplicate_probable"]);
+const HIDDEN_DUPLICATE = new Set([
+  "duplicate_exact",
+  "duplicate_same_content",
+  "duplicate_probable",
+  "duplicate_reading_room",
+]);
 
 export function foiaShownOnRecord(document: { classification: string; hidden_at?: string | null }): boolean {
   if (document.hidden_at) return false;
@@ -87,7 +92,7 @@ export function parseFoiaInventory(csv: string): FoiaDocumentSeed[] {
     const wms = wmsIdsInText(`${fileName} ${title}`)[0] ?? null;
     documents.push({
       id: `c4-${fileId}`,
-      page_url: cell("page_url"),
+      page_url: foiaPageUrl(cell("page_url"), cell("file_url")),
       file_url: cell("file_url"),
       file_name: fileName,
       file_type: cell("file_type"),
@@ -109,10 +114,21 @@ export function parseFoiaInventory(csv: string): FoiaDocumentSeed[] {
       operator_heading: cell("operator_group_on_page"),
       section: cell("section"),
       parent_url: cell("parent_page_url") || null,
-      links: documentLinks(cell("matched_case_ids"), cell("matched_incident_or_nrc"), basis, confidence),
+      links: documentLinks(
+        cell("matched_case_ids"),
+        cell("matched_incident_or_nrc"),
+        basis,
+        confidence,
+        cell("classification"),
+      ),
     });
   }
-  return documents;
+  return dedupeReadingRoom(documents);
+}
+
+export function foiaPageUrl(pageUrl: string, fileUrl: string): string {
+  if (/^https?:\/\//i.test(pageUrl)) return pageUrl;
+  return fileUrl;
 }
 
 export function foiaPages(documents: FoiaDocumentSeed[]): FoiaPageSeed[] {
@@ -130,8 +146,15 @@ export function foiaPages(documents: FoiaDocumentSeed[]): FoiaPageSeed[] {
   return [...pages.values()];
 }
 
-function documentLinks(cases: string, other: string, basis: string, confidence: FoiaConfidence | null): FoiaLinkSeed[] {
-  if (!confidence) return [];
+function documentLinks(
+  cases: string,
+  other: string,
+  basis: string,
+  confidence: FoiaConfidence | null,
+  classification: string,
+): FoiaLinkSeed[] {
+  // Operator-level and low-confidence rows stay off case pages. A case id in the inventory is not enough.
+  if (!confidence || confidence === "low" || classification === "operator_level_only") return [];
   const links: FoiaLinkSeed[] = [];
   for (const target of splitIds(cases)) {
     links.push({ link_type: "case", target_id: target, match_method: basis, match_confidence: confidence });
@@ -163,6 +186,39 @@ function integerOrNull(value: string): number | null {
   if (!value) return null;
   const number = Number(value);
   return Number.isInteger(number) ? number : null;
+}
+
+function readingRoomContentKey(document: FoiaDocumentSeed): string {
+  if (document.sha256) return `sha:${document.sha256}`;
+  if (/mvp-interim-release|2024-00093-construction-daily-reports/i.test(document.file_name)) return "bundle:mvp-inspection-reports";
+  if (/identical \(crc\)|duplicate within phmsa reading room/i.test(document.notes)) return "bundle:mvp-inspection-reports";
+  if (/identical bytes/i.test(document.notes)) {
+    const stem = document.file_name.toLowerCase().replace(/_0+(?=\.[a-z0-9]+$)/, "").replace(/[^a-z0-9]+/g, "");
+    return `bytes:${document.size_bytes ?? ""}:${stem}`;
+  }
+  return `url:${document.file_url}`;
+}
+
+function dedupeReadingRoom(documents: FoiaDocumentSeed[]): FoiaDocumentSeed[] {
+  const groups = new Map<string, FoiaDocumentSeed[]>();
+  for (const document of documents) {
+    const key = readingRoomContentKey(document);
+    const group = groups.get(key) ?? [];
+    group.push(document);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
+    const keep = group[0];
+    if (!keep) continue;
+    for (const extra of group.slice(1)) {
+      extra.classification = "duplicate_reading_room";
+      extra.duplicate_of = keep.file_url;
+      extra.links = [];
+    }
+  }
+  return documents;
 }
 
 function splitIds(value: string): string[] {

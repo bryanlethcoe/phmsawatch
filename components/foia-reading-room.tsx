@@ -8,6 +8,7 @@ export function FoiaReadingRoom({ documents }: { documents: FoiaRecordDocument[]
       <ul className="doc-list">
         {documents.map((document) => {
           const badges = [
+            document.matchConfidence === "medium" ? "Likely related" : null,
             document.isScanned ? "Scanned" : null,
             document.operatorRedacted ? "Operator-redacted" : null,
             document.isCompilation ? "Compilation" : null,

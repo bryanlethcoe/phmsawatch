@@ -22,6 +22,7 @@ export interface FoiaRecordDocument {
   isScanned: boolean;
   isCompilation: boolean;
   operatorRedacted: boolean;
+  matchConfidence: "high" | "medium" | "low" | null;
   note: string | null;
 }
 
@@ -37,6 +38,7 @@ interface FoiaRow {
   is_scanned: boolean;
   is_compilation: boolean;
   operator_redacted: boolean;
+  match_confidence: "high" | "medium" | "low" | null;
   classification: string;
   hidden_at: string | null;
 }
@@ -79,7 +81,8 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
       );
     }
     for (const document of documents) {
-      await upsertDocument(client, document);
+      const documentId = await upsertDocument(client, document);
+      await client.query(`DELETE FROM foia_document_link WHERE document_id = $1`, [documentId]);
       for (const link of document.links) {
         links += 1;
         await client.query(
@@ -88,7 +91,7 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
            ON CONFLICT (document_id, link_type, target_id) DO UPDATE SET
              match_method = EXCLUDED.match_method,
              match_confidence = EXCLUDED.match_confidence`,
-          [document.id, link.link_type, link.target_id, link.match_method, link.match_confidence],
+          [documentId, link.link_type, link.target_id, link.match_method, link.match_confidence],
         );
       }
     }
@@ -102,8 +105,11 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
   return { documents: documents.length, links };
 }
 
-async function upsertDocument(client: { query: (sql: string, params: unknown[]) => Promise<unknown> }, document: FoiaDocumentSeed) {
-  await client.query(
+async function upsertDocument(
+  client: { query: (sql: string, params: unknown[]) => Promise<{ rows?: { id: string }[] }> },
+  document: FoiaDocumentSeed,
+): Promise<string> {
+  const inserted = await client.query(
     `INSERT INTO foia_document (
        id, page_url, file_url, file_name, file_type, title, source, document_date, size_bytes, page_count,
        sha256, is_scanned, is_compilation, operator_redacted, duplicate_of, classification, match_method,
@@ -112,9 +118,8 @@ async function upsertDocument(client: { query: (sql: string, params: unknown[]) 
        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
        $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
      )
-     ON CONFLICT (id) DO UPDATE SET
+     ON CONFLICT (file_url) DO UPDATE SET
        page_url = EXCLUDED.page_url,
-       file_url = EXCLUDED.file_url,
        file_name = EXCLUDED.file_name,
        file_type = EXCLUDED.file_type,
        title = EXCLUDED.title,
@@ -131,7 +136,8 @@ async function upsertDocument(client: { query: (sql: string, params: unknown[]) 
        match_confidence = EXCLUDED.match_confidence,
        wms_activity_id = COALESCE(EXCLUDED.wms_activity_id, foia_document.wms_activity_id),
        notes = EXCLUDED.notes,
-       last_seen_at = now()`,
+       last_seen_at = now()
+     RETURNING id`,
     [
       document.id,
       document.page_url,
@@ -155,6 +161,7 @@ async function upsertDocument(client: { query: (sql: string, params: unknown[]) 
       document.notes,
     ],
   );
+  return inserted.rows?.[0]?.id ?? document.id;
 }
 
 export async function foiaForRecord(linkType: Extract<FoiaLinkType, "case" | "incident">, targetId: string): Promise<FoiaRecordDocument[]> {
@@ -166,7 +173,7 @@ async function loadFoiaForRecord(linkType: "case" | "incident", targetId: string
   await ensureFoiaSeeded();
   const rows = await query<FoiaRow>(
     `SELECT d.id, d.title, d.source, d.page_url, d.file_url, d.document_date, d.size_bytes, d.page_count,
-            d.is_scanned, d.is_compilation, d.operator_redacted, d.classification, d.hidden_at::text
+            d.is_scanned, d.is_compilation, d.operator_redacted, d.match_confidence, d.classification, d.hidden_at::text
      FROM foia_document d
      JOIN foia_document_link l ON l.document_id = d.id
      WHERE l.link_type = $1 AND l.target_id = $2 AND d.hidden_at IS NULL
@@ -190,6 +197,7 @@ function toRecordDocument(row: FoiaRow): FoiaRecordDocument {
     isScanned: row.is_scanned,
     isCompilation: row.is_compilation,
     operatorRedacted: row.operator_redacted,
+    matchConfidence: row.match_confidence,
     note: foiaRecordNote(row),
   };
 }
