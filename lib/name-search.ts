@@ -1,3 +1,9 @@
+const nameKeySpec = {
+  ampersand: "&",
+  tokenGap: "[^a-z0-9]+",
+  droppedToken: "and",
+} as const;
+
 /**
  * Comparable form of an operator or company name.
  * Case, hyphens, spaces, periods, commas, and apostrophes are removed.
@@ -7,9 +13,10 @@
 export function nameSearchKey(value: string): string {
   return value
     .toLowerCase()
-    .replace(/&/g, " ")
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length > 0 && token !== "and")
+    .split(nameKeySpec.ampersand)
+    .join(" ")
+    .split(new RegExp(nameKeySpec.tokenGap))
+    .filter((token) => token.length > 0 && token !== nameKeySpec.droppedToken)
     .join("");
 }
 
@@ -24,17 +31,14 @@ export function anyNameSearchMatch(names: Array<string | null | undefined>, quer
   return names.some((name) => nameSearchMatches(name, query));
 }
 
-/**
- * SQL for {@link nameSearchKey}. `columnSql` must be a trusted column expression.
- * Tokens stay in order, and the word "and" is removed the same way as in JavaScript.
- */
+/** SQL for {@link nameSearchKey}. `columnSql` must be a trusted column expression. */
 export function sqlNameSearchKey(columnSql: string): string {
   return `(SELECT COALESCE(string_agg(token, '' ORDER BY ord), '')
     FROM regexp_split_to_table(
-      regexp_replace(replace(lower(${columnSql}), '&', ' '), '[^a-z0-9]+', ' ', 'g'),
+      regexp_replace(replace(lower(${columnSql}), '${nameKeySpec.ampersand}', ' '), '${nameKeySpec.tokenGap}', ' ', 'g'),
       ' '
     ) WITH ORDINALITY AS name_token(token, ord)
-    WHERE token <> '' AND token <> 'and')`;
+    WHERE token <> '' AND token <> '${nameKeySpec.droppedToken}')`;
 }
 
 /** A name-only search that already matches a name is not a zero-result miss. */
