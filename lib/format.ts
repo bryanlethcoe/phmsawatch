@@ -20,6 +20,11 @@ export function formatMoney(value: number | null | undefined): string {
   }).format(value);
 }
 
+function compactDigits(scaled: number): string {
+  const fixed = scaled.toFixed(1);
+  return fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
+}
+
 export function formatCompactMoney(value: number): string {
   const sign = value < 0 ? "-" : "";
   const abs = Math.abs(value);
@@ -33,16 +38,18 @@ export function formatCompactMoney(value: number): string {
     const unit = units[index]?.[0] ?? 1;
     const suffix = units[index]?.[1] ?? "";
     if (abs < unit) continue;
-    const scaled = Math.round((abs / unit) * 10) / 10;
+    let scaled = Math.round((abs / unit) * 10) / 10;
+    let useSuffix = suffix;
     if (scaled >= 1000 && index > 0) {
       const larger = units[index - 1]?.[0] ?? unit;
-      const largerSuffix = units[index - 1]?.[1] ?? suffix;
-      const rolled = Math.round((abs / larger) * 10) / 10;
-      return `${sign}$${rolled.toFixed(1)}${largerSuffix}`;
+      useSuffix = units[index - 1]?.[1] ?? suffix;
+      scaled = Math.round((abs / larger) * 10) / 10;
     }
-    return `${sign}$${scaled.toFixed(1)}${suffix}`;
+    return `${sign}$${compactDigits(scaled)}${useSuffix}`;
   }
-  return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
+  const small = Math.round(abs * 10) / 10;
+  if (small >= 1000) return `${sign}$1K`;
+  return `${sign}$${compactDigits(small)}`;
 }
 
 export function formatNumber(value: number): string {

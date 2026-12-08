@@ -80,7 +80,7 @@ test("messy reduction text is omitted", () => {
 
 test("an aggregate shows assessed beside proposed for the same cases", () => {
   assert.equal(aggregatePenaltyText(3866734, 2868100, 1, formatMoney), "$3,866,734 proposed · $2,868,100 assessed (−25.8%)");
-  assert.equal(aggregatePenaltyText(1_200_000, 900_000, 4, formatCompactMoney), "$1.2M proposed · $900.0K assessed (−25.0%)");
+  assert.equal(aggregatePenaltyText(1_200_000, 900_000, 4, formatCompactMoney), "$1.2M proposed · $900K assessed (−25.0%)");
   assert.equal(aggregatePenaltyText(100, 0, 1, formatMoney), "$100 proposed · $0 assessed (−100.0%)");
   assert.equal(aggregatePenaltyText(100, 0, 0, formatMoney), "$100 proposed");
   assert.equal(aggregatePenaltyText(0, 0, 0, formatMoney), null);
