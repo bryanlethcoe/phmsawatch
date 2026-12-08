@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { companyKey } from "@/lib/company-name";
-import { nameSearchKey, nameSearchMatches, sqlNameSearchKey } from "@/lib/name-search";
+import { nameKeyLike, nameQueryHit, sqlNameMatchClause } from "@/lib/name-search";
 import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query, rowToRecord, ENTRY_SELECT_LIST, type EntryRow } from "@/lib/db";
 import type { DatedDocketItem } from "@/lib/docket";
 import { examplePhmsaIds } from "@/lib/nrc-examples";
@@ -314,14 +314,10 @@ function nrcWhere(filters: SearchFilters, nameKeys: string[] | null = null): { w
   }
   if (filters.q) {
     const token = add(likeContains(filters.q));
-    const nameKey = nameSearchKey(filters.q);
-    const nameClause = nameKey
-      ? `OR ${sqlNameSearchKey("COALESCE(responsible_company, '')")} LIKE ${add(`%${nameKey}%`)}`
-      : "";
+    const keyToken = add(nameKeyLike(filters.q));
     parts.push(`(
       seqnos ILIKE ${token} ESCAPE '!'
-      OR COALESCE(responsible_company, '') ILIKE ${token} ESCAPE '!'
-      ${nameClause}
+      OR ${sqlNameMatchClause("COALESCE(responsible_company, '')", token, keyToken)}
       OR COALESCE(city, '') ILIKE ${token} ESCAPE '!'
       OR COALESCE(county, '') ILIKE ${token} ESCAPE '!'
       OR COALESCE(state, '') ILIKE ${token} ESCAPE '!'
@@ -368,7 +364,7 @@ export function filterNrc(records: NrcReport[], filters: SearchFilters, nameKeys
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return haystack.includes(q) || nameSearchMatches(record.responsible_company, filters.q);
+      return nameQueryHit(record.responsible_company, haystack, filters.q);
     })
     .sort((a, b) => (b.received_on ?? "").localeCompare(a.received_on ?? "") || a.seqnos.localeCompare(b.seqnos));
 }
