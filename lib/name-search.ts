@@ -75,9 +75,8 @@ export function normalizedNameHitSkipsMissLog(
     company?: string;
     linked?: boolean | string;
   },
-  nameHit: boolean,
 ): boolean {
-  if (!nameHit || !nameSearchKey(query)) return false;
+  if (!nameSearchKey(query)) return false;
   const recordType = filters.recordType ?? "";
   const linked = filters.linked === true || filters.linked === "1" || filters.linked === "true";
   const narrowed = Boolean(
