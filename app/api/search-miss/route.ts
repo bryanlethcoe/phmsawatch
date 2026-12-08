@@ -1,5 +1,5 @@
 import { asRecord, asString, json, readJson, requireDatabase, withErrors } from "@/lib/api";
-import { listFamilies } from "@/lib/company-read";
+import { familySearchNames, listFamilies } from "@/lib/company-read";
 import { query } from "@/lib/db";
 import { anyNameSearchMatch, normalizedNameHitSkipsMissLog } from "@/lib/name-search";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     if (normalizedNameHitSkipsMissLog(searched, loggedFilters, true)) {
       const families = await listFamilies().catch(() => []);
       const companyHit = families.some((family) =>
-        anyNameSearchMatch([family.display_name, family.slug, ...family.members.map((member) => member.name)], searched),
+        anyNameSearchMatch(familySearchNames(family), searched),
       );
       if (companyHit) return json({ ok: true, logged: false }, 200);
     }

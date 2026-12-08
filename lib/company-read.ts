@@ -69,13 +69,21 @@ const catalog = cache(async (): Promise<{ families: CompanyFamily[]; dataAsOf: s
   return { families: seed.families, dataAsOf: seed.data_as_of, sourcePage: seed.source_page };
 });
 
+/** Display name, slug, and member names used when a search compares a company family. */
+export function familySearchNames(family: {
+  display_name: string;
+  slug: string;
+  members: Array<{ name: string | null }>;
+}): Array<string | null> {
+  return [family.display_name, family.slug, ...family.members.map((member) => member.name)];
+}
+
 /** Company directory match: plain substring, OpID, or the shared name key. */
 export function familiesMatchingQuery(families: CompanyFamily[], q: string): CompanyFamily[] {
   const needle = q.trim().toLowerCase();
   if (!needle) return families;
   return families.filter((family) => {
-    const names = [family.display_name, family.slug, ...family.members.map((member) => member.name)];
-    if (anyNameQueryHit(names, q)) return true;
+    if (anyNameQueryHit(familySearchNames(family), q)) return true;
     return family.members.some((member) => member.opid === needle);
   });
 }
