@@ -66,9 +66,50 @@ test("a normalized name hit is not logged as a search miss", () => {
   assert.equal(normalizedNameHitSkipsMissLog("---", {}, true), false);
 });
 
-test("the SQL name key drops the same tokens as the JavaScript key", () => {
-  const sql = sqlNameSearchKey("operator_name");
-  assert.match(sql, /replace\(lower\(operator_name\), '&', ' '\)/);
-  assert.match(sql, /token <> 'and'/);
-  assert.equal(sql.includes("filters"), false);
+const nameKeyCases = [
+  "MID - VALLEY PIPELINE CO",
+  "Mid-Valley",
+  "Mid Valley",
+  "Midvalley",
+  "KATY STORAGE & TRANSPORTATION LP",
+  "Katy Storage and Transportation LP",
+  "Kinder Morgan",
+  "Kinder & Morgan",
+  "DIVERSIFIED GAS & OIL CORPORATION",
+  "Diversified Gas and Oil",
+  "MARITIMES & NORTHEAST PIPELINE, L.L.C.",
+  "Maritimes and Northeast Pipeline LLC",
+  "O'Brien Pipeline",
+  "OBrien Pipeline",
+  "Pipeline, Inc.",
+  "Pipeline Inc",
+  "Anderson Pipeline",
+  "and",
+  "A and B",
+  "A & B",
+  "Pipeline AND Co",
+  "",
+  "---",
+  "  ",
+  "Enbridge",
+];
+
+test("the SQL name key equals the JavaScript name key", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite();
+  try {
+    await db.exec("CREATE TABLE name_key_cases (value text)");
+    for (const value of nameKeyCases) {
+      await db.query("INSERT INTO name_key_cases (value) VALUES ($1)", [value]);
+    }
+    const result = await db.query<{ value: string | null; key: string }>(
+      `SELECT value, ${sqlNameSearchKey("value")} AS key FROM name_key_cases`,
+    );
+    assert.equal(result.rows.length, nameKeyCases.length);
+    for (const row of result.rows) {
+      assert.equal(row.key, nameSearchKey(row.value ?? ""), JSON.stringify(row.value));
+    }
+  } finally {
+    await db.close();
+  }
 });
