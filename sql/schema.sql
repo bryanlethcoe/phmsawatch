@@ -413,3 +413,7 @@ CREATE TABLE IF NOT EXISTS foia_crawl_state (
   main_html_sha256 TEXT,
   checked_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- First time a crawl confirmed this page or file was gone. Hidden only after 30 days of repeated 404s.
+ALTER TABLE foia_page ADD COLUMN IF NOT EXISTS missing_since TIMESTAMPTZ;
+ALTER TABLE foia_document ADD COLUMN IF NOT EXISTS missing_since TIMESTAMPTZ;
