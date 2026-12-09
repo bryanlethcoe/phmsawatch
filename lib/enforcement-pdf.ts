@@ -19,6 +19,32 @@ const LABEL_ALIASES: Record<string, string> = {
   wl: "Warning Letter",
 };
 
+const NOPV_BOTH = "Notice of Probable Violation, Proposed Civil Penalty and Proposed Compliance Order";
+const NOPV_PENALTY = "Notice of Probable Violation and Proposed Civil Penalty";
+const NOPV_ORDER = "Notice of Probable Violation and Proposed Compliance Order";
+const NOPV_ALONE = "Notice of Probable Violation";
+
+const NOPV_DOCUMENT_LABELS: Record<string, string> = {
+  "pcp pco": NOPV_BOTH,
+  "proposed civil penalty and proposed compliance order": NOPV_BOTH,
+  "proposed civil penalty and compliance order": NOPV_BOTH,
+  [NOPV_BOTH.toLowerCase()]: NOPV_BOTH,
+  pcp: NOPV_PENALTY,
+  "proposed civil penalty": NOPV_PENALTY,
+  [NOPV_PENALTY.toLowerCase()]: NOPV_PENALTY,
+  pco: NOPV_ORDER,
+  "proposed compliance order": NOPV_ORDER,
+  [NOPV_ORDER.toLowerCase()]: NOPV_ORDER,
+  nopv: NOPV_ALONE,
+  [NOPV_ALONE.toLowerCase()]: NOPV_ALONE,
+};
+
+/** NOPV notice titles. Other documents, including responses and later orders, return null. */
+export function nopvDocumentLabel(kindOrLabel: string): string | null {
+  const key = kindOrLabel.toLowerCase().replace(/\s+/g, " ").trim();
+  return NOPV_DOCUMENT_LABELS[key] ?? null;
+}
+
 const ORDER_OR_NOTICE =
   /final order|consent order|consent agreement|corrective action|safety order|warning letter|\bwarning\b|notice of|closure letter|civil penalty|compliance order|\bnotice\b|\border\b|\bnopv\b|\bnoa\b|\bnopso\b|\bcao\b|\bpco\b|\bpcp\b/i;
 
@@ -164,7 +190,8 @@ function labelForPdf(url: string, cpf: string): { label: string; kind: string; s
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) stamp = Date.UTC(year, month - 1, day);
   }
   kind = kind.replace(/_/g, " ").replace(/\s+/g, " ").trim();
-  const label = LABEL_ALIASES[kind.toLowerCase()] ?? (kind || "Document");
+  const aliased = LABEL_ALIASES[kind.toLowerCase()] ?? (kind || "Document");
+  const label = /nopv$/i.test(cpf) ? (nopvDocumentLabel(kind) ?? aliased) : aliased;
   return { label, kind, stamp };
 }
 
@@ -193,7 +220,10 @@ async function readPdfCache(cpf: string): Promise<CacheHit | null> {
     );
     const row = rows[0];
     if (!row) return { exists: false, refresh: true, pdfUrl: null, documents: [] };
-    const documents = documentsFromCache(row.pdf_documents);
+    const documents = documentsFromCache(row.pdf_documents).map((document) => ({
+      ...document,
+      label: /nopv$/i.test(cpf) ? (nopvDocumentLabel(document.label) ?? document.label) : document.label,
+    }));
     const pdfUrl = isPhmsaPdfUrl(row.pdf_url) ? row.pdf_url : null;
     return { exists: true, refresh: needsRefresh(pdfUrl, row.pdf_checked_at), pdfUrl, documents };
   } catch (error) {
