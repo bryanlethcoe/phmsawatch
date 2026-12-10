@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { contactEmail, sponsorEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Tuesday digest",
@@ -18,6 +19,12 @@ export default function NewsletterPage() {
         </p>
         <ul className="note" style={{ marginTop: "1rem", paddingLeft: "1.1rem" }}>
           <li>No account. Unsubscribe by replying.</li>
+          <li>
+            Questions: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </li>
+          <li>
+            Sponsor this newsletter: <a href={`mailto:${sponsorEmail}`}>{sponsorEmail}</a>
+          </li>
           <li>Test and disposable addresses are refused.</li>
           <li>The list is stored here and, when configured, added to the Resend audience segment.</li>
         </ul>
