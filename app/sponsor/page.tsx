@@ -3,6 +3,7 @@ import { SponsorForm } from "@/components/sponsor-form";
 import { getLiveStats } from "@/lib/data";
 import { databaseConfigured } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
+import { sponsorEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sponsor",
@@ -32,7 +33,10 @@ export default async function SponsorPage() {
             <li>The site sponsor bar for that week, linked through /go/your-name.</li>
             <li>A “Sponsored by” line in that Tuesday’s digest.</li>
           </ul>
-          <p className="note">There is no checkout on this site. Send a note and the publisher will reply with the week and the copy.</p>
+          <p className="note">
+            There is no checkout on this site. Email{" "}
+            <a href={`mailto:${sponsorEmail}`}>{sponsorEmail}</a> or send a note and the publisher will reply with the week and the copy.
+          </p>
         </div>
 
         <section aria-labelledby="live-stats" style={{ marginTop: "1.5rem" }}>

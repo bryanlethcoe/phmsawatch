@@ -1,5 +1,9 @@
 export const siteName = "PHMSA Watch";
 
+/** Reader-facing addresses. Sending From and inquiry inboxes stay in env. */
+export const contactEmail = "info@phmsawatch.com";
+export const sponsorEmail = "sponsors@phmsawatch.com";
+
 export const disclaimer =
   "Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.";
 

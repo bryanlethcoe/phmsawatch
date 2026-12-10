@@ -1,7 +1,7 @@
 import { escapeHtml, formatDate, recordTypeLabel } from "@/lib/format";
 import { NRC_DISCLAIMER, nrcHref, nrcTitle } from "@/lib/nrc-display";
 import { recordHref } from "@/lib/records";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, contactEmail, sponsorEmail } from "@/lib/site";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 export interface DigestPick {
@@ -76,6 +76,8 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
       : [`No new NRC oil and gas notifications in the past week.`]),
     ``,
     `Sponsored by ${input.sponsor?.name ?? "—"}: ${sponsorHref}`,
+    `Sponsor the digest: ${sponsorEmail}`,
+    `Questions: ${contactEmail}`,
     ``,
     `All filings: ${home}`,
     `Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.`,
@@ -137,12 +139,14 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
             </tr>
             <tr>
               <td style="padding:16px 24px 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">
-                Sponsored by <a href="${escapeHtml(sponsorHref)}" style="color:#7a3016;font-weight:700;text-decoration:underline;">${escapeHtml(sponsorName)}</a>
+                Sponsored by <a href="${escapeHtml(sponsorHref)}" style="color:#7a3016;font-weight:700;text-decoration:underline;">${escapeHtml(sponsorName)}</a><br/>
+                <a href="mailto:${escapeHtml(sponsorEmail)}" style="color:#7a3016;">${escapeHtml(sponsorEmail)}</a>
               </td>
             </tr>
             <tr>
               <td style="padding:8px 24px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#5c564c;">
                 <a href="${escapeHtml(home)}" style="color:#123f48;">Browse every filing</a><br/>
+                Questions: <a href="mailto:${escapeHtml(contactEmail)}" style="color:#123f48;">${escapeHtml(contactEmail)}</a><br/>
                 Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.<br/>
                 <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#5c564c;text-decoration:underline;">Unsubscribe</a>
               </td>
