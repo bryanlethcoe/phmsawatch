@@ -11,6 +11,8 @@ export function SiteFooter() {
         <p>
           <Link href="/foia">FOIA reading room</Link>
           {" · "}
+          <Link href="/source-data">Source data</Link>
+          {" · "}
           <Link href="/newsletter">Tuesday digest</Link>
           {" · "}
           <Link href="/submit">Submit a filing or correction</Link>
