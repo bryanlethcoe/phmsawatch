@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/doj-cases", label: "DOJ" },
   { href: "/cfr", label: "49 CFR" },
   { href: "/foia", label: "FOIA" },
+  { href: "/source-data", label: "Source Data" },
   { href: "/newsletter", label: "Newsletter" },
   { href: "/submit", label: "Submit" },
   { href: "/sponsor", label: "Sponsor" },
