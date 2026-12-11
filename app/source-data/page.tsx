@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Source Data",
+  description: "Public data sources PHMSA Watch reads, and how often each one is refreshed.",
+  alternates: { canonical: "/source-data" },
+};
+
+const ENFORCEMENT_EXPORT =
+  "https://primis.phmsa.dot.gov/enforcement-documents/PHMSA%20Pipeline%20Enforcement%20Raw%20Data.txt";
+const INCIDENT_DATA =
+  "https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data";
+const SAFETY_PROGRAMS =
+  "https://www.phmsa.dot.gov/data-and-statistics/pipeline/safety-program-data-pipeline-and-lng-operators";
+const DOJ_CASES = "https://primis.phmsa.dot.gov/enforcement-data/civil-penalties/doj-cases";
+const READING_ROOM = "https://www.phmsa.dot.gov/foia/phmsa-electronic-reading-room";
+
+type SourceLink = { href: string; label: string; external?: boolean };
+
+type Source = {
+  id: string;
+  short: string;
+  title: string;
+  official: SourceLink[];
+  here: SourceLink[];
+  summary: string;
+  coverage?: string[];
+  agency: string;
+  watch: string;
+};
+
+const SOURCES: Source[] = [
+  {
+    id: "enforcement",
+    short: "Enforcement",
+    title: "PHMSA Pipeline Enforcement Data",
+    official: [
+      { href: "https://primis.phmsa.dot.gov/enforcement-data/", label: "PHMSA PRIMIS enforcement data", external: true },
+      { href: ENFORCEMENT_EXPORT, label: "Bulk export", external: true },
+    ],
+    here: [{ href: "/?type=enforcement", label: "Enforcement filings" }],
+    summary:
+      "Enforcement actions from 2002 to the present, including corrective action orders (CAOs), notices of proposed safety order (NOPSOs), notices of proposed violation (NOPVs), notices of amendment (NOAs), warning letters, civil penalties, and 49 CFR citations. Case pages link to the official PHMSA enforcement PDFs.",
+    agency: "PHMSA updates the bulk export monthly, typically on or before the 7th, and posts major actions as they are issued.",
+    watch:
+      "PHMSA Watch checks for updates twice a week, on Tuesday and Friday mornings (Central Time), and imports new or changed records automatically.",
+  },
+  {
+    id: "incidents",
+    short: "Incidents",
+    title: "PHMSA Pipeline & LNG Incident and Accident Reports",
+    official: [{ href: INCIDENT_DATA, label: "Accident and incident data", external: true }],
+    here: [{ href: "/?type=incident", label: "Incident filings" }],
+    summary:
+      "Four system-type datasets, including reported costs, commodities, locations, and narratives. Personal contact fields are removed. Personal contact information and names in narratives are redacted.",
+    coverage: [
+      "Gas Distribution, 2010–present",
+      "Gas Transmission & Gathering, 2010–present",
+      "Hazardous Liquid, 2010–present",
+      "Liquefied natural gas (LNG), 2011–present",
+    ],
+    agency: "PHMSA updates these files monthly.",
+    watch:
+      "PHMSA Watch checks twice a week, on Tuesday and Friday mornings (Central Time), and imports new or changed records automatically.",
+  },
+  {
+    id: "safety-programs",
+    short: "Safety programs",
+    title: "PHMSA Safety Program Data (Company Families)",
+    official: [{ href: SAFETY_PROGRAMS, label: "Safety program data for pipeline and LNG operators", external: true }],
+    here: [{ href: "/companies", label: "Companies" }],
+    summary:
+      "Operators sharing PHMSA safety programs are grouped into company families. PHMSA says this data does not imply a financial or legal relationship.",
+    agency: "Updated periodically by PHMSA.",
+    watch:
+      "PHMSA Watch checks twice a week, on Tuesday and Friday mornings (Central Time), and reloads the file when it changes.",
+  },
+  {
+    id: "doj",
+    short: "DOJ cases",
+    title: "DOJ Pipeline Civil-Penalty Cases",
+    official: [{ href: DOJ_CASES, label: "PHMSA civil penalties, DOJ cases", external: true }],
+    here: [{ href: "/doj-cases", label: "DOJ cases" }],
+    summary:
+      "Civil-penalty enforcement actions referred to and resolved with the U.S. Department of Justice. The list is on the DOJ cases page, and matching case pages link to it.",
+    agency: "Updated periodically by PHMSA.",
+    watch:
+      "PHMSA Watch checks twice a week, on Tuesday and Friday mornings (Central Time), and reloads the list when it changes.",
+  },
+  {
+    id: "nrc",
+    short: "NRC reports",
+    title: "U.S. Coast Guard National Response Center (NRC) Incident Reports",
+    official: [
+      { href: "https://nrc.uscg.mil/", label: "National Response Center", external: true },
+      { href: "https://nrc.uscg.mil/FOIAFiles/", label: "Yearly FOIA workbooks", external: true },
+    ],
+    here: [{ href: "/?type=nrc", label: "NRC notifications" }],
+    summary:
+      "Oil, gas, and pipeline initial incident notifications from 2010 to the present. The set is limited to oil, gas, and pipeline-relevant reports, and those reports are cross-linked to PHMSA incident filings and enforcement cases. NRC rows are unverified initial notifications, kept separate from PHMSA filings.",
+    agency: "Updated continuously by the U.S. Coast Guard.",
+    watch:
+      "PHMSA Watch refreshes the current calendar year automatically every weekday, Monday through Friday, at 6:00 a.m. Central Time (12:00 UTC).",
+  },
+  {
+    id: "foia",
+    short: "FOIA",
+    title: "PHMSA Electronic FOIA Reading Room",
+    official: [{ href: READING_ROOM, label: "PHMSA Electronic Reading Room", external: true }],
+    here: [{ href: "/foia", label: "FOIA reading room" }],
+    summary:
+      "Publicly released pipeline safety documents from Category 4 of the reading room, including inspection and accident files and correspondence. They are listed on the FOIA page and linked to matching cases, incidents, and operators.",
+    agency: "Updated periodically by PHMSA.",
+    watch: "PHMSA Watch refreshes this set periodically as new documents are posted and reviewed.",
+  },
+  {
+    id: "ecfr",
+    short: "49 CFR",
+    title: "49 CFR Pipeline Safety Regulations (eCFR)",
+    official: [{ href: "https://www.ecfr.gov/", label: "Electronic Code of Federal Regulations", external: true }],
+    here: [{ href: "/cfr", label: "49 CFR index" }],
+    summary:
+      "Official federal regulatory text for Title 49, Parts 190–199. The index and citation pages link directly to the live eCFR.",
+    agency: "The regulatory text is the current eCFR.",
+    watch: "Section reference metadata on PHMSA Watch is updated periodically as needed.",
+  },
+];
+
+export default function SourceDataPage() {
+  return (
+    <div className="page">
+      <div className="wrap source-page">
+        <p className="kicker">Public records</p>
+        <h1 className="page-title">Source Data</h1>
+        <p className="lede">
+          PHMSA Watch reads public files from PHMSA, the U.S. Coast Guard National Response Center, and the Electronic Code of Federal Regulations. Each entry names the official source, what this site shows from it, and how often it is refreshed.
+        </p>
+        <nav className="source-jump" aria-label="Sources on this page">
+          {SOURCES.map((source, index) => (
+            <span key={source.id}>
+              {index > 0 ? " · " : null}
+              <a href={`#${source.id}`}>{source.short}</a>
+            </span>
+          ))}
+        </nav>
+        <div className="source-list">
+          {SOURCES.map((source) => (
+            <section key={source.id} id={source.id} className="source-entry" aria-labelledby={`${source.id}-title`}>
+              <h2 id={`${source.id}-title`}>{source.title}</h2>
+              <p className="source-links">
+                Official: <LinkList links={source.official} />
+              </p>
+              <p className="source-links">
+                On this site: <LinkList links={source.here} />
+              </p>
+              <p>{source.summary}</p>
+              {source.coverage ? (
+                <ul>
+                  {source.coverage.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+              <dl className="source-cadence">
+                <div>
+                  <dt>Agency</dt>
+                  <dd>{source.agency}</dd>
+                </div>
+                <div>
+                  <dt>PHMSA Watch</dt>
+                  <dd>{source.watch}</dd>
+                </div>
+              </dl>
+            </section>
+          ))}
+        </div>
+        <p className="note" style={{ marginTop: "1.1rem" }}>
+          Confirm anything material against the official source linked on each record.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LinkList({ links }: { links: SourceLink[] }) {
+  return links.map((link, index) => (
+    <span key={link.href}>
+      {index > 0 ? " · " : null}
+      {link.external ? (
+        <a href={link.href} rel="noopener noreferrer">
+          {link.label}
+        </a>
+      ) : (
+        <Link href={link.href}>{link.label}</Link>
+      )}
+    </span>
+  ));
+}
