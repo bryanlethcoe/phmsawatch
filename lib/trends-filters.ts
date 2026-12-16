@@ -186,10 +186,10 @@ export function trendScope(
   };
 }
 
-export function trendsFilterLead(request: TrendsRequest, companyName: string | null): string | null {
+export function trendsFilterLead(request: TrendsRequest, companyName: string | null, operatorLabel?: string | null): string | null {
   const parts: string[] = [];
   if (request.company && companyName) parts.push(companyName);
-  if (request.opid) parts.push(`operator ${request.opid}`);
+  if (request.opid) parts.push(operatorLabel || `operator ${request.opid}`);
   if (request.state) parts.push(request.state);
   if (request.system) parts.push(request.system);
   if (request.yearFrom != null || request.yearTo != null) {
