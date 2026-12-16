@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { OperatorSearch } from "@/components/operator-search";
 import { TrendsCharts } from "@/components/trends-charts";
 import { listFamilies } from "@/lib/company-read";
+import { getOperatorIndex } from "@/lib/operator-index-data";
+import { findOperator, operatorSuggestionLabel } from "@/lib/operator-index";
 import { getTrendsFacets, loadTrends } from "@/lib/trends-data";
 import { canonicalTrendsPath, isUnfiltered, parseTrendsRequest, trendsFilterLead } from "@/lib/trends-filters";
 import { SYSTEM_TYPES } from "@/lib/types";
@@ -31,7 +34,7 @@ export default async function TrendsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const [facets, families] = await Promise.all([getTrendsFacets(), listFamilies()]);
+  const [facets, families, operatorIndex] = await Promise.all([getTrendsFacets(), listFamilies(), getOperatorIndex()]);
   const request = parseTrendsRequest(params, { ...facets, companySlugs: families.map((family) => family.slug) });
   const canonical = canonicalTrendsPath(params, request);
   if (canonical) redirect(canonical);
@@ -39,7 +42,12 @@ export default async function TrendsPage({
   const trends = await loadTrends(request);
   const filtered = !isUnfiltered(request);
   const family = request.company ? families.find((item) => item.slug === request.company) : null;
-  const lead = trendsFilterLead(request, family?.display_name ?? null);
+  const operator = request.opid ? findOperator(operatorIndex, request.opid) : null;
+  const lead = trendsFilterLead(
+    request,
+    family?.display_name ?? null,
+    operator ? operatorSuggestionLabel(operator) : null,
+  );
   const selectionEmpty = filtered && trends.enforcementFilings === 0 && trends.incidentFilings === 0;
   const years: number[] = [];
   for (let year = facets.yearMax; year >= facets.yearMin; year -= 1) years.push(year);
@@ -65,37 +73,15 @@ export default async function TrendsPage({
               Filters
             </label>
             <div className="search-filters">
-              <label className="field-label" htmlFor="company">
-                Company
-                <select id="company" className="select" name="company" defaultValue={request.company}>
-                  <option value="">All companies</option>
-                  <optgroup label="Operators sharing PHMSA safety programs">
-                    {families
-                      .filter((item) => item.members.some((member) => !member.excluded))
-                      .map((item) => ({ slug: item.slug, display_name: item.display_name }))
-                      .sort((a, b) => a.display_name.localeCompare(b.display_name))
-                      .map((item) => (
-                        <option key={item.slug} value={item.slug}>
-                          {item.display_name}
-                        </option>
-                      ))}
-                  </optgroup>
-                </select>
-              </label>
-              <label className="field-label" htmlFor="opid">
-                Operator OpID
-                <input
-                  id="opid"
-                  className="field"
-                  name="opid"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="off"
-                  defaultValue={request.opid}
-                  placeholder="All operators"
-                />
-                <span className="field-help">For an operator that is not in a company family.</span>
-              </label>
+              <OperatorSearch
+                index={operatorIndex}
+                opid={request.opid}
+                company={request.company}
+                families={families
+                  .filter((item) => item.members.some((member) => !member.excluded))
+                  .map((item) => ({ slug: item.slug, display_name: item.display_name }))
+                  .sort((a, b) => a.display_name.localeCompare(b.display_name))}
+              />
               <label className="field-label" htmlFor="state">
                 State
                 <select id="state" className="select" name="state" defaultValue={request.state}>
@@ -168,7 +154,7 @@ export default async function TrendsPage({
 
         {lead || request.cause ? (
           <p className="note">
-            {family ? `${lead || family.display_name}. Operators sharing PHMSA safety programs.` : lead}
+            {family || operator?.family ? `${lead || family?.display_name || ""}. Operators sharing PHMSA safety programs.` : lead}
             {request.cause ? ` Cause: ${request.cause}.` : ""}
           </p>
         ) : null}
