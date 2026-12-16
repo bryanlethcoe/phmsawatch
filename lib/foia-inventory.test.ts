@@ -2,10 +2,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { entryConflictSql, ENTRY_DETAIL_SELECT_LIST, ENTRY_SELECT_LIST } from "@/lib/db";
-import { foiaRecordNote, foiaShownOnRecord, loadFoiaInventory } from "@/lib/foia-inventory";
+import { foiaInventoryHash, foiaRecordNote, foiaShownOnRecord, loadFoiaInventory } from "@/lib/foia-inventory";
 import { wmsActivityId } from "@/lib/wms-activity";
 
 const documents = loadFoiaInventory();
+
+test("the inventory hash changes when a bundled file changes", () => {
+  const hash = foiaInventoryHash(documents);
+  assert.equal(foiaInventoryHash(documents), hash);
+  assert.equal(hash.length, 64);
+  const edited = documents.map((document, index) => (index === 0 ? { ...document, title: `${document.title} changed` } : document));
+  assert.notEqual(foiaInventoryHash(edited), hash);
+});
 
 test("the pipeline inventory keeps 115 files and drops logs, grants, hazmat, and CPUC", () => {
   assert.equal(documents.length, 115);

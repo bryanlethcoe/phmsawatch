@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { wmsIdsInText } from "@/lib/wms-activity";
@@ -70,6 +71,11 @@ export function foiaRecordNote(document: { classification: string }): string | n
 
 export function loadFoiaInventory(csvPath = path.join(process.cwd(), "data", "category4-inventory.csv")): FoiaDocumentSeed[] {
   return parseFoiaInventory(readFileSync(csvPath, "utf8"));
+}
+
+/** Stable identity of the bundled inventory. A matching stored hash means a read must not write. */
+export function foiaInventoryHash(documents: readonly FoiaDocumentSeed[]): string {
+  return createHash("sha256").update(JSON.stringify(documents)).digest("hex");
 }
 
 /** Pipeline Category 4 files. FOIA logs, BIL grants, hazmat, and the CPUC evaluation stay out. */

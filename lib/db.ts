@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { Pool, types, type QueryResultRow } from "pg";
+import { Pool, types, type PoolClient, type QueryResultRow } from "pg";
 import { normalizeCfrSections } from "@/lib/cfr";
 import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
+import { SCHEMA_ADVISORY_LOCK, schemaMigrationStatements, schemaRevisionHash } from "@/lib/schema-sql";
 import { loadSeed } from "@/lib/seed";
 import type { PhmsaRecord } from "@/lib/types";
 
@@ -108,18 +109,96 @@ export async function logError(source: string, err: unknown, detail?: Record<str
   }
 }
 
+function pgErrorCode(error: unknown): string | null {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") return error.code;
+  return null;
+}
+
+async function appliedSchemaHash(pool: Pool): Promise<string | null> {
+  try {
+    const result = await pool.query<{ sql_hash: string }>("SELECT sql_hash FROM schema_revision WHERE id = 1");
+    return result.rows[0]?.sql_hash ?? null;
+  } catch (error) {
+    if (pgErrorCode(error) === "42P01") return null;
+    throw error;
+  }
+}
+
+async function withSchemaLock(client: PoolClient, work: () => Promise<void>): Promise<void> {
+  await client.query("BEGIN");
+  try {
+    await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [SCHEMA_ADVISORY_LOCK]);
+    await work();
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  }
+}
+
+/** Read the revision inside an open schema lock. Missing table is "not applied", not a failure. */
+async function appliedHashLocked(client: PoolClient): Promise<string | null> {
+  await client.query("SAVEPOINT schema_hash");
+  try {
+    const result = await client.query<{ sql_hash: string }>("SELECT sql_hash FROM schema_revision WHERE id = 1");
+    await client.query("RELEASE SAVEPOINT schema_hash");
+    return result.rows[0]?.sql_hash ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK TO SAVEPOINT schema_hash");
+    if (pgErrorCode(error) === "42P01") return null;
+    throw error;
+  }
+}
+
 export async function ensureSchema(): Promise<void> {
   const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
   const sql = readFileSync(path.join(process.cwd(), "sql", "schema.sql"), "utf8");
-  await pool.query(sql);
-  await pool.query("ALTER TABLE entries ADD COLUMN IF NOT EXISTS narrative TEXT");
-  markDatabaseUp();
+  const hash = schemaRevisionHash(sql);
+  if ((await appliedSchemaHash(pool)) === hash) {
+    markDatabaseUp();
+    return;
+  }
+
+  // Each statement commits alone. A single script transaction kept AccessExclusiveLock
+  // on foia_page (and earlier index ShareLocks) until the end, and deadlocked the
+  // FOIA seed's row updates when crawlers opened several record pages at once.
+  const client = await pool.connect();
+  try {
+    let applied = false;
+    for (const statement of schemaMigrationStatements(sql)) {
+      if (applied) break;
+      await withSchemaLock(client, async () => {
+        if ((await appliedHashLocked(client)) === hash) {
+          applied = true;
+          return;
+        }
+        await client.query(statement);
+      });
+    }
+    if (!applied) {
+      await withSchemaLock(client, async () => {
+        if ((await appliedHashLocked(client)) === hash) return;
+        await client.query(
+          `INSERT INTO schema_revision (id, sql_hash) VALUES (1, $1)
+           ON CONFLICT (id) DO UPDATE SET sql_hash = EXCLUDED.sql_hash, applied_at = now()`,
+          [hash],
+        );
+      });
+    }
+    markDatabaseUp();
+  } finally {
+    client.release();
+  }
 }
 
 let schemaReady: Promise<void> | null = null;
 
-/** Run the idempotent schema once per process before reads, so new columns exist before SELECT. */
+/**
+ * Make sure this process has seen the current schema once.
+ * When the stored hash matches, this is a single read and takes no table lock
+ * stronger than AccessShareLock.
+ */
 export function ensureSchemaOnce(): Promise<void> {
   if (!databaseConfigured()) return Promise.resolve();
   if (!schemaReady) {

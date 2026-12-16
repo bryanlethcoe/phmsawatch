@@ -1,6 +1,7 @@
 import { canQueryDatabase, ensureSchemaOnce, getPool, query } from "@/lib/db";
 import {
   FOIA_SOURCE,
+  foiaInventoryHash,
   foiaPages,
   foiaRecordNote,
   foiaShownOnRecord,
@@ -46,6 +47,10 @@ interface FoiaRow {
   hidden_at: string | null;
 }
 
+/** Held for the whole seed transaction so two record pages cannot upsert the same rows at once. */
+const FOIA_SEED_LOCK = 814240016;
+const FOIA_SEED_ID = "inventory-seed";
+
 let seeded: Promise<void> | null = null;
 
 export function ensureFoiaSeeded(): Promise<void> {
@@ -61,15 +66,36 @@ export function ensureFoiaSeeded(): Promise<void> {
   return seeded;
 }
 
-export async function seedFoiaInventory(): Promise<{ documents: number; links: number }> {
+async function storedInventoryHash(): Promise<string | null> {
+  const rows = await query<{ main_html_sha256: string | null }>(
+    `SELECT main_html_sha256 FROM foia_crawl_state WHERE id = $1`,
+    [FOIA_SEED_ID],
+  );
+  return rows[0]?.main_html_sha256 ?? null;
+}
+
+export async function seedFoiaInventory(): Promise<{ documents: number; links: number; skipped: boolean }> {
   await ensureSchemaOnce();
   const pool = getPool();
-  if (!pool) return { documents: 0, links: 0 };
   const documents = loadFoiaInventory();
+  const hash = foiaInventoryHash(documents);
+  if (!pool) return { documents: 0, links: 0, skipped: true };
+  // Record pages call this on every cold start. Rewriting every row there deadlocked
+  // with the schema script's AccessExclusiveLock on foia_page.
+  if ((await storedInventoryHash()) === hash) return { documents: documents.length, links: 0, skipped: true };
   const client = await pool.connect();
   let links = 0;
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [FOIA_SEED_LOCK]);
+    const current = await client.query<{ main_html_sha256: string | null }>(
+      `SELECT main_html_sha256 FROM foia_crawl_state WHERE id = $1`,
+      [FOIA_SEED_ID],
+    );
+    if (current.rows[0]?.main_html_sha256 === hash) {
+      await client.query("COMMIT");
+      return { documents: documents.length, links: 0, skipped: true };
+    }
     for (const page of foiaPages(documents)) {
       await client.query(
         `INSERT INTO foia_page (url, title, operator_heading, section, parent_url)
@@ -99,6 +125,11 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
         );
       }
     }
+    await client.query(
+      `INSERT INTO foia_crawl_state (id, main_html_sha256, checked_at) VALUES ($1, $2, now())
+       ON CONFLICT (id) DO UPDATE SET main_html_sha256 = EXCLUDED.main_html_sha256, checked_at = now()`,
+      [FOIA_SEED_ID, hash],
+    );
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -106,7 +137,7 @@ export async function seedFoiaInventory(): Promise<{ documents: number; links: n
   } finally {
     client.release();
   }
-  return { documents: documents.length, links };
+  return { documents: documents.length, links, skipped: false };
 }
 
 async function upsertDocument(

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     }
     const result = await seedFoiaInventory();
     refreshPublicData();
-    return json({ ok: true, documents: result.documents, links: result.links });
+    return json({ ok: true, documents: result.documents, links: result.links, skipped: result.skipped });
   });
 }
 
