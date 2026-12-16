@@ -9,7 +9,7 @@ import { loadNrcSeed } from "@/lib/nrc-seed";
 import { nrcStored } from "@/lib/nrc-read";
 import { NRC_LIST_COLUMNS, rowToNrc } from "@/lib/nrc-store";
 import { PAGE_SIZE } from "@/lib/paging";
-import { remember } from "@/lib/public-cache";
+import { PUBLIC_CACHE_PAGE_LIMIT, remember } from "@/lib/public-cache";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 export interface CompanySeedFile {
@@ -93,7 +93,7 @@ export async function listCompanies(
   page: number,
 ): Promise<{ companies: CompanySummary[]; total: number; page: number; dataAsOf: string | null }> {
   const load = () => listCompaniesUncached(q, page);
-  if (!canQueryDatabase()) return load();
+  if (!canQueryDatabase() || q.trim() !== "" || page < 1 || page > PUBLIC_CACHE_PAGE_LIMIT) return load();
   return remember(["companies-v2", q.trim().toLowerCase(), String(page)], load);
 }
 

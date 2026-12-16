@@ -63,7 +63,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const sponsor = await getActiveSponsor();

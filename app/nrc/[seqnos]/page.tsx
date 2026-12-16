@@ -12,6 +12,8 @@ import { operatorHref, recordHref } from "@/lib/records";
 import { redactNrcDescription } from "@/lib/redact";
 import type { NrcMaterial, PhmsaRecord } from "@/lib/types";
 
+export const revalidate = 604800;
+
 export async function generateMetadata({ params }: { params: Promise<{ seqnos: string }> }): Promise<Metadata> {
   const { seqnos } = await params;
   const record = await getNrcReport(safeDecode(seqnos));

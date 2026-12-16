@@ -7,7 +7,7 @@ import { remember } from "@/lib/public-cache";
 import { cfrHref, emptyFilters, operatorHref } from "@/lib/records";
 import { absoluteUrl } from "@/lib/site";
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 const SITEMAP_URL_CAP = 2_000;
 

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { crawlerDisallow } from "@/lib/crawler-policy";
+import { browseFiltersCacheable, filterCacheKey, isStableRecordId } from "@/lib/public-cache";
+import { CRAWL_DELAY_SECONDS, crawlerDisallow } from "@/lib/crawler-policy";
 import { ENTRY_DETAIL_SELECT_LIST, ENTRY_SELECT_LIST, entryConflictSql, omittedImportFieldsAreClassified } from "@/lib/db";
-import { filterCacheKey } from "@/lib/public-cache";
 import { emptyFilters } from "@/lib/records";
 
 test("list queries leave narrative and summary text on the detail select", () => {
@@ -74,7 +74,28 @@ test("robots still allows the canonical pages and blocks filter combinations", (
   assert.equal(rules.includes("/api/"), true);
   assert.equal(rules.includes("/*?year="), true);
   assert.equal(rules.includes("/*&q="), true);
+  assert.equal(rules.includes("/*?company="), true);
+  assert.equal(rules.includes("/*?opid="), true);
+  assert.equal(rules.includes("/*?from="), true);
+  assert.equal(rules.includes("/*?cause="), true);
+  assert.equal(rules.includes("/*?state="), true);
+  assert.equal(CRAWL_DELAY_SECONDS >= 5, true);
   assert.equal(rules.some((rule) => rule.includes("page")), false);
   assert.equal(rules.includes("/"), false);
   assert.equal(rules.includes("/cfr"), false);
+  assert.equal(rules.includes("/trends"), false);
+});
+
+test("free-text browse filters are not cached, and record ids have a stable shape", () => {
+  assert.equal(browseFiltersCacheable(emptyFilters(), 1), true);
+  assert.equal(browseFiltersCacheable({ ...emptyFilters(), company: "energy-transfer" }, 2), true);
+  assert.equal(browseFiltersCacheable({ ...emptyFilters(), q: "energy" }, 1), false);
+  assert.equal(browseFiltersCacheable({ ...emptyFilters(), cfr: "192.614" }, 1), false);
+  assert.equal(browseFiltersCacheable(emptyFilters(), 10_000), false);
+  assert.equal(isStableRecordId("42026039NOPSO"), true);
+  assert.equal(isStableRecordId("a"), false);
+  assert.equal(isStableRecordId("../etc"), false);
+  const db = readFileSync("lib/db.ts", "utf8");
+  assert.match(db, /SET LOCAL statement_timeout = \$\{STATEMENT_TIMEOUT_MS\}/);
+  assert.match(db, /STATEMENT_TIMEOUT_MS = 3_000/);
 });

@@ -42,7 +42,7 @@ import {
   tallyPropertyDamage,
 } from "@/lib/records";
 import { nameKeyLike, nameQueryHit, sqlNameMatchClause } from "@/lib/name-search";
-import { filterCacheKey, remember } from "@/lib/public-cache";
+import { browseFiltersCacheable, filterCacheKey, isStableRecordId, PUBLIC_CACHE_PAGE_LIMIT, remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
 import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
 import { bundledCaseIds, bundledIncidentIds, recordParticipatesInLink } from "@/lib/enforcement-link-data";
@@ -260,10 +260,13 @@ export const getHomeDocket = cache(async (filters: SearchFilters, page: number):
     return seedHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
   }
   try {
-      const live = await remember(["home-docket-v3", filterCacheKey(filters), String(page)], async () => {
+    const load = async () => {
       const scope = filters.company ? await companyScope(filters.company) : null;
       return queryHome(filters, page, scope?.opids ?? null, scope?.nameKeys ?? null);
-    });
+    };
+    const live = browseFiltersCacheable(filters, page)
+      ? await remember(["home-docket-v3", filterCacheKey(filters), String(page)], load)
+      : await load();
     if (live) return live;
   } catch (error) {
     markDatabaseDown();
@@ -274,6 +277,7 @@ export const getHomeDocket = cache(async (filters: SearchFilters, page: number):
 });
 
 export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> => {
+  if (!isStableRecordId(id)) return null;
   if (canQueryDatabase()) {
     try {
       const found = await remember(["record-v1", id], async () => {
@@ -297,9 +301,11 @@ export const getRecord = cache(async (id: string): Promise<PhmsaRecord | null> =
 export const getOperatorDirectory = cache(async (q: string, page: number, opids: string[] | null = null): Promise<OperatorDirectory> => {
   if (!canQueryDatabase()) return seedOperatorDirectory(q, page, opids);
   try {
-    const live = await remember(["operators-v3", q.trim(), String(page), opids === null ? "*" : opids.join(",")], () =>
-      queryOperatorDirectory(q, page, opids),
-    );
+    const load = () => queryOperatorDirectory(q, page, opids);
+    const cacheable = q.trim() === "" && page >= 1 && page <= PUBLIC_CACHE_PAGE_LIMIT;
+    const live = cacheable
+      ? await remember(["operators-v3", q.trim(), String(page), opids === null ? "*" : opids.join(",")], load)
+      : await load();
     if (live) return live;
   } catch (error) {
     markDatabaseDown();
@@ -309,16 +315,21 @@ export const getOperatorDirectory = cache(async (q: string, page: number, opids:
 });
 
 export const getOperatorPage = cache(async (opid: string, year: string, page: number): Promise<OperatorPageData | null> => {
+  if (!/^\d{1,6}$/.test(opid)) return null;
   if (canQueryDatabase()) {
     try {
-      const found = await remember(["operator-v2", opid, year, String(page)], async () => {
+      const load = async () => {
         await ensureSchemaOnce();
         const summaries = await query<OperatorSqlRow>(OPERATOR_SQL, [opid]);
         const summary = summaries[0];
         if (summary) return { hit: true as const, page: await queryOperatorPage(summary, opid, year, page) };
         const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries`);
         return { hit: false as const, populated: (counts[0]?.n ?? 0) > 0, page: null };
-      });
+      };
+      const found =
+        page >= 1 && page <= PUBLIC_CACHE_PAGE_LIMIT
+          ? await remember(["operator-v2", opid, year, String(page)], load)
+          : await load();
       if (found.hit) return found.page;
       if (found.populated) return null;
     } catch (error) {

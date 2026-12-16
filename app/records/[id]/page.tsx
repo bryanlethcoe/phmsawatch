@@ -22,6 +22,8 @@ import { foiaForRecord } from "@/lib/foia-read";
 import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
+export const revalidate = 604800;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const record = await getRecord(safeDecode(id));
