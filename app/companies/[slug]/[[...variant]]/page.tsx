@@ -1,21 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { getCompanyPage } from "@/lib/company-read";
+import { detailCanonicalPath, detailPath, isCompanySlug, parseDetailVariant, type DetailVariant } from "@/lib/detail-params";
 import { groupsForCompany } from "@/lib/foia-group";
 import { foiaCatalog } from "@/lib/foia-read";
 import { IncidentDamageLine } from "@/components/incident-damage";
-import { formatCompactMoney, formatNumber } from "@/lib/format";
+import { formatCompactMoney, formatNumber, safeDecode } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
-import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { PAGE_SIZE } from "@/lib/paging";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const company = await getCompanyPage(slug, 1, 1);
+export const revalidate = 604800;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ slug: string; variant?: string[] }>> {
+  return [];
+}
+
+async function readCompanyRequest(params: {
+  slug: string;
+  variant?: string[];
+}): Promise<{ slug: string; variant: DetailVariant }> {
+  const slug = safeDecode(params.slug);
+  if (!isCompanySlug(slug)) notFound();
+  const variant = parseDetailVariant(params.variant, { year: false });
+  if (!variant) notFound();
+  const bounce = detailCanonicalPath(`/companies/${slug}`, params.variant, variant);
+  if (bounce) redirect(bounce);
+  return { slug, variant };
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; variant?: string[] }>;
+}): Promise<Metadata> {
+  const { slug, variant } = await readCompanyRequest(await params);
+  const company = await getCompanyPage(slug, variant.page, variant.npage);
   if (!company) return { title: "Company not found" };
   return {
     title: company.family.display_name,
@@ -24,17 +49,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function CompanyPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const { slug } = await params;
-  const query = await searchParams;
-  const nrcPage = parsePage({ page: query.npage });
-  const company = await getCompanyPage(slug, parsePage(query), nrcPage);
+export default async function CompanyPage({ params }: { params: Promise<{ slug: string; variant?: string[] }> }) {
+  const { slug, variant } = await readCompanyRequest(await params);
+  const company = await getCompanyPage(slug, variant.page, variant.npage);
   if (!company) notFound();
   const asOf = company.dataAsOf ? company.dataAsOf.slice(0, 10) : "the file date";
   const family = company.family;
@@ -45,6 +62,7 @@ export default async function CompanyPage({
     company.assessedCases,
     formatCompactMoney,
   );
+  const base = `/companies/${family.slug}`;
 
   return (
     <div className="page">
@@ -139,7 +157,7 @@ export default async function CompanyPage({
           pageSize={PAGE_SIZE}
           enforcementTotal={company.enforcement}
           incidentTotal={company.incidents}
-          hrefFor={(next) => pageHref(`/companies/${family.slug}`, { npage: company.nrcPage > 1 ? String(company.nrcPage) : undefined }, next)}
+          hrefFor={(next) => detailPath(base, { page: next, npage: company.nrcPage > 1 ? company.nrcPage : 1 })}
         />
 
         <FoiaGroupedRecords groups={foia} heading="FOIA reading room records" />
@@ -157,13 +175,7 @@ export default async function CompanyPage({
             pageSize={PAGE_SIZE}
             total={company.nrcTotal}
             label="NRC notification pagination"
-            hrefFor={(next) =>
-              pageHref(
-                `/companies/${family.slug}`,
-                { page: company.page > 1 ? String(company.page) : undefined, npage: next > 1 ? String(next) : undefined },
-                1,
-              )
-            }
+            hrefFor={(next) => detailPath(base, { page: company.page, npage: next })}
           />
         </section>
       </div>

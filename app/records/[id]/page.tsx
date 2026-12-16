@@ -9,7 +9,7 @@ import { getRecord } from "@/lib/data";
 import { enrichIncidentReports } from "@/lib/case-incident-reports";
 import { enforcementCasesForIncident, reportsForEnforcement } from "@/lib/incident-link-read";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
-import { phmsaCasePageUrl, resolveEnforcementPdf } from "@/lib/enforcement-pdf";
+import { cachedEnforcementDocuments } from "@/lib/enforcement-docs";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
 import { dojForCpf } from "@/lib/doj";
 import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
@@ -19,14 +19,22 @@ import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
 import { foiaForRecord } from "@/lib/foia-read";
+import { isStableRecordId } from "@/lib/public-cache";
 import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
 export const revalidate = 604800;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ id: string }>> {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const record = await getRecord(safeDecode(id));
+  const decoded = safeDecode(id);
+  if (!isStableRecordId(decoded)) return { title: "Record not found" };
+  const record = await getRecord(decoded);
   if (!record) return { title: "Record not found" };
   return {
     title: record.title,
@@ -47,10 +55,12 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
 
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const record = await getRecord(safeDecode(id));
+  const decoded = safeDecode(id);
+  if (!isStableRecordId(decoded)) notFound();
+  const record = await getRecord(decoded);
   if (!record) notFound();
 
-  const documents = record.record_type === "enforcement" ? await loadCaseDocuments(record.case_or_report_id) : null;
+  const documents = record.record_type === "enforcement" ? await cachedEnforcementDocuments(record.case_or_report_id) : null;
   const nrcNumbers = displayedNrcNumbers(record);
   const relatedReports =
     record.record_type === "enforcement"
@@ -239,14 +249,6 @@ function DocumentList({ documents, casePageUrl }: { documents: EnforcementDocume
       </p>
     </section>
   );
-}
-
-async function loadCaseDocuments(cpf: string): Promise<{ pdfUrl: string | null; documents: EnforcementDocument[]; casePageUrl: string }> {
-  try {
-    return await resolveEnforcementPdf(cpf);
-  } catch {
-    return { pdfUrl: null, documents: [], casePageUrl: phmsaCasePageUrl(cpf) };
-  }
 }
 
 function IncidentNarrative({ narrative }: { narrative?: string | null }) {

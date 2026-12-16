@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
@@ -8,27 +8,44 @@ import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
+import { detailCanonicalPath, detailPath, isOperatorOpid, parseDetailVariant, type DetailVariant } from "@/lib/detail-params";
 import { groupsForOperator } from "@/lib/foia-group";
 import { foiaCatalog } from "@/lib/foia-read";
 import { nrcForOperator } from "@/lib/nrc-read";
 import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
-import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
+import { PAGE_SIZE } from "@/lib/paging";
 import { cfrCitationText } from "@/lib/cfr";
-import { cfrHref, parseSearchFilters } from "@/lib/records";
+import { cfrHref } from "@/lib/records";
+
+export const revalidate = 604800;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ opid: string; variant?: string[] }>> {
+  return [];
+}
+
+async function readOperatorRequest(params: {
+  opid: string;
+  variant?: string[];
+}): Promise<{ opid: string; variant: DetailVariant }> {
+  const opid = safeDecode(params.opid);
+  if (!isOperatorOpid(opid)) notFound();
+  const variant = parseDetailVariant(params.variant);
+  if (!variant) notFound();
+  const bounce = detailCanonicalPath(`/operators/${encodeURIComponent(opid)}`, params.variant, variant);
+  if (bounce) redirect(bounce);
+  return { opid, variant };
+}
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
-  params: Promise<{ opid: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  params: Promise<{ opid: string; variant?: string[] }>;
 }): Promise<Metadata> {
-  const { opid } = await params;
-  const query = await searchParams;
-  const filters = parseSearchFilters(query);
-  const operator = await getOperatorPage(safeDecode(opid), filters.year, parsePage(query));
+  const { opid, variant } = await readOperatorRequest(await params);
+  const operator = await getOperatorPage(opid, variant.year, variant.page);
   if (!operator) return { title: "Operator not found" };
   return {
     title: `${operator.operator.operator_name} (OpID ${operator.operator.opid})`,
@@ -37,21 +54,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function OperatorPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ opid: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const { opid: raw } = await params;
-  const query = await searchParams;
-  const opid = safeDecode(raw);
-  const filters = parseSearchFilters(query);
-  const data = await getOperatorPage(opid, filters.year, parsePage(query));
+export default async function OperatorPage({ params }: { params: Promise<{ opid: string; variant?: string[] }> }) {
+  const { opid, variant } = await readOperatorRequest(await params);
+  const year = variant.year;
+  const data = await getOperatorPage(opid, year, variant.page);
   if (!data) notFound();
-  const nrcPage = parsePage({ page: query.npage });
-  const nrc = await nrcForOperator(data.operator.operator_name, data.operator.opid, filters.year, nrcPage);
+  const nrc = await nrcForOperator(data.operator.operator_name, data.operator.opid, year, variant.npage);
   const foia = groupsForOperator(await foiaCatalog(), data.operator.opid, data.operator.operator_name);
   const years = [...new Set([...data.years, ...(nrc?.years ?? [])])].sort((a, b) => b - a);
 
@@ -59,7 +67,7 @@ export default async function OperatorPage({
   const company = await companyForOpid(operator.opid);
   const penaltyCompact = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatCompactMoney);
   const penaltyFull = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatMoney);
-  const yearQuery = filters.year ? { year: filters.year } : {};
+  const base = `/operators/${encodeURIComponent(operator.opid)}`;
 
   return (
     <div className="page">
@@ -83,7 +91,7 @@ export default async function OperatorPage({
           <span className="kicker">Enforcement</span>
           {formatNumber(data.enforcementTotal)} {data.enforcementTotal === 1 ? "case" : "cases"}
           {penaltyCompact ? ` · ${penaltyCompact}` : ""}
-          {filters.year ? ` · ${filters.year}` : ""}
+          {year ? ` · ${year}` : ""}
         </p>
         <IncidentDamageLine
           amount={data.propertyDamage}
@@ -92,7 +100,7 @@ export default async function OperatorPage({
         />
         <p className="note">
           {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
-          {filters.year ? ` in ${filters.year}` : ""}.
+          {year ? ` in ${year}` : ""}.
         </p>
         <p className="note" style={{ marginTop: "0.45rem" }}>
           {operator.system_types.join(" · ") || "System not listed"}
@@ -100,12 +108,12 @@ export default async function OperatorPage({
           {operator.states.length ? ` · ${operator.states.join(", ")}` : ""}
         </p>
 
-        <form className="inline-filters" action={`/operators/${encodeURIComponent(operator.opid)}`} method="get">
-          <YearField id="operator-year" years={years} value={filters.year} />
+        <form className="inline-filters" action={base} method="get">
+          <YearField id="operator-year" years={years} value={year} />
           <button className="button" type="submit">
             Apply
           </button>
-          {filters.year ? <Link href={`/operators/${encodeURIComponent(operator.opid)}`}>All years</Link> : null}
+          {year ? <Link href={base}>All years</Link> : null}
         </form>
 
         {data.enforcementTotal > 0 ? (
@@ -158,13 +166,7 @@ export default async function OperatorPage({
           pageSize={PAGE_SIZE}
           enforcementTotal={data.enforcementTotal}
           incidentTotal={data.incidentTotal}
-          hrefFor={(next) =>
-            pageHref(
-              `/operators/${encodeURIComponent(operator.opid)}`,
-              { ...yearQuery, npage: nrc && nrc.page > 1 ? String(nrc.page) : undefined },
-              next,
-            )
-          }
+          hrefFor={(next) => detailPath(base, { year, page: next, npage: nrc && nrc.page > 1 ? nrc.page : 1 })}
         />
         {nrc ? (
           <section aria-labelledby="nrc-history" style={{ marginTop: "1.6rem" }}>
@@ -185,17 +187,7 @@ export default async function OperatorPage({
               pageSize={PAGE_SIZE}
               total={nrc.total}
               label="NRC notification pagination"
-              hrefFor={(next) =>
-                pageHref(
-                  `/operators/${encodeURIComponent(operator.opid)}`,
-                  {
-                    ...yearQuery,
-                    page: data.page > 1 ? String(data.page) : undefined,
-                    npage: next > 1 ? String(next) : undefined,
-                  },
-                  1,
-                )
-              }
+              hrefFor={(next) => detailPath(base, { year, page: data.page, npage: next })}
             />
           </section>
         ) : null}

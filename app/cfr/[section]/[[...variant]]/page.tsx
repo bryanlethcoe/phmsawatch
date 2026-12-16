@@ -5,31 +5,40 @@ import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { cfrCitationLabel, cfrRedirectTarget, isPartOnlyCitation } from "@/lib/cfr";
+import { detailCanonicalPath, detailPath, isCfrSectionParam, parseDetailVariant, type DetailVariant } from "@/lib/detail-params";
 import { ecfrLinkLabel, ecfrUrl } from "@/lib/ecfr";
 import { getCfrSectionPage } from "@/lib/data";
 import { formatMoney, formatNumber, safeDecode } from "@/lib/format";
 import { formatSignedPercent } from "@/lib/penalty";
-import { PAGE_SIZE, pageHref, parsePage } from "@/lib/paging";
-import { CFR_PART_LABELS, parseSearchFilters } from "@/lib/records";
+import { PAGE_SIZE } from "@/lib/paging";
+import { CFR_PART_LABELS } from "@/lib/records";
 
-function redirectQuotedSlug(raw: string, year: string): void {
-  const target = cfrRedirectTarget(raw);
-  if (!target) return;
-  redirect(year ? `${target}?year=${encodeURIComponent(year)}` : target);
+export const revalidate = 604800;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ section: string; variant?: string[] }>> {
+  return [];
+}
+
+async function readCfrRequest(params: { section: string; variant?: string[] }): Promise<{ section: string; variant: DetailVariant }> {
+  const section = safeDecode(params.section);
+  if (!isCfrSectionParam(section)) notFound();
+  const variant = parseDetailVariant(params.variant, { npage: false });
+  if (!variant) notFound();
+  const quoted = cfrRedirectTarget(params.section);
+  if (quoted) redirect(detailPath(quoted, variant));
+  const bounce = detailCanonicalPath(`/cfr/${section}`, params.variant, variant);
+  if (bounce) redirect(bounce);
+  return { section, variant };
 }
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
-  params: Promise<{ section: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  params: Promise<{ section: string; variant?: string[] }>;
 }): Promise<Metadata> {
-  const { section } = await params;
-  const query = await searchParams;
-  const filters = parseSearchFilters(query);
-  redirectQuotedSlug(section, filters.year);
-  const match = await getCfrSectionPage(safeDecode(section), filters.year, parsePage(query));
+  const { section, variant } = await readCfrRequest(await params);
+  const match = await getCfrSectionPage(section, variant.year, variant.page);
   if (!match) return { title: "Section not found" };
   const partOnly = isPartOnlyCitation(match.section.section);
   const label = partOnly ? cfrCitationLabel(match.section.section) : `§${match.section.section}`;
@@ -42,24 +51,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function CfrSectionPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ section: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const { section: raw } = await params;
-  const query = await searchParams;
-  const filters = parseSearchFilters(query);
-  redirectQuotedSlug(raw, filters.year);
-  const data = await getCfrSectionPage(safeDecode(raw), filters.year, parsePage(query));
+export default async function CfrSectionPage({ params }: { params: Promise<{ section: string; variant?: string[] }> }) {
+  const { section, variant } = await readCfrRequest(await params);
+  const data = await getCfrSectionPage(section, variant.year, variant.page);
   if (!data) notFound();
   const match = data.section;
   const partOnly = isPartOnlyCitation(match.section);
   const regulationUrl = ecfrUrl(match.section);
   const heading = partOnly ? cfrCitationLabel(match.section) : `§${match.section}`;
   const assessedPercent = formatSignedPercent(match.assessed_penalty, match.proposed_penalty);
+  const base = `/cfr/${match.slug}`;
 
   return (
     <div className="page">
@@ -81,7 +82,7 @@ export default async function CfrSectionPage({
         <p className="lede">
           Cited in {formatNumber(match.count)} enforcement {match.count === 1 ? "case" : "cases"} across{" "}
           {formatNumber(match.operator_count)} {match.operator_count === 1 ? "operator" : "operators"}
-          {filters.year ? ` in ${filters.year}` : ""}.
+          {variant.year ? ` in ${variant.year}` : ""}.
           {match.proposed_penalty > 0 ? ` Proposed penalties on those cases total ${formatMoney(match.proposed_penalty)}.` : ""}
           {match.assessed_cases > 0
             ? ` Assessed civil penalties on those cases total ${formatMoney(match.assessed_penalty)}${assessedPercent ? ` (${assessedPercent})` : ""}.`
@@ -94,12 +95,12 @@ export default async function CfrSectionPage({
             {formatNumber(match.count)} cases also cite a specific section.
           </p>
         ) : null}
-        <form className="inline-filters" action={`/cfr/${match.slug}`} method="get">
-          <YearField id="cfr-year" years={data.years} value={filters.year} />
+        <form className="inline-filters" action={base} method="get">
+          <YearField id="cfr-year" years={data.years} value={variant.year} />
           <button className="button" type="submit">
             Apply
           </button>
-          {filters.year ? <Link href={`/cfr/${match.slug}`}>All years</Link> : null}
+          {variant.year ? <Link href={base}>All years</Link> : null}
         </form>
         <div style={{ marginTop: "1.2rem" }}>
           <RecordList records={data.records} empty={partOnly ? "No cases cite this part." : "No cases cite this section."} />
@@ -107,7 +108,7 @@ export default async function CfrSectionPage({
             page={data.page}
             pageSize={PAGE_SIZE}
             total={data.total}
-            hrefFor={(next) => pageHref(`/cfr/${match.slug}`, filters.year ? { year: filters.year } : {}, next)}
+            hrefFor={(next) => detailPath(base, { year: variant.year, page: next })}
           />
         </div>
       </div>
