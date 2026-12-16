@@ -321,11 +321,13 @@ main {
 
 .trend-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.4rem;
   margin-top: 1.2rem;
 }
 
 .trend-card {
+  min-width: 0;
   padding-top: 0.2rem;
   border-top: 1px solid var(--color-ink);
 }
@@ -344,6 +346,7 @@ main {
 .trend-svg {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 

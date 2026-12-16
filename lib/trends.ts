@@ -34,6 +34,12 @@ export interface NamedCount {
   summary?: string | null;
 }
 
+/** Reported total cost for one cause category. Not a civil penalty. */
+export interface NamedAmount {
+  label: string;
+  amount: number;
+}
+
 export interface CompanyPenalty {
   slug: string;
   name: string;
@@ -51,6 +57,8 @@ export interface TrendsSnapshot {
   incidents: { keys: string[]; rows: YearStack[] };
   companies: CompanyPenalty[];
   causes: NamedCount[] | null;
+  /** Same cause categories as `causes`, highest reported total cost first. Null when `causes` is null. */
+  causeCosts: NamedAmount[] | null;
 }
 
 export interface PenaltyYearRow {
@@ -198,20 +206,69 @@ export function rollupCompanyPenalties(rows: OpidPenaltyRow[], families: FamilyR
   return ranked.sort((a, b) => b.proposed - a.proposed || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
-/** Top cause labels. Returns null when fewer than three real categories exist. */
-export function topCauses(rows: { cause: string | null; count: number }[], limit = 8): NamedCount[] | null {
-  const cleaned = new Map<string, number>();
+interface CauseBucket {
+  label: string;
+  count: number;
+  amount: number;
+}
+
+/**
+ * Cause categories for both Trends cause charts.
+ * Ranked by filing count, with anything past `limit` folded into Other.
+ * A blank cause is left out. Returns null when fewer than three real categories exist.
+ * `amount` is reported total cost. A missing amount counts as zero and is not a penalty.
+ */
+function causeBuckets(
+  rows: { cause: string | null; count: number; amount?: number }[],
+  limit = 8,
+): CauseBucket[] | null {
+  const cleaned = new Map<string, { count: number; amount: number }>();
   for (const row of rows) {
     const cause = (row.cause ?? "").replace(/\s+/g, " ").trim();
     if (!cause || row.count <= 0) continue;
-    cleaned.set(cause, (cleaned.get(cause) ?? 0) + row.count);
+    const current = cleaned.get(cause) ?? { count: 0, amount: 0 };
+    current.count += row.count;
+    current.amount += finite(row.amount ?? 0);
+    cleaned.set(cause, current);
   }
   if (cleaned.size < 3) return null;
-  const ranked = [...cleaned.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const head = ranked.slice(0, limit).map(([label, count]) => ({ label, count }));
-  const rest = ranked.slice(limit).reduce((sum, [, count]) => sum + count, 0);
-  if (rest > 0) head.push({ label: "Other", count: rest });
+  const ranked = [...cleaned.entries()].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+  const head: CauseBucket[] = ranked.slice(0, limit).map(([label, stat]) => ({
+    label,
+    count: stat.count,
+    amount: stat.amount,
+  }));
+  const rest = ranked.slice(limit);
+  if (rest.length > 0) {
+    head.push({
+      label: "Other",
+      count: rest.reduce((sum, [, stat]) => sum + stat.count, 0),
+      amount: rest.reduce((sum, [, stat]) => sum + stat.amount, 0),
+    });
+  }
   return head;
+}
+
+/** Top cause labels. Returns null when fewer than three real categories exist. */
+export function topCauses(rows: { cause: string | null; count: number }[], limit = 8): NamedCount[] | null {
+  const buckets = causeBuckets(rows, limit);
+  if (!buckets) return null;
+  return buckets.map(({ label, count }) => ({ label, count }));
+}
+
+/**
+ * Reported total cost for the filing chart's cause categories, highest cost first.
+ * Categories match `topCauses`, including the same Other bucket. This is a sum, not a cost per filing.
+ */
+export function reportedCostByCause(
+  rows: { cause: string | null; count: number; amount?: number }[],
+  limit = 8,
+): NamedAmount[] | null {
+  const buckets = causeBuckets(rows, limit);
+  if (!buckets) return null;
+  return [...buckets]
+    .sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label))
+    .map(({ label, amount }) => ({ label, amount }));
 }
 
 export function buildTrendsSnapshot(input: {
@@ -223,7 +280,7 @@ export function buildTrendsSnapshot(input: {
   incidents: LabeledYearRow[];
   opidPenalties: OpidPenaltyRow[];
   families: FamilyRollupInput[];
-  causes: { cause: string | null; count: number }[];
+  causes: { cause: string | null; count: number; amount?: number }[];
 }): TrendsSnapshot {
   const normalizedCases = input.caseTypes.map((row) => ({
     year: row.year,
@@ -244,6 +301,7 @@ export function buildTrendsSnapshot(input: {
     incidents: stackByYear(normalizedIncidents, [...SYSTEM_TYPES, "Other"]),
     companies: rollupCompanyPenalties(input.opidPenalties, input.families),
     causes: topCauses(input.causes),
+    causeCosts: reportedCostByCause(input.causes),
   };
 }
 

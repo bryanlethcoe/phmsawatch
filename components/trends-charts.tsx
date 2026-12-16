@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
-import type { CompanyPenalty, DamageYear, NamedCount, TrendsSnapshot, YearAmount, YearStack } from "@/lib/trends";
+import type { CompanyPenalty, DamageYear, NamedAmount, NamedCount, TrendsSnapshot, YearAmount, YearStack } from "@/lib/trends";
 
 const COLORS = ["#13241c", "#1d3a2c", "#7a3016", "#123f48", "#6d5428", "#8a8478", "#4d6b5a", "#a15c38"];
 
@@ -76,6 +76,17 @@ export function TrendsCharts({ data }: { data: TrendsSnapshot }) {
         <ChartCard id="causes" title="Incident filings by cause">
           <HorizontalBars rows={data.causes} />
           <CountTable rows={data.causes} label="Cause" renderLabel={(row) => row.label} />
+        </ChartCard>
+      ) : null}
+
+      {data.causeCosts ? (
+        <ChartCard
+          id="cause-costs"
+          title="Reported total cost by cause"
+          note="PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Not every incident reports a cost."
+        >
+          <HorizontalMoneyBars rows={data.causeCosts} />
+          <CostTable rows={data.causeCosts} />
         </ChartCard>
       ) : null}
     </div>
@@ -230,23 +241,56 @@ function StackedBars({ keys, rows }: { keys: string[]; rows: YearStack[] }) {
 }
 
 function HorizontalBars({ rows }: { rows: NamedCount[] }) {
-  const max = Math.max(1, ...rows.map((row) => row.count));
+  return (
+    <LabeledBars
+      rows={rows.map((row) => ({ label: row.label, value: row.count }))}
+      formatValue={formatNumber}
+      title="Counts"
+    />
+  );
+}
+
+function HorizontalMoneyBars({ rows }: { rows: NamedAmount[] }) {
+  return (
+    <LabeledBars
+      rows={rows.map((row) => ({ label: row.label, value: row.amount }))}
+      formatValue={formatCompactMoney}
+      title="Reported total cost by cause"
+      describe={(row) => `${row.label} reported total cost ${formatMoney(row.value)}`}
+    />
+  );
+}
+
+function LabeledBars({
+  rows,
+  formatValue,
+  title,
+  describe,
+}: {
+  rows: { label: string; value: number }[];
+  formatValue: (value: number) => string;
+  title: string;
+  describe?: (row: { label: string; value: number }) => string;
+}) {
+  const max = Math.max(1, ...rows.map((row) => row.value));
   const rowH = 22;
   const height = Math.max(48, rows.length * rowH + 8);
   return (
     <svg viewBox={`0 0 640 ${height}`} role="img" className="trend-svg">
-      <title>Counts</title>
+      <title>{title}</title>
       {rows.map((row, index) => {
         const y = 6 + index * rowH;
-        const w = (row.count / max) * 280;
+        const w = (row.value / max) * 280;
         return (
           <g key={row.label}>
             <text x="228" y={y + 14} textAnchor="end" className="trend-axis">
               {row.label}
             </text>
-            <rect x="236" y={y + 2} width={w} height="14" fill="#13241c" />
+            <rect x="236" y={y + 2} width={w} height="14" fill="#13241c">
+              {describe ? <title>{describe(row)}</title> : null}
+            </rect>
             <text x={244 + w} y={y + 14} className="trend-axis">
-              {formatNumber(row.count)}
+              {formatValue(row.value)}
             </text>
           </g>
         );
@@ -393,6 +437,28 @@ function SectionTable({ rows }: { rows: NamedCount[] }) {
             </td>
             <td className="trend-summary">{row.summary ? row.summary : "—"}</td>
             <td>{formatNumber(row.count)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function CostTable({ rows }: { rows: NamedAmount[] }) {
+  return (
+    <table className="trend-table">
+      <caption className="sr-only">Reported total cost by cause</caption>
+      <thead>
+        <tr>
+          <th>Cause</th>
+          <th>Reported total cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.label}>
+            <td>{row.label}</td>
+            <td>{formatMoney(row.amount)}</td>
           </tr>
         ))}
       </tbody>
