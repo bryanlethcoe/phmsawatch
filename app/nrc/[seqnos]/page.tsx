@@ -7,16 +7,23 @@ import { formatDate, recordTypeLabel, safeDecode } from "@/lib/format";
 import { formatCoordinate, formatNrcClock, nrcFlagLabel, nrcTitle } from "@/lib/nrc-display";
 import { nrcReasonLabel } from "@/lib/nrc-filter";
 import { enforcementCasesForIncident } from "@/lib/incident-link-read";
-import { getNrcReport, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
+import { getNrcReport, nrcNumberQuery, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
 import { operatorHref, recordHref } from "@/lib/records";
 import { redactNrcDescription } from "@/lib/redact";
 import type { NrcMaterial, PhmsaRecord } from "@/lib/types";
 
 export const revalidate = 604800;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ seqnos: string }>> {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ seqnos: string }> }): Promise<Metadata> {
   const { seqnos } = await params;
-  const record = await getNrcReport(safeDecode(seqnos));
+  const decoded = safeDecode(seqnos);
+  if (!nrcNumberQuery(decoded)) return { title: "NRC notification not found" };
+  const record = await getNrcReport(decoded);
   if (!record) return { title: "NRC notification not found" };
   return {
     title: `NRC ${record.seqnos}`,
@@ -27,7 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ seqnos: s
 
 export default async function NrcPage({ params }: { params: Promise<{ seqnos: string }> }) {
   const { seqnos } = await params;
-  const record = await getNrcReport(safeDecode(seqnos));
+  const decoded = safeDecode(seqnos);
+  if (!nrcNumberQuery(decoded)) notFound();
+  const record = await getNrcReport(decoded);
   if (!record) notFound();
   const [filings, operator] = await Promise.all([
     phmsaIncidentsForNrc(record.seqnos),
