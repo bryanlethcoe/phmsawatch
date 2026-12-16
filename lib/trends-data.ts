@@ -22,7 +22,7 @@ export function refreshTrends(): void {
   refreshPublicData();
 }
 
-export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v4"], {
+export const getTrends = unstable_cache(computeTrends, ["trends-snapshot-v5"], {
   revalidate: 60 * 60 * 24,
   tags: [TRENDS_TAG],
 });
@@ -79,8 +79,11 @@ async function computeTrends(): Promise<TrendsSnapshot> {
            WHERE record_type = 'enforcement'
            GROUP BY opid`,
         ),
-        query<{ cause: string; count: number }>(
-          `SELECT COALESCE(cause, '') AS cause, count(*)::int AS count
+        // Incident filings only. amount is reported total cost, not an enforcement penalty.
+        query<{ cause: string; count: number; amount: number }>(
+          `SELECT COALESCE(cause, '') AS cause,
+                  count(*)::int AS count,
+                  COALESCE(SUM(property_damage) FILTER (WHERE property_damage IS NOT NULL), 0)::float8 AS amount
            FROM entries
            WHERE record_type = 'incident'
            GROUP BY 1`,
@@ -123,7 +126,7 @@ async function trendsFromSeed(): Promise<TrendsSnapshot> {
   const sections = new Map<string, number>();
   const incidents: LabeledYearRow[] = [];
   const opids = new Map<string, OpidPenaltyRow>();
-  const causes = new Map<string, number>();
+  const causes = new Map<string, { count: number; amount: number }>();
   let dataAsOf: string | null = null;
   for (const record of records) {
     if (record.data_as_of) dataAsOf = record.data_as_of;
@@ -144,7 +147,10 @@ async function trendsFromSeed(): Promise<TrendsSnapshot> {
     } else if (record.record_type === "incident" && Number.isInteger(year)) {
       incidents.push({ year, label: normalizeSystem(record.system_type), count: 1 });
       const cause = record.cause ?? "";
-      causes.set(cause, (causes.get(cause) ?? 0) + 1);
+      const causeRow = causes.get(cause) ?? { count: 0, amount: 0 };
+      causeRow.count += 1;
+      if (record.property_damage != null) causeRow.amount += record.property_damage;
+      causes.set(cause, causeRow);
       if (record.property_damage != null) {
         const current = propertyDamage.get(year) ?? { year, amount: 0, incidents: 0 };
         current.amount += record.property_damage;
@@ -162,6 +168,6 @@ async function trendsFromSeed(): Promise<TrendsSnapshot> {
     incidents,
     opidPenalties: [...opids.values()],
     families,
-    causes: [...causes.entries()].map(([cause, count]) => ({ cause, count })),
+    causes: [...causes.entries()].map(([cause, stat]) => ({ cause, count: stat.count, amount: stat.amount })),
   });
 }

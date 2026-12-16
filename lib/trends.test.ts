@@ -5,6 +5,7 @@ import {
   damageByYear,
   normalizeCaseType,
   penaltiesByYear,
+  reportedCostByCause,
   rollupCompanyPenalties,
   topCauses,
   topSections,
@@ -86,6 +87,7 @@ test("cited sections keep the top counts and link to the section page", () => {
 
 test("cause chart is omitted when the categories are too thin", () => {
   assert.equal(topCauses([{ cause: "Corrosion", count: 3 }, { cause: " ", count: 9 }]), null);
+  assert.equal(reportedCostByCause([{ cause: "Corrosion", count: 3, amount: 99 }, { cause: " ", count: 9, amount: 1_000 }]), null);
   const causes = topCauses([
     { cause: "Corrosion", count: 4 },
     { cause: "Excavation Damage", count: 3 },
@@ -93,6 +95,48 @@ test("cause chart is omitted when the categories are too thin", () => {
     { cause: "Other Incident Cause", count: 1 },
   ]);
   assert.equal(causes?.length, 4);
+});
+
+test("reported cost keeps the filing categories and sorts by cost", () => {
+  const rows = [
+    { cause: "Equipment Failure", count: 10, amount: 100 },
+    { cause: "Corrosion", count: 8, amount: 5_000_000 },
+    { cause: "Excavation Damage", count: 7, amount: 900_000 },
+    { cause: "Natural Force", count: 2, amount: 40 },
+    { cause: "Pipe Failure", count: 1, amount: 10 },
+    { cause: "  ", count: 9, amount: 9_000_000 },
+  ];
+  const filings = topCauses(rows, 3);
+  const costs = reportedCostByCause(rows, 3);
+  assert.deepEqual(
+    filings?.map((row) => [row.label, row.count]),
+    [
+      ["Equipment Failure", 10],
+      ["Corrosion", 8],
+      ["Excavation Damage", 7],
+      ["Other", 3],
+    ],
+  );
+  assert.deepEqual(
+    costs?.map((row) => [row.label, row.amount]),
+    [
+      ["Corrosion", 5_000_000],
+      ["Excavation Damage", 900_000],
+      ["Equipment Failure", 100],
+      ["Other", 50],
+    ],
+  );
+  assert.deepEqual(costs?.map((row) => row.label).sort(), filings?.map((row) => row.label).sort());
+});
+
+test("a cause with no reported cost stays in the category and contributes zero", () => {
+  const costs = reportedCostByCause([
+    { cause: "Corrosion", count: 4, amount: 100 },
+    { cause: "Excavation Damage", count: 3 },
+    { cause: "Equipment Failure", count: 2, amount: 50 },
+  ]);
+  assert.equal(costs?.find((row) => row.label === "Excavation Damage")?.amount, 0);
+  assert.equal(costs?.[0]?.label, "Corrosion");
 });
 
 test("property damage years sum incident reports and skip a blank year", () => {
@@ -119,9 +163,9 @@ test("the snapshot keeps Department of Justice amounts out of the assessed serie
     opidPenalties: [{ opid: "10", proposed: 200, assessed: 50 }],
     families: [{ slug: "energy-transfer", display_name: "Energy Transfer", members: [{ opid: "10" }] }],
     causes: [
-      { cause: "Corrosion", count: 2 },
-      { cause: "Excavation Damage", count: 1 },
-      { cause: "Equipment Failure", count: 1 },
+      { cause: "Corrosion", count: 2, amount: 10 },
+      { cause: "Excavation Damage", count: 1, amount: 500 },
+      { cause: "Equipment Failure", count: 1, amount: 40 },
     ],
   });
   assert.equal(snapshot.penalties[0]?.assessed, 50);
@@ -131,4 +175,10 @@ test("the snapshot keeps Department of Justice amounts out of the assessed serie
   assert.equal(snapshot.companies[0]?.name, "Energy Transfer");
   assert.equal(snapshot.incidents.keys[0], "Hazardous Liquid");
   assert.equal(snapshot.causes?.[0]?.label, "Corrosion");
+  assert.equal(snapshot.causeCosts?.[0]?.label, "Excavation Damage");
+  assert.equal(snapshot.causeCosts?.[0]?.amount, 500);
+  assert.equal(
+    snapshot.causeCosts?.reduce((sum, row) => sum + row.amount, 0),
+    550,
+  );
 });
