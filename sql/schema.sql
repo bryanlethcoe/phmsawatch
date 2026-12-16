@@ -417,3 +417,10 @@ CREATE TABLE IF NOT EXISTS foia_crawl_state (
 -- First time a crawl confirmed this page or file was gone. Hidden only after 30 days of repeated 404s.
 ALTER TABLE foia_page ADD COLUMN IF NOT EXISTS missing_since TIMESTAMPTZ;
 ALTER TABLE foia_document ADD COLUMN IF NOT EXISTS missing_since TIMESTAMPTZ;
+
+-- Hash of this file. A matching row means reads must not run the DDL above.
+CREATE TABLE IF NOT EXISTS schema_revision (
+  id INTEGER PRIMARY KEY,
+  sql_hash TEXT NOT NULL,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
