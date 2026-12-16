@@ -51,6 +51,7 @@ export const nrcStored = cache(async (): Promise<boolean | null> => {
 });
 
 export async function getNrcReport(seqnos: string): Promise<NrcReport | null> {
+  if (!nrcNumberQuery(seqnos)) return null;
   const stored = await nrcStored();
   if (stored) {
     return remember(["nrc-report-v1", seqnos], async () => {

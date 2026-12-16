@@ -56,9 +56,15 @@ export interface TrendsSnapshot {
   sections: NamedCount[];
   incidents: { keys: string[]; rows: YearStack[] };
   companies: CompanyPenalty[];
+  /** families: company rollup. members: operators in one family. operator: one OpID. */
+  companyChart: "families" | "members" | "operator";
   causes: NamedCount[] | null;
   /** Same cause categories as `causes`, highest reported total cost first. Null when `causes` is null. */
   causeCosts: NamedAmount[] | null;
+  /** Enforcement rows in this selection, including cases with no event date. */
+  enforcementFilings: number;
+  /** Incident rows in this selection. A cause filter applies here and not to enforcement. */
+  incidentFilings: number;
 }
 
 export interface PenaltyYearRow {
@@ -88,6 +94,8 @@ export interface OpidPenaltyRow {
   opid: string;
   proposed: number;
   assessed: number;
+  /** Latest filed name, when the aggregate selected one. */
+  name?: string | null;
 }
 
 export interface FamilyRollupInput {
@@ -206,6 +214,34 @@ export function rollupCompanyPenalties(rows: OpidPenaltyRow[], families: FamilyR
   return ranked.sort((a, b) => b.proposed - a.proposed || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
+/**
+ * Rank operators inside one company family, or a single OpID, by proposed civil penalty.
+ * Names come from the family list when present, otherwise from the filed name on the rows.
+ */
+export function rollupMemberPenalties(
+  rows: OpidPenaltyRow[],
+  operators: { opid: string; name: string | null }[],
+  limit = 10,
+): CompanyPenalty[] {
+  const names = new Map(operators.map((operator) => [operator.opid, operator.name]));
+  const allowed = new Set(operators.map((operator) => operator.opid));
+  return rows
+    .filter((row) => allowed.has(row.opid) && finite(row.proposed) > 0)
+    .map((row) => ({
+      row,
+      name: names.get(row.opid) || row.name || row.opid,
+    }))
+    .sort((a, b) => b.row.proposed - a.row.proposed || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(({ row, name }) => ({
+      slug: row.opid,
+      name,
+      href: `/operators/${encodeURIComponent(row.opid)}`,
+      proposed: finite(row.proposed),
+      assessed: finite(row.assessed),
+    }));
+}
+
 interface CauseBucket {
   label: string;
   count: number;
@@ -215,12 +251,13 @@ interface CauseBucket {
 /**
  * Cause categories for both Trends cause charts.
  * Ranked by filing count, with anything past `limit` folded into Other.
- * A blank cause is left out. Returns null when fewer than three real categories exist.
+ * A blank cause is left out. Returns null when fewer than `minimum` real categories exist.
  * `amount` is reported total cost. A missing amount counts as zero and is not a penalty.
  */
 function causeBuckets(
   rows: { cause: string | null; count: number; amount?: number }[],
   limit = 8,
+  minimum = 3,
 ): CauseBucket[] | null {
   const cleaned = new Map<string, { count: number; amount: number }>();
   for (const row of rows) {
@@ -231,7 +268,7 @@ function causeBuckets(
     current.amount += finite(row.amount ?? 0);
     cleaned.set(cause, current);
   }
-  if (cleaned.size < 3) return null;
+  if (cleaned.size < minimum) return null;
   const ranked = [...cleaned.entries()].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
   const head: CauseBucket[] = ranked.slice(0, limit).map(([label, stat]) => ({
     label,
@@ -250,8 +287,12 @@ function causeBuckets(
 }
 
 /** Top cause labels. Returns null when fewer than three real categories exist. */
-export function topCauses(rows: { cause: string | null; count: number }[], limit = 8): NamedCount[] | null {
-  const buckets = causeBuckets(rows, limit);
+export function topCauses(
+  rows: { cause: string | null; count: number }[],
+  limit = 8,
+  minimum = 3,
+): NamedCount[] | null {
+  const buckets = causeBuckets(rows, limit, minimum);
   if (!buckets) return null;
   return buckets.map(({ label, count }) => ({ label, count }));
 }
@@ -263,8 +304,9 @@ export function topCauses(rows: { cause: string | null; count: number }[], limit
 export function reportedCostByCause(
   rows: { cause: string | null; count: number; amount?: number }[],
   limit = 8,
+  minimum = 3,
 ): NamedAmount[] | null {
-  const buckets = causeBuckets(rows, limit);
+  const buckets = causeBuckets(rows, limit, minimum);
   if (!buckets) return null;
   return [...buckets]
     .sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label))
@@ -281,6 +323,13 @@ export function buildTrendsSnapshot(input: {
   opidPenalties: OpidPenaltyRow[];
   families: FamilyRollupInput[];
   causes: { cause: string | null; count: number; amount?: number }[];
+  /** When set, the company chart ranks these operators instead of company families. */
+  operators?: { opid: string; name: string | null }[] | null;
+  companyChart?: "families" | "members" | "operator";
+  /** One chosen cause should still draw the cause charts. The site-wide chart waits for three. */
+  causeMinimum?: number;
+  enforcementFilings?: number;
+  incidentFilings?: number;
 }): TrendsSnapshot {
   const normalizedCases = input.caseTypes.map((row) => ({
     year: row.year,
@@ -299,9 +348,14 @@ export function buildTrendsSnapshot(input: {
     enforcement: stackByYear(normalizedCases, CASE_TYPE_ORDER),
     sections: topSections(input.sections),
     incidents: stackByYear(normalizedIncidents, [...SYSTEM_TYPES, "Other"]),
-    companies: rollupCompanyPenalties(input.opidPenalties, input.families),
-    causes: topCauses(input.causes),
-    causeCosts: reportedCostByCause(input.causes),
+    companies: input.operators
+      ? rollupMemberPenalties(input.opidPenalties, input.operators)
+      : rollupCompanyPenalties(input.opidPenalties, input.families),
+    companyChart: input.companyChart ?? (input.operators ? "members" : "families"),
+    causes: topCauses(input.causes, 8, input.causeMinimum ?? 3),
+    causeCosts: reportedCostByCause(input.causes, 8, input.causeMinimum ?? 3),
+    enforcementFilings: input.enforcementFilings ?? input.caseTypes.reduce((sum, row) => sum + row.count, 0),
+    incidentFilings: input.incidentFilings ?? input.incidents.reduce((sum, row) => sum + row.count, 0),
   };
 }
 

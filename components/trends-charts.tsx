@@ -7,84 +7,162 @@ import type { CompanyPenalty, DamageYear, NamedAmount, NamedCount, TrendsSnapsho
 
 const COLORS = ["#13241c", "#1d3a2c", "#7a3016", "#123f48", "#6d5428", "#8a8478", "#4d6b5a", "#a15c38"];
 
-export function TrendsCharts({ data }: { data: TrendsSnapshot }) {
+const COMPANY_CHART = {
+  families: {
+    title: "Companies by proposed civil penalty",
+    note: "Operators sharing PHMSA safety programs. Assessed amounts are shown beside the proposed total.",
+    column: "Company",
+    caption: "Top companies by proposed civil penalty, with assessed amounts",
+  },
+  members: {
+    title: "Operators by proposed civil penalty",
+    note: "Operators sharing PHMSA safety programs. Assessed amounts are shown beside the proposed total.",
+    column: "Operator",
+    caption: "Operators in this company by proposed civil penalty, with assessed amounts",
+  },
+  operator: {
+    title: "Proposed civil penalty",
+    note: "Assessed amount for this operator. Department of Justice settlements are not included.",
+    column: "Operator",
+    caption: "Proposed and assessed civil penalty for this operator",
+  },
+} as const;
+
+export function TrendsCharts({
+  data,
+  causeLabel,
+  filtered = false,
+}: {
+  data: TrendsSnapshot;
+  causeLabel?: string | null;
+  filtered?: boolean;
+}) {
+  const company = COMPANY_CHART[data.companyChart] ?? COMPANY_CHART.families;
+  const incidentEmpty = filtered && data.incidentFilings === 0;
+  const enforcementEmpty = filtered && data.enforcementFilings === 0;
+  const incidentNote = incidentEmpty
+    ? causeLabel
+      ? "No incident filings match this cause."
+      : "No incident filings match this selection."
+    : null;
+  const costNote =
+    "PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Not every incident reports a cost.";
   return (
     <div className="trend-stack">
+      {causeLabel ? (
+        <p className="note">
+          Cause filters the incident charts only: reported total cost, filings by year, filings by cause, and reported total
+          cost by cause. Enforcement charts use the other filters. Civil penalties and reported total cost are separate totals.
+        </p>
+      ) : null}
+
       <ChartCard
         id="penalties"
         title="Civil penalties by year"
         note="The percentage compares assessed penalties with all proposed penalties, including open cases that have no assessment yet. Department of Justice settlements are not included."
       >
-        <GroupedMoneyBars rows={data.penalties} />
-        <MoneyTable rows={data.penalties} />
+        {enforcementEmpty || (filtered && data.penalties.length === 0) ? (
+          <p className="note">No enforcement filings match this selection.</p>
+        ) : (
+          <>
+            <GroupedMoneyBars rows={data.penalties} />
+            <MoneyTable rows={data.penalties} />
+          </>
+        )}
       </ChartCard>
 
-      <ChartCard
-        id="property-damage"
-        title="Reported total cost by year (incident reports)"
-        note="PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Not every incident reports a cost."
-      >
-        <DamageBars rows={data.propertyDamage} />
-        <DamageTable rows={data.propertyDamage} />
+      <ChartCard id="property-damage" title="Reported total cost by year (incident reports)" note={costNote}>
+        {incidentNote || (filtered && data.propertyDamage.length === 0) ? (
+          <p className="note">{incidentNote ?? "No incident filings with a reported total cost match this selection."}</p>
+        ) : (
+          <>
+            <DamageBars rows={data.propertyDamage} />
+            <DamageTable rows={data.propertyDamage} />
+          </>
+        )}
       </ChartCard>
 
       <ChartCard id="cases" title="Enforcement cases by year">
-        <StackedBars keys={data.enforcement.keys} rows={data.enforcement.rows} />
-        <StackTable keys={data.enforcement.keys} rows={data.enforcement.rows} />
+        {enforcementEmpty || (filtered && data.enforcement.rows.length === 0) ? (
+          <p className="note">No enforcement filings match this selection.</p>
+        ) : (
+          <>
+            <StackedBars keys={data.enforcement.keys} rows={data.enforcement.rows} />
+            <StackTable keys={data.enforcement.keys} rows={data.enforcement.rows} />
+          </>
+        )}
       </ChartCard>
 
       <ChartCard id="sections" title="Most-cited 49 CFR sections">
-        <HorizontalBars rows={data.sections} />
-        <SectionTable rows={data.sections} />
+        {enforcementEmpty || (filtered && data.sections.length === 0) ? (
+          <p className="note">No cited sections match this selection.</p>
+        ) : (
+          <>
+            <HorizontalBars rows={data.sections} />
+            <SectionTable rows={data.sections} />
+          </>
+        )}
       </ChartCard>
 
       <ChartCard id="incidents" title="Incident and accident filings by year">
-        <StackedBars keys={data.incidents.keys} rows={data.incidents.rows} />
-        <StackTable keys={data.incidents.keys} rows={data.incidents.rows} />
+        {incidentNote || (filtered && data.incidents.rows.length === 0) ? (
+          <p className="note">{incidentNote ?? "No incident filings match this selection."}</p>
+        ) : (
+          <>
+            <StackedBars keys={data.incidents.keys} rows={data.incidents.rows} />
+            <StackTable keys={data.incidents.keys} rows={data.incidents.rows} />
+          </>
+        )}
       </ChartCard>
 
-      <ChartCard
-        id="companies"
-        title="Companies by proposed civil penalty"
-        note="Operators sharing PHMSA safety programs. Assessed amounts are shown beside the proposed total."
-      >
-        <CompanyBars rows={data.companies} />
-        <table className="trend-table">
-          <caption className="sr-only">Top companies by proposed civil penalty, with assessed amounts</caption>
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Proposed</th>
-              <th>Assessed</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.companies.map((company) => (
-              <tr key={company.slug}>
-                <td>
-                  <Link href={company.href}>{company.name}</Link>
-                </td>
-                <td>{formatMoney(company.proposed)}</td>
-                <td>{formatMoney(company.assessed)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <ChartCard id="companies" title={company.title} note={company.note}>
+        {filtered && data.companies.length === 0 ? (
+          <p className="note">No proposed civil penalties match this selection.</p>
+        ) : (
+          <>
+            <CompanyBars rows={data.companies} />
+            <table className="trend-table">
+              <caption className="sr-only">{company.caption}</caption>
+              <thead>
+                <tr>
+                  <th>{company.column}</th>
+                  <th>Proposed</th>
+                  <th>Assessed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.companies.map((row) => (
+                  <tr key={row.slug}>
+                    <td>
+                      <Link href={row.href}>{row.name}</Link>
+                    </td>
+                    <td>{formatMoney(row.proposed)}</td>
+                    <td>{formatMoney(row.assessed)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </ChartCard>
 
-      {data.causes ? (
+      {incidentNote ? (
+        <ChartCard id="causes" title="Incident filings by cause">
+          <p className="note">{incidentNote}</p>
+        </ChartCard>
+      ) : data.causes ? (
         <ChartCard id="causes" title="Incident filings by cause">
           <HorizontalBars rows={data.causes} />
           <CountTable rows={data.causes} label="Cause" renderLabel={(row) => row.label} />
         </ChartCard>
       ) : null}
 
-      {data.causeCosts ? (
-        <ChartCard
-          id="cause-costs"
-          title="Reported total cost by cause"
-          note="PHMSA's total estimated cost from incident and accident reports, including property damage, gas released, emergency response, environmental, and other costs. Not every incident reports a cost."
-        >
+      {incidentNote ? (
+        <ChartCard id="cause-costs" title="Reported total cost by cause" note={costNote}>
+          <p className="note">{incidentNote}</p>
+        </ChartCard>
+      ) : data.causeCosts ? (
+        <ChartCard id="cause-costs" title="Reported total cost by cause" note={costNote}>
           <HorizontalMoneyBars rows={data.causeCosts} />
           <CostTable rows={data.causeCosts} />
         </ChartCard>

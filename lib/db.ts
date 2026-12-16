@@ -56,12 +56,26 @@ export function getPool(): Pool | null {
   return globalForPg.pgPool;
 }
 
+/** Public queries stop after 3 seconds so a filter cannot hold a Neon compute. */
+const STATEMENT_TIMEOUT_MS = 3_000;
+
 export async function query<T extends QueryResultRow>(text: string, params: unknown[] = []): Promise<T[]> {
   const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
-  const result = await pool.query<T>(text, params);
-  markDatabaseUp();
-  return result.rows;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`SET LOCAL statement_timeout = ${STATEMENT_TIMEOUT_MS}`);
+    const result = await client.query<T>(text, params);
+    await client.query("COMMIT");
+    markDatabaseUp();
+    return result.rows;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 function errorMessage(err: unknown): string {

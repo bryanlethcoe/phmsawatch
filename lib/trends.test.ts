@@ -7,6 +7,7 @@ import {
   penaltiesByYear,
   reportedCostByCause,
   rollupCompanyPenalties,
+  rollupMemberPenalties,
   topCauses,
   topSections,
 } from "@/lib/trends";
@@ -181,4 +182,31 @@ test("the snapshot keeps Department of Justice amounts out of the assessed serie
     snapshot.causeCosts?.reduce((sum, row) => sum + row.amount, 0),
     550,
   );
+  assert.equal(snapshot.companyChart, "families");
+});
+
+test("a company filter ranks member operators and a single cause still charts", () => {
+  const members = rollupMemberPenalties(
+    [
+      { opid: "10", name: "SUNOCO PIPELINE L.P.", proposed: 400, assessed: 100 },
+      { opid: "11", name: "ENERGY TRANSFER COMPANY", proposed: 50, assessed: 0 },
+      { opid: "99", name: "SOMEONE ELSE", proposed: 900, assessed: 1 },
+    ],
+    [
+      { opid: "10", name: "Sunoco Pipeline" },
+      { opid: "11", name: null },
+    ],
+  );
+  assert.deepEqual(
+    members.map((row) => [row.slug, row.name, row.proposed, row.href]),
+    [
+      ["10", "Sunoco Pipeline", 400, "/operators/10"],
+      ["11", "ENERGY TRANSFER COMPANY", 50, "/operators/11"],
+    ],
+  );
+  const one = topCauses([{ cause: "Corrosion", count: 4 }], 8, 1);
+  const cost = reportedCostByCause([{ cause: "Corrosion", count: 4, amount: 1_250_000 }], 8, 1);
+  assert.equal(one?.[0]?.label, "Corrosion");
+  assert.equal(cost?.[0]?.amount, 1_250_000);
+  assert.equal(topCauses([{ cause: "Corrosion", count: 4 }]), null);
 });
