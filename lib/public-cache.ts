@@ -8,11 +8,13 @@ export const PUBLIC_DATA_TAG = "phmsa-public";
 export const TRENDS_TAG = "trends";
 
 /**
- * Public pages can sit for a week. An import, company rebuild, or citation
- * rewrite calls refreshPublicData and drops the tag immediately. The long
- * window is what keeps a crawler from waking Neon on every daily revisit.
+ * Public pages can sit for a week (604800 seconds). The page and layout
+ * `revalidate` exports must stay that same literal: Next.js rejects an
+ * imported value. An import, company rebuild, or citation rewrite calls
+ * refreshPublicData and drops the tag immediately. The long window is what
+ * keeps a crawler from waking Neon on every daily revisit.
  */
-export const PUBLIC_REVALIDATE_SECONDS = 7 * 24 * 60 * 60;
+export const PUBLIC_REVALIDATE_SECONDS = 604800;
 
 /** Pages past this are still served. They are not written into the data cache. */
 export const PUBLIC_CACHE_PAGE_LIMIT = 30;

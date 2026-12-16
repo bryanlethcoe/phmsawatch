@@ -7,7 +7,6 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteQuote } from "@/components/site-quote";
 import { SponsorBar } from "@/components/sponsor-bar";
 import { getActiveSponsor } from "@/lib/data";
-import { PUBLIC_REVALIDATE_SECONDS } from "@/lib/public-cache";
 import { siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -64,7 +63,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const revalidate = PUBLIC_REVALIDATE_SECONDS;
+export const revalidate = 604800;
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const sponsor = await getActiveSponsor();

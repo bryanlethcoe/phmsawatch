@@ -8,12 +8,11 @@ import { formatCoordinate, formatNrcClock, nrcFlagLabel, nrcTitle } from "@/lib/
 import { nrcReasonLabel } from "@/lib/nrc-filter";
 import { enforcementCasesForIncident } from "@/lib/incident-link-read";
 import { getNrcReport, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
-import { PUBLIC_REVALIDATE_SECONDS } from "@/lib/public-cache";
 import { operatorHref, recordHref } from "@/lib/records";
 import { redactNrcDescription } from "@/lib/redact";
 import type { NrcMaterial, PhmsaRecord } from "@/lib/types";
 
-export const revalidate = PUBLIC_REVALIDATE_SECONDS;
+export const revalidate = 604800;
 
 export async function generateMetadata({ params }: { params: Promise<{ seqnos: string }> }): Promise<Metadata> {
   const { seqnos } = await params;

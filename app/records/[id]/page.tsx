@@ -19,11 +19,10 @@ import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
 import { foiaForRecord } from "@/lib/foia-read";
-import { PUBLIC_REVALIDATE_SECONDS } from "@/lib/public-cache";
 import { redactNarrative } from "@/lib/redact";
 import type { EnforcementDocument, PhmsaRecord } from "@/lib/types";
 
-export const revalidate = PUBLIC_REVALIDATE_SECONDS;
+export const revalidate = 604800;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
