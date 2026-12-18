@@ -284,6 +284,11 @@ main {
   color: var(--color-muted);
 }
 
+.lede-follow {
+  margin-top: 0.75rem;
+  max-width: 68ch;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1336,4 +1341,94 @@ main {
     font-size: 1.05rem;
     line-height: 1.6;
   }
+}
+
+.advisory-filters {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  .advisory-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.advisory-reset {
+  margin: 0.75rem 0 0;
+}
+
+.advisory-reset .button {
+  min-height: 2.75rem;
+}
+
+.advisory-count {
+  margin-top: 0.85rem;
+}
+
+.bulletin-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.bulletin-badge {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid var(--color-tide);
+  color: var(--color-tide);
+  background: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+a.bulletin-badge.corrected {
+  border-color: var(--color-brass);
+  color: var(--color-brass);
+}
+
+a.bulletin-badge.rescinded {
+  border-color: var(--color-copper);
+  color: var(--color-copper);
+}
+
+a.bulletin-badge:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bulletin-summary {
+  margin: 0.45rem 0 0;
+  max-width: 75ch;
+}
+
+.bulletin-cfr-label {
+  margin-top: 0.7rem;
+}
+
+.bulletin-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.15rem;
+  margin: 0.35rem 0 0;
+}
+
+.bulletin-links .pdf-link {
+  margin-left: 0;
+}
+
+.bulletin-note {
+  margin: 0.35rem 0 0;
+  max-width: 75ch;
+}
+
+.bulletin-note a {
+  color: var(--color-tide);
 }

@@ -115,6 +115,26 @@ const SOURCES: Source[] = [
     watch: "PHMSA Watch refreshes this set periodically as new documents are posted and reviewed.",
   },
   {
+    id: "bulletins",
+    short: "Bulletins",
+    title: "PHMSA Advisory Bulletins (Pipeline)",
+    official: [
+      {
+        href: "https://www.phmsa.dot.gov/regulations/federal-register-documents?title=&topics=All&abstract=%22issuance%20of%20advisory%20bulletin%22",
+        label: "PHMSA Federal Register documents",
+        external: true,
+      },
+      { href: "https://www.federalregister.gov/", label: "Federal Register", external: true },
+    ],
+    here: [{ href: "/advisory-bulletins", label: "Advisory bulletins" }],
+    summary:
+      "Non-binding pipeline advisory bulletins published in the Federal Register. The catalog combines PHMSA's Advisory Bulletins (Pipeline) list with the FederalRegister.gov API, including bulletins that PHMSA's filter misses, such as ADB-2022-01. Corrections and the June 18, 2025 rescission of ADB-2021-01 are noted on the original bulletin.",
+    coverage: ["113 bulletins, November 12, 1998–July 13, 2026"],
+    agency:
+      "PHMSA publishes advisory bulletins in the Federal Register as they are issued. Bulletins from 1998 through 2002 on this list were issued by the Research and Special Programs Administration.",
+    watch: "This catalog is a static file. It is not loaded from the database. PHMSA Watch updates it when new bulletins are issued.",
+  },
+  {
     id: "ecfr",
     short: "49 CFR",
     title: "49 CFR Pipeline Safety Regulations (eCFR)",
@@ -134,7 +154,7 @@ export default function SourceDataPage() {
         <p className="kicker">Public records</p>
         <h1 className="page-title">Source Data</h1>
         <p className="lede">
-          PHMSA Watch reads public files from PHMSA, the U.S. Coast Guard National Response Center, and the Electronic Code of Federal Regulations. Each entry names the official source, what this site shows from it, and how often it is refreshed.
+          PHMSA Watch reads public files from PHMSA, the Federal Register, the U.S. Coast Guard National Response Center, and the Electronic Code of Federal Regulations. Each entry names the official source, what this site shows from it, and how often it is refreshed.
         </p>
         <nav className="source-jump" aria-label="Sources on this page">
           {SOURCES.map((source, index) => (

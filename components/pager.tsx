@@ -6,13 +6,19 @@ export function Pager({
   pageSize,
   total,
   hrefFor,
+  onPage,
   label = "Pagination",
+  statusId,
 }: {
   page: number;
   pageSize: number;
   total: number;
-  hrefFor: (page: number) => string;
+  /** Link target for a full navigation. Omit when `onPage` turns the page in place. */
+  hrefFor?: (page: number) => string;
+  /** Client-side page change. Keeps the surrounding filters from reloading. */
+  onPage?: (page: number) => void;
   label?: string;
+  statusId?: string;
 }) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const safe = total === 0 ? 1 : Math.min(Math.max(page, 1), pageCount);
@@ -21,14 +27,14 @@ export function Pager({
 
   return (
     <nav className="pager" aria-label={label}>
-      <p className="pager-status">
+      <p id={statusId} className="pager-status" aria-live={statusId ? "polite" : undefined}>
         Showing {formatNumber(from)}–{formatNumber(to)} of {formatNumber(total)}
       </p>
       <div className="pager-actions">
-        <PagerLink enabled={safe > 1} href={hrefFor(safe - 1)}>
+        <PagerLink enabled={safe > 1} href={hrefFor?.(safe - 1)} onPage={onPage ? () => onPage(safe - 1) : undefined}>
           Previous
         </PagerLink>
-        <PagerLink enabled={safe < pageCount && total > 0} href={hrefFor(safe + 1)}>
+        <PagerLink enabled={safe < pageCount && total > 0} href={hrefFor?.(safe + 1)} onPage={onPage ? () => onPage(safe + 1) : undefined}>
           Next
         </PagerLink>
       </div>
@@ -80,7 +86,17 @@ function visibleRange(total: number, pageSize: number, page: number): { from: nu
   return { from: (page - 1) * pageSize + 1, to: Math.min(page * pageSize, total) };
 }
 
-function PagerLink({ enabled, href, children }: { enabled: boolean; href: string; children: string }) {
+function PagerLink({
+  enabled,
+  href,
+  onPage,
+  children,
+}: {
+  enabled: boolean;
+  href?: string;
+  onPage?: () => void;
+  children: string;
+}) {
   if (!enabled) {
     return (
       <span className="button button-secondary is-disabled" aria-disabled="true">
@@ -88,8 +104,15 @@ function PagerLink({ enabled, href, children }: { enabled: boolean; href: string
       </span>
     );
   }
+  if (onPage) {
+    return (
+      <button className="button button-secondary" type="button" onClick={onPage}>
+        {children}
+      </button>
+    );
+  }
   return (
-    <Link className="button button-secondary" href={href}>
+    <Link className="button button-secondary" href={href ?? "#"}>
       {children}
     </Link>
   );

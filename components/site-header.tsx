@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/companies", label: "Companies" },
   { href: "/doj-cases", label: "DOJ" },
   { href: "/cfr", label: "49 CFR" },
+  { href: "/advisory-bulletins", label: "Bulletins" },
   { href: "/foia", label: "FOIA" },
   { href: "/source-data", label: "Source Data" },
   { href: "/newsletter", label: "Newsletter" },

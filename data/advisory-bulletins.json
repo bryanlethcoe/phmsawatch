@@ -1,0 +1,2408 @@
+[
+  {
+    "documentNumber": "2026-14071",
+    "adbNumber": "ADB-2026-06",
+    "title": "Pipeline Safety: Guidance for Enhancing the Effectiveness of Distribution Integrity Management Programs",
+    "date": "2026-07-13",
+    "frCitation": "91 FR 43015",
+    "docketNumbers": [
+      "PHMSA-2026-2443"
+    ],
+    "summary": "PHMSA issues this advisory bulletin to remind owners and operators of gas distribution systems of the distribution integrity management program (DIMP) requirements under 49 CFR part 192, subpart P. The guidance is intended to improve implementation of DIMP risk evaluations by addressing factors such as high-risk infrastructure, interactive threats, and leak management effectiveness. In addition, the guidance urges pipeline operators to adopt the most appropriate risk models for use within their integrity management programs, with full consideration of probabilistic risk models.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.615",
+      "192.723",
+      "192.803",
+      "192.1005",
+      "192.1007",
+      "192.1011"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-07-13/pdf/2026-14071.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/07/13/2026-14071/pipeline-safety-guidance-for-enhancing-the-effectiveness-of-distribution-integrity-management"
+  },
+  {
+    "documentNumber": "2026-07752",
+    "adbNumber": "ADB-2026-05",
+    "title": "Pipeline Safety: Advisory Bulletin on Preventing Excavation Damage During National Safe Digging Month and Beyond",
+    "date": "2026-04-21",
+    "frCitation": "91 FR 21368",
+    "docketNumbers": [
+      "PHMSA-2026-1585"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators of gas and hazardous liquid pipeline facilities to highlight the critical importance of excavation damage prevention during periods of significant infrastructure growth. This bulletin emphasizes the need for adherence to the Common Ground Alliance best practices, accurate and timely locating, and proactive coordination with excavators to prevent pipeline strikes. As April marks National Safe Digging Month, PHMSA encourages operators to reinforce safety protocols to protect the public and ensure the continued safe transportation of energy resources that drive American economic prosperity.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.613",
+      "195.401"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-04-21/pdf/2026-07752.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/04/21/2026-07752/pipeline-safety-advisory-bulletin-on-preventing-excavation-damage-during-national-safe-digging-month",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2026-07752",
+    "status": {
+      "kind": "corrected",
+      "date": "2026-06-22",
+      "documentNumber": "2026-12505",
+      "frCitation": "91 FR 37227",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-06-22/pdf/2026-12505.pdf",
+      "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/06/22/2026-12505/pipeline-safety-advisory-bulletin-on-preventing-excavation-damage-during-national-safe-digging-month",
+      "note": "Corrects references to the Common Ground Alliance Best Practices."
+    }
+  },
+  {
+    "documentNumber": "2026-03361",
+    "adbNumber": "ADB-2026-04",
+    "title": "Pipeline Safety: Incident Notifications to the National Response Center",
+    "date": "2026-02-20",
+    "frCitation": "91 FR 8305",
+    "docketNumbers": [
+      "PHMSA-2026-0496"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind operators of gas pipelines, underground natural gas storage (UNGS) facilities, and liquefied natural gas (LNG) facilities of their obligation to report incidents in accordance with PHMSA's incident reporting requirements. This advisory bulletin addresses a safety recommendation that the National Transportation Safety Board (NTSB) issued to PHMSA in response to a fatal incident that occurred on a gas distribution system in February 2018.",
+    "cfrParts": [
+      191,
+      192,
+      195
+    ],
+    "cfrSections": [
+      "191.3",
+      "191.5",
+      "192.615",
+      "192.631",
+      "195.52"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-02-20/pdf/2026-03361.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/02/20/2026-03361/pipeline-safety-incident-notifications-to-the-national-response-center",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2026-03361"
+  },
+  {
+    "documentNumber": "2026-02666",
+    "adbNumber": "ADB-2026-03",
+    "title": "Pipeline Safety: Advisory Bulletin on Protecting Pipeline Integrity During Extreme Winter Weather, Rapid Thaw, and Geohazard Events",
+    "date": "2026-02-11",
+    "frCitation": "91 FR 6287",
+    "docketNumbers": [
+      "PHMSA-2026-0397"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators of gas and hazardous liquid pipeline facilities to highlight safety risks associated with extreme winter weather. This includes impacts from heavy snowfall, ice expansion within pipeline facilities, flooding related to winter thaw, and frost heave resulting from sustained, unusually cold temperatures. This bulletin emphasizes the need for winterizing facilities in anticipation of cold weather events and heightened monitoring of ground movement and external loads to ensure the continued safe operation of the Nation's energy infrastructure.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.613",
+      "195.401"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-02-11/pdf/2026-02666.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/02/11/2026-02666/pipeline-safety-advisory-bulletin-on-protecting-pipeline-integrity-during-extreme-winter-weather"
+  },
+  {
+    "documentNumber": "2026-01675",
+    "adbNumber": "ADB-2026-02",
+    "title": "Pipeline Safety: Advisory Bulletin on the Integrity Risks of Type A Repair Sleeves",
+    "date": "2026-01-28",
+    "frCitation": "91 FR 3780",
+    "docketNumbers": [
+      "PHMSA-2026-0298"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to highlight the integrity risks associated with using Type A sleeves to repair hazardous liquid pipelines. Type A sleeve failures have resulted in significant environmental damage and costs to the industry. Incident data suggests these failures were due to improper installation, moisture intrusion, and the selection of ineffective assessment methods. This bulletin provides specific technical details for managing the integrity of Type A sleeves.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.422"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-01-28/pdf/2026-01675.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/01/28/2026-01675/pipeline-safety-advisory-bulletin-on-the-integrity-risks-of-type-a-repair-sleeves",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2026-01675"
+  },
+  {
+    "documentNumber": "2026-01321",
+    "adbNumber": "ADB-2026-01",
+    "title": "Pipeline Safety: Distribution Integrity Management Program Considerations for Plastic Piping and Components",
+    "date": "2026-01-23",
+    "frCitation": "91 FR 2995",
+    "docketNumbers": [
+      "PHMSA-2026-0166"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind owners and operators of natural gas distribution systems of requirements under the distribution integrity management program (DIMP) regulations regarding certain plastic piping and components.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.325",
+      "192.1005",
+      "192.1007",
+      "192.1011"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-01-23/pdf/2026-01321.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2026/01/23/2026-01321/pipeline-safety-distribution-integrity-management-program-considerations-for-plastic-piping-and"
+  },
+  {
+    "documentNumber": "2025-04960",
+    "adbNumber": "ADB-2025-01",
+    "title": "Pipeline Safety: Pipeline Safety Management System",
+    "date": "2025-03-25",
+    "frCitation": "90 FR 13658",
+    "docketNumbers": [
+      "PHMSA-2025-0018"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to promote the implementation of a pipeline safety management system (PSMS) by regulated pipeline owners and operators.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-03-25/pdf/2025-04960.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2025/03/25/2025-04960/pipeline-safety-pipeline-safety-management-system",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2025-04960"
+  },
+  {
+    "documentNumber": "2024-26725",
+    "adbNumber": "ADB-2024-01",
+    "title": "Pipeline Safety: Identification and Evaluation of Potential Hard Spots-In-Line Inspection Tools and Analysis",
+    "date": "2024-11-18",
+    "frCitation": "89 FR 90827",
+    "docketNumbers": [
+      "PHMSA-2024-0176"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to notify pipeline owners and operators of the importance of evaluating their pipeline facilities for the existence and potential threat of hard spots in the pipe body. That susceptibility comes from the plate and pipe manufacturing and is broader than previously understood; recent data and incident investigations indicate that hard spots could affect multiple pipelines manufactured prior to 1970. Hard spots, if not identified and mitigated, pose a threat to the integrity of the pipeline from interacting threats such as coating degradation, soil chemistry, and/or increased hydrogen exposure, which can result in hydrogen-induced cracking. Pipeline owners and operators should consider expanding their hard spot threat evaluation to all pipe manufactured prior to 1970, regardless of manufacturer; collecting and analyzing data associated with hard spot magnetic flux leakage in-line inspection tools; and following industry best practices when conducting in-line inspection data analysis.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.3",
+      "192.7",
+      "195.3"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2024-11-18/pdf/2024-26725.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2024/11/18/2024-26725/pipeline-safety-identification-and-evaluation-of-potential-hard-spots-in-line-inspection-tools-and",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2024-26725"
+  },
+  {
+    "documentNumber": "2022-11791",
+    "adbNumber": "ADB-2022-01",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Earth Movement and Other Geological Hazards",
+    "date": "2022-06-02",
+    "frCitation": "87 FR 33576",
+    "docketNumbers": [
+      "PHMSA-2022-0063"
+    ],
+    "summary": "PHMSA is issuing this updated advisory bulletin to remind owners and operators of gas and hazardous liquid pipelines, including supercritical carbon dioxide pipelines, of the potential for damage to those pipeline facilities caused by earth movement in variable, steep, and rugged terrain and terrain with varied or changing subsurface geological conditions. Additionally, changing weather patterns due to climate change, including increased rainfall and higher temperatures, may impact soil stability in areas that have historically been stable. These phenomena can pose a threat to the integrity of pipeline facilities if those threats are not identified and mitigated. Owners and operators should consider monitoring geological and environmental conditions, including changing weather patterns, in proximity to their facilities.",
+    "cfrParts": [
+      191,
+      192,
+      195
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.103",
+      "192.317",
+      "192.613",
+      "192.619",
+      "192.705",
+      "192.935",
+      "195.55",
+      "195.110",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2022-06-02/pdf/2022-11791.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2022/06/02/2022-11791/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-earth-movement-and-other",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2022-11791",
+    "relation": {
+      "kind": "updates",
+      "documentNumber": "2019-08984",
+      "adbNumber": "ADB-2019-02",
+      "date": "2019-05-02"
+    }
+  },
+  {
+    "documentNumber": "2021-12155",
+    "adbNumber": "ADB-2021-01",
+    "title": "Pipeline Safety: Statutory Mandate To Update Inspection and Maintenance Plans To Address Eliminating Hazardous Leaks and Minimizing Releases of Natural Gas From Pipeline Facilities",
+    "date": "2021-06-10",
+    "frCitation": "86 FR 31002",
+    "docketNumbers": [
+      "PHMSA-2021-0050"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind each owner and operator of a pipeline facility that the \"Protecting our Infrastructure of Pipelines and Enhancing Safety Act of 2020\" (PIPES Act of 2020) contains a self-executing mandate requiring operators to update their inspection and maintenance plans to address eliminating hazardous leaks and minimizing releases of natural gas (including intentional venting during normal operations) from their pipeline facilities. Operators must also revise their plans to address the replacement or remediation of pipeline facilities that are known to leak based on their material, design, or past operating and maintenance history. The statute requires pipeline operators to complete these updates by December 27, 2021.",
+    "cfrParts": [
+      192,
+      193,
+      195
+    ],
+    "cfrSections": [
+      "192.605",
+      "193.2017",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2021-06-10/pdf/2021-12155.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2021/06/10/2021-12155/pipeline-safety-statutory-mandate-to-update-inspection-and-maintenance-plans-to-address-eliminating",
+    "status": {
+      "kind": "rescinded",
+      "date": "2025-06-18",
+      "documentNumber": "2025-11180",
+      "frCitation": "90 FR 26085",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-06-18/pdf/2025-11180.pdf",
+      "federalRegisterUrl": "https://www.federalregister.gov/documents/2025/06/18/2025-11180/pipeline-safety-recission-of-advisory-bulletin-on-section-114-of-the-protecting-our-infrastructure",
+      "note": "Rescinds the June 10, 2021 bulletin on section 114 of the PIPES Act of 2020."
+    }
+  },
+  {
+    "documentNumber": "2020-21508",
+    "adbNumber": "ADB-2020-02",
+    "title": "Pipeline Safety: Overpressure Protection on Low-Pressure Natural Gas Distribution Systems",
+    "date": "2020-09-29",
+    "frCitation": "85 FR 61097",
+    "docketNumbers": [
+      "PHMSA-2020-0025"
+    ],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) is issuing this advisory bulletin to remind owners and operators of natural gas distribution pipelines of the possibility of failure due to an overpressurization on low-pressure distribution systems. PHMSA is also reminding such owners and operators of existing federal integrity management regulations for gas distribution systems.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.383",
+      "192.605",
+      "192.1005",
+      "192.1007"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2020-09-29/pdf/2020-21508.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2020/09/29/2020-21508/pipeline-safety-overpressure-protection-on-low-pressure-natural-gas-distribution-systems"
+  },
+  {
+    "documentNumber": "2020-21507",
+    "adbNumber": "ADB-2020-01",
+    "title": "Pipeline Safety: Inside Meters and Regulators",
+    "date": "2020-09-29",
+    "frCitation": "85 FR 61101",
+    "docketNumbers": [
+      "PHMSA-2020-0115"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to alert owners and operators of natural gas distribution pipelines to the consequences of failures of inside meters and regulators. PHMSA is also reminding operators of existing Federal regulations covering the installation and maintenance of inside meter and regulators, including the integrity management regulations for distribution systems to reduce the risks associated with failures of inside meter and regulator installations.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.3",
+      "192.353",
+      "192.355",
+      "192.357",
+      "192.479",
+      "192.481",
+      "192.723",
+      "192.1007"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2020-09-29/pdf/2020-21507.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2020/09/29/2020-21507/pipeline-safety-inside-meters-and-regulators"
+  },
+  {
+    "documentNumber": "2019-08984",
+    "adbNumber": "ADB-2019-02",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Earth Movement and Other Geological Hazards",
+    "date": "2019-05-02",
+    "frCitation": "84 FR 18919",
+    "docketNumbers": [
+      "PHMSA-2019-0087"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind owners and operators of gas and hazardous liquid pipelines of the potential for damage to pipeline facilities caused by earth movement from both landslides and subsidence in variable, steep, and rugged terrain and for varied geological conditions. These conditions can pose a threat to the integrity of pipeline facilities if those threats are not identified and mitigated.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      195
+    ],
+    "cfrSections": [
+      "190.239",
+      "191.23",
+      "192.5",
+      "192.103",
+      "192.317",
+      "192.613",
+      "192.619",
+      "192.705",
+      "192.935",
+      "195.55",
+      "195.110",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2019-05-02/pdf/2019-08984.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2019/05/02/2019-08984/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-earth-movement-and-other",
+    "relation": {
+      "kind": "updated_by",
+      "documentNumber": "2022-11791",
+      "adbNumber": "ADB-2022-01",
+      "date": "2022-06-02"
+    }
+  },
+  {
+    "documentNumber": "2019-07132",
+    "adbNumber": "ADB-2019-01",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Flooding, River Scour, and River Channel Migration",
+    "date": "2019-04-11",
+    "frCitation": "84 FR 14715",
+    "docketNumbers": [
+      "PHMSA-2019-0047"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind all owners and operators of gas and hazardous liquid pipelines of the potential for damage to pipeline facilities caused by severe flooding and actions that operators should consider taking to ensure the integrity of pipelines in the event of flooding, river scour, and river channel migration.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      194,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.613",
+      "192.619",
+      "192.935",
+      "194.107",
+      "194.115",
+      "195.55",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2019-04-11/pdf/2019-07132.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2019/04/11/2019-07132/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-flooding-river-scour-and-river"
+  },
+  {
+    "documentNumber": "2017-06805",
+    "adbNumber": "ADB-2017-02",
+    "title": "Pipeline Safety: Guidance on Training and Qualifications for the Integrity Management Program",
+    "date": "2017-04-10",
+    "frCitation": "82 FR 17152",
+    "docketNumbers": [
+      "PHMSA-2016-0067"
+    ],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) published the gas transmission pipeline integrity management (IM) rule in the Federal Register on December 15, 2003. This rule, in part, established requirements for supervisory and other personnel with IM program functions. PHMSA has recognized inconsistencies in how the requirements have been implemented by operators and is issuing this Advisory Bulletin to remind operators of their responsibility to include qualification requirements for IM personnel, as required by PHMSA regulations and discussed in the American Society of Mechanical Engineers (ASME) ASME B31.8S-2004.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.805",
+      "192.911",
+      "192.915",
+      "192.917"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2017-04-10/pdf/2017-06805.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2017/04/10/2017-06805/pipeline-safety-guidance-on-training-and-qualifications-for-the-integrity-management-program",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2017-06805"
+  },
+  {
+    "documentNumber": "2017-05262",
+    "adbNumber": "ADB-2017-01",
+    "title": "Pipeline Safety: Deactivation of Threats",
+    "date": "2017-03-16",
+    "frCitation": "82 FR 14106",
+    "docketNumbers": [
+      "PHMSA-2016-0131"
+    ],
+    "summary": "PHMSA is issuing this Advisory Bulletin to inform owners and operators of gas transmission pipelines that PHMSA has developed guidance on threat identification and the minimum criteria for deactivation of threats, as established by a previously issued rule. This Advisory Bulletin also provides guidance to gas transmission pipeline operators regarding documenting their rationale of analyses, justifications, determinations, and decisions related to threat deactivation.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.459",
+      "192.475",
+      "192.603",
+      "192.605",
+      "192.613",
+      "192.617",
+      "192.739",
+      "192.743",
+      "192.911",
+      "192.917",
+      "192.921",
+      "192.935",
+      "192.937",
+      "192.947"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2017-03-16/pdf/2017-05262.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2017/03/16/2017-05262/pipeline-safety-deactivation-of-threats"
+  },
+  {
+    "documentNumber": "2016-29880",
+    "adbNumber": "ADB-2016-07",
+    "title": "Pipeline Safety: High Consequence Area Identification Methods for Gas Transmission Pipelines",
+    "date": "2016-12-13",
+    "frCitation": "81 FR 90062",
+    "docketNumbers": [
+      "PHMSA-2016-0065"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind gas transmission pipeline operators of certain previously issued guidance and provide operators with additional guidance for the identification of High Consequence Areas (HCAs) along pipeline right-of-ways. This advisory bulletin provides suggestions for accurately mapping and integrating HCA data, documenting how mapping systems are used, periodically verifying and updating their mapping systems, utilizing buffer zones (tolerances) to provide additional protection around the calculated potential impact radius (PIR) along their pipelines, and ensuring the accuracy of class locations. The bulletin emphasizes that HCA identification relies on pipeline-specific information regarding the location, size, and operating characteristics of the line, as well as the identification of structures, specified sites, and their intended usage along the pipeline right-of-way.",
+    "cfrParts": [
+      191,
+      192
+    ],
+    "cfrSections": [
+      "191.17",
+      "192.5",
+      "192.7",
+      "192.609",
+      "192.611",
+      "192.613",
+      "192.903",
+      "192.905"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-12-13/pdf/2016-29880.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/12/13/2016-29880/pipeline-safety-high-consequence-area-identification-methods-for-gas-transmission-pipelines"
+  },
+  {
+    "documentNumber": "2016-29500",
+    "adbNumber": "ADB-2016-06",
+    "title": "Pipeline Safety: Safeguarding and Securing Pipelines From Unauthorized Access",
+    "date": "2016-12-09",
+    "frCitation": "81 FR 89183",
+    "docketNumbers": [
+      "PHMSA-2016-0137"
+    ],
+    "summary": "PHMSA is issuing this Advisory Bulletin in coordination with the Department of Homeland Security's (DHS), Transportation Security Administration (TSA), to remind all pipeline owners and operators of the importance of safeguarding and securing their pipeline facilities and monitoring their Supervisory Control and Data Acquisition (SCADA) systems for abnormal operations and/or indications of unauthorized access or interference with safe pipeline operations. Additionally, this Advisory Bulletin is to remind the public of the dangers associated with tampering with pipeline system facilities. This Advisory Bulletin follows recent incidents in the United States that highlight threats to oil and gas infrastructure. On October 11, 2016, several unauthorized persons accessed and interfered with pipeline operations in four states, creating the potential for serious infrastructure damage and significant economic and environmental harm, as well as endangering public safety. While the incidents did not result in any damage or injuries, the potential impacts emphasize the need for increased awareness and vigilance.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "190.291",
+      "191.5",
+      "192.179",
+      "195.52",
+      "195.420",
+      "195.436"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-12-09/pdf/2016-29500.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/12/09/2016-29500/pipeline-safety-safeguarding-and-securing-pipelines-from-unauthorized-access",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2016-29500"
+  },
+  {
+    "documentNumber": "2016-19494",
+    "adbNumber": "ADB-2016-05",
+    "title": "Pipeline Safety: Clarification of Terms Relating to Pipeline Operational Status",
+    "date": "2016-08-16",
+    "frCitation": "81 FR 54512",
+    "docketNumbers": [
+      "PHMSA-2016-0075"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators (operators) of hazardous liquid, carbon dioxide, and gas pipelines, as defined in 49 Code of Federal Regulations Parts 192 and 195, to clarify the regulatory requirements that may vary depending on the operational status of a pipeline. Further, this advisory bulletin identifies regulatory requirements operators must follow for the abandonment of pipelines. Pipeline owners and operators should verify their operations and procedures align with the regulatory intent of defined terms as described under this bulletin. Congress recognized the need for this clarification in its Protecting our Infrastructure of Pipelines and Enhancing Safety Act of 2016.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.3",
+      "192.727",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-08-16/pdf/2016-19494.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/08/16/2016-19494/pipeline-safety-clarification-of-terms-relating-to-pipeline-operational-status"
+  },
+  {
+    "documentNumber": "2016-14651",
+    "adbNumber": "ADB-2016-04",
+    "title": "Pipeline Safety: Ineffective Protection, Detection, and Mitigation of Corrosion Resulting From Insulated Coatings on Buried Pipelines",
+    "date": "2016-06-21",
+    "frCitation": "81 FR 40398",
+    "docketNumbers": [
+      "PHMSA-2016-0071"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind all owners and operators of hazardous liquid, carbon dioxide, and gas pipelines, as defined in 49 Code of Federal Regulations (CFR) Parts 192 and 195, to consider the overall integrity of the facilities to ensure the safety of the public and operating personnel and to protect the environment. Operators are reminded to review their pipeline operations to ensure that pipeline segments that are both buried and insulated have effective coating and corrosion-control systems to protect against cathodic protection shielding, conduct in-line inspections for all threats, and ensure in-line inspection tool findings are accurate, verified, and conducted for all pipeline threats.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "195.452",
+      "195.563"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-06-21/pdf/2016-14651.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/06/21/2016-14651/pipeline-safety-ineffective-protection-detection-and-mitigation-of-corrosion-resulting-from"
+  },
+  {
+    "documentNumber": "2016-02704",
+    "adbNumber": "ADB-2016-03",
+    "title": "Pipeline Safety: Dangers of Abnormal Snow and Ice Build-Up on Gas Distribution Systems",
+    "date": "2016-02-11",
+    "frCitation": "81 FR 7412",
+    "docketNumbers": [
+      "PHMSA-2016-0013"
+    ],
+    "summary": "This advisory bulletin advises owners and operators of petroleum gas and natural gas facilities of the need to take the appropriate steps to prevent damage to pipeline facilities from accumulated snow or ice. Past events on natural gas distribution system facilities appear to have been related to either the stress of snow and ice or the malfunction of pressure control equipment due to ice blockage of pressure control equipment vents. This advisory reminds owners and operators of the need to take precautionary actions to prevent adverse events.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-02-11/pdf/2016-02704.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/02/11/2016-02704/pipeline-safety-dangers-of-abnormal-snow-and-ice-build-up-on-gas-distribution-systems",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2016-02704"
+  },
+  {
+    "documentNumber": "2016-02228",
+    "adbNumber": "ADB-2016-02",
+    "title": "Pipeline Safety: Safe Operations of Underground Storage Facilities for Natural Gas",
+    "date": "2016-02-05",
+    "frCitation": "81 FR 6334",
+    "docketNumbers": [
+      "PHMSA-2016-0016"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind all owners and operators of underground storage facilities used for the storage of natural gas, as defined in 49 CFR part 192, to consider the overall integrity of the facilities to ensure the safety of the public and operating personnel and to protect the environment. Operators are reminded to review their operations to identify the potential of facility leaks and failures caused by corrosion, chemical damage, mechanical damage, or other material deficiencies in piping, tubing, casing, valves, and associated facilities and the importance of reviewing the location and operations of shut-off and isolation systems and reviewing and updating emergency plans as necessary.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-02-05/pdf/2016-02228.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/02/05/2016-02228/pipeline-safety-safe-operations-of-underground-storage-facilities-for-natural-gas"
+  },
+  {
+    "documentNumber": "2016-00765",
+    "adbNumber": "ADB-2016-01",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Flooding, River Scour, and River Channel Migration",
+    "date": "2016-01-19",
+    "frCitation": "81 FR 2943",
+    "docketNumbers": [
+      "PHMSA-2015-0283"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind all owners and operators of gas and hazardous liquid pipelines of the potential for damage to pipeline facilities caused by severe flooding and actions that operators should consider taking to ensure the integrity of pipelines in the event of flooding, river scour, and river channel migration.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      194,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.613",
+      "192.619",
+      "192.935",
+      "194.107",
+      "194.115",
+      "195.55",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2016-01-19/pdf/2016-00765.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2016/01/19/2016-00765/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-flooding-river-scour-and-river",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2016-00765"
+  },
+  {
+    "documentNumber": "2015-15401",
+    "adbNumber": "ADB-2015-02",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by the Passage of Hurricanes",
+    "date": "2015-06-23",
+    "frCitation": "80 FR 36042",
+    "docketNumbers": [
+      "PHMSA-2015-0140"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind owners and operators of gas and hazardous liquid pipelines of the potential for damage to pipeline facilities caused by the passage of hurricanes.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.612",
+      "192.613",
+      "192.619",
+      "195.401",
+      "195.413",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2015-06-23/pdf/2015-15401.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2015/06/23/2015-15401/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-the-passage-of-hurricanes"
+  },
+  {
+    "documentNumber": "2015-08148",
+    "adbNumber": "ADB-2015-01",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Flooding, River Scour, and River Channel Migration",
+    "date": "2015-04-09",
+    "frCitation": "80 FR 19114",
+    "docketNumbers": [
+      "PHMSA-2015-0105"
+    ],
+    "summary": "PHMSA is issuing this updated advisory bulletin to all owners and operators of gas and hazardous liquid pipelines to communicate the potential for damage to pipeline facilities caused by severe flooding. This advisory includes actions that operators should consider taking to ensure the integrity of pipelines in the event of flooding, river scour, and river channel migration.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      194,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.613",
+      "192.619",
+      "192.935",
+      "194.107",
+      "194.115",
+      "195.55",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2015-04-09/pdf/2015-08148.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2015/04/09/2015-08148/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-flooding-river-scour-and-river",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2015-08148"
+  },
+  {
+    "documentNumber": "2014-24439",
+    "adbNumber": "ADB-2014-05",
+    "title": "Pipeline Safety: Guidance for Strengthening Pipeline Safety Through Rigorous Program Evaluation and Meaningful Metrics",
+    "date": "2014-10-15",
+    "frCitation": "79 FR 61937",
+    "docketNumbers": [
+      "PHMSA-2014-0086"
+    ],
+    "summary": "PHMSA published Advisory Bulletin ADB-2012-10 in the Federal Register on December 5, 2012, to remind operators of gas transmission and hazardous liquid pipeline facilities of their responsibilities under current regulations to perform evaluations of their Integrity Management (IM) programs using meaningful performance metrics. PHMSA is issuing this Advisory Bulletin to expand that reminder by informing owners and operators of gas and hazardous liquid pipelines that PHMSA has developed guidance on the elements and characteristics of a mature program evaluation process that uses meaningful metrics.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.911",
+      "192.945",
+      "192.1007",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2014-10-15/pdf/2014-24439.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2014/10/15/2014-24439/pipeline-safety-guidance-for-strengthening-pipeline-safety-through-rigorous-program-evaluation-and"
+  },
+  {
+    "documentNumber": "2014-22201",
+    "adbNumber": "ADB-2014-04",
+    "title": "Pipeline Safety: Guidance for Pipeline Flow Reversals, Product Changes and Conversion to Service",
+    "date": "2014-09-18",
+    "frCitation": "79 FR 56121",
+    "docketNumbers": [
+      "PHMSA-2014-0040"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to alert operators of hazardous liquid and gas transmission pipelines of the potential significant impact flow reversals, product changes and conversion to service may have on the integrity of a pipeline. Failures on natural gas transmission and hazardous liquid pipelines have occurred after these operational changes. This advisory bulletin describes specific notification requirements and general operating and maintenance (O&M) and integrity management actions regarding flow reversals, product changes and conversion to service. This advisory bulletin also recommends additional actions operators should take when these operational changes are made including the submission of a comprehensive written plan to the appropriate PHMSA regional office regarding these changes prior to implementation.",
+    "cfrParts": [
+      191,
+      192,
+      194,
+      195
+    ],
+    "cfrSections": [
+      "191.17",
+      "191.22",
+      "192.7",
+      "192.14",
+      "192.113",
+      "192.909",
+      "194.121",
+      "195.3",
+      "195.5",
+      "195.49",
+      "195.64",
+      "195.106"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2014-09-18/pdf/2014-22201.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2014/09/18/2014-22201/pipeline-safety-guidance-for-pipeline-flow-reversals-product-changes-and-conversion-to-service",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2014-22201"
+  },
+  {
+    "documentNumber": "2014-21782",
+    "adbNumber": "ADB-2014-03",
+    "title": "Pipeline Safety: Construction Notification",
+    "date": "2014-09-12",
+    "frCitation": "79 FR 54777",
+    "docketNumbers": [
+      "PHMSA-2014-0017"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators of gas and hazardous liquid pipelines to provide further clarification regarding the notification(s) required prior to certain construction-related events. PHMSA needs to be aware of certain construction-related events to have sufficient time to schedule reviews of pipeline construction plans and inspections. Moreover, timely construction plan reviews and inspections by PHMSA could help operators avoid costly modifications, repairs and/or additions to achieve compliance with the Federal pipeline safety regulations. Accordingly, PHMSA strongly encourages operators to provide the required construction-related notification(s) not later than 60 days prior to whichever of the following activities occurs first: Material purchasing and manufacturing; right-of-way acquisition; construction equipment move-in activities; onsite or offsite fabrications; or right-of-way clearing, grading and ditching. PHMSA also strongly encourages operators to provide the required notification(s) for the construction of 10 or more miles of a new pipeline for a pipeline that: (1) Did not previously exist; and (2) for the replacement of 10 or more contiguous miles of line pipe in an existing pipeline.",
+    "cfrParts": [
+      191,
+      195
+    ],
+    "cfrSections": [
+      "191.22",
+      "195.64"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2014-09-12/pdf/2014-21782.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2014/09/12/2014-21782/pipeline-safety-construction-notification"
+  },
+  {
+    "documentNumber": "2014-10248",
+    "adbNumber": "ADB-2014-02",
+    "title": "Pipeline Safety: Lessons Learned From the Release at Marshall, Michigan",
+    "date": "2014-05-06",
+    "frCitation": "79 FR 25990",
+    "docketNumbers": [
+      "PHMSA-2014-0020"
+    ],
+    "summary": "PHMSA is issuing an advisory bulletin to inform all pipeline owners and operators of the deficiencies identified in Enbridge's integrity management (IM) program that contributed to the release of hazardous liquid near Marshall, Michigan, on July 25, 2010. Pipeline owners and operators are encouraged to review their own IM programs for similar deficiencies and to take corrective action. Operators should also consider training their control room staff as teams to recognize and respond to emergencies or unexpected conditions. Further, the advisory encourages operators to evaluate their leak detection capabilities to ensure adequate leak detection coverage during transient operations and assess the performance of their leak detection systems following a product release to identify and implement improvements as appropriate. Additionally, operators are encouraged to review the effectiveness of their public awareness programs and whether local emergency response teams are adequately prepared to identify and respond to early indications of ruptures. Finally, this advisory reminds all pipeline owners and operators to review National Transportation Safety Board recommendations following accident investigations. Owners and operators should evaluate and implement recommendations that are applicable to their programs.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.616",
+      "192.631",
+      "192.937",
+      "192.945",
+      "195.440",
+      "195.446",
+      "195.452",
+      "195.453"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2014-05-06/pdf/2014-10248.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2014/05/06/2014-10248/pipeline-safety-lessons-learned-from-the-release-at-marshall-michigan"
+  },
+  {
+    "documentNumber": "2014-01515",
+    "adbNumber": "ADB-2014-01",
+    "title": "Improvements in Preparing Oil Spill Facility Response Plans",
+    "date": "2014-01-28",
+    "frCitation": "79 FR 4532",
+    "docketNumbers": [
+      "PHMSA-2013-0226"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind all onshore oil pipeline operators of the circumstances of the Marshall, Michigan, pipeline accident and the need to update FRPs every five years from the date of last submission or the last approval according to its significant and substantial designation. Plans must also be updated whenever new or different operating conditions would affect the implementation of a response plan. (See 49 CFR 194.121.) When updating their FRPs, operators should utilize Appendix A Part 194--Guidelines for the Preparation of Response Plans and submit them electronically to PHMSA. This bulletin also notifies that FRPs found to meet the requirements of PHMSA's regulations at Part 194 will be posted on PHMSA's Web site for public viewing. Prior to posting, PHMSA will redact certain information, such as personally identifiable information and certain security related information, in accordance with the Freedom of Information Act and any other applicable Federal law. This document also alerts operators and their plan submitters to common errors in plans that require amendment prior to PHMSA's issuance of approval. Finally, onshore oil pipeline operators are encouraged to consider replacing incorporations by reference in their FRPs with a summary of referenced material or a copy of the full document.",
+    "cfrParts": [
+      194
+    ],
+    "cfrSections": [
+      "194.5",
+      "194.115",
+      "194.121"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2014-01-28/pdf/2014-01515.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2014/01/28/2014-01515/improvements-in-preparing-oil-spill-facility-response-plans"
+  },
+  {
+    "documentNumber": "2013-20910",
+    "adbNumber": "ADB-2013-04",
+    "title": "Pipeline Safety: Notice to Operators of Hazardous Liquid and Natural Gas Pipelines of a Recall on Leak Repair Clamps Due to Defective Seal",
+    "date": "2013-08-28",
+    "frCitation": "78 FR 53190",
+    "docketNumbers": [
+      "PHMSA-2013-0185"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to alert all pipeline operators of a T.D. Williamson, Inc. (TDW) Leak Repair Clamp (LRC) recall issued by TDW on June 17, 2013. The recall covers all TDW LRCs of any pressure class and any size. The LRCs may develop a dangerous leak due to a defective seal. Hazardous liquid and natural gas pipeline operators should verify if they have any TDW LRCs subject to the recall by reviewing their records and equipment for installation of these LRCs. Operators with TDW LRCs should discontinue use immediately and contact TDW for further recall instructions. Operators can obtain recall information through TDW's Web site at http://lrc.tdwilliamson.com/ or by calling TDW at 888-770-7085.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2013-08-28/pdf/2013-20910.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2013/08/28/2013-20910/pipeline-safety-notice-to-operators-of-hazardous-liquid-and-natural-gas-pipelines-of-a-recall-on"
+  },
+  {
+    "documentNumber": "2013-17229",
+    "adbNumber": "ADB-2013-03",
+    "title": "Pipeline Safety: Reminder of Requirements for Utility LP-Gas and LPG Pipeline Systems",
+    "date": "2013-07-18",
+    "frCitation": "78 FR 42889",
+    "docketNumbers": [
+      "PHMSA-2013-0097"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind owners and operators of liquefied petroleum gas (LPG) and utility liquefied petroleum gas (utility LP-Gas) plants that although they must follow the American National Standards Institute/National Fire Protection Association (ANSI/NFPA) standards 58 or 59, they must also follow certain sections and requirements of Part 192.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.11",
+      "192.305",
+      "192.307",
+      "192.319",
+      "192.323",
+      "192.325",
+      "192.363",
+      "192.365",
+      "192.613",
+      "192.614",
+      "192.615",
+      "192.616"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2013-07-18/pdf/2013-17229.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2013/07/18/2013-17229/pipeline-safety-reminder-of-requirements-for-utility-lp-gas-and-lpg-pipeline-systems",
+    "status": {
+      "kind": "corrected",
+      "date": "2013-10-31",
+      "documentNumber": "2013-25837",
+      "frCitation": "78 FR 65427",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2013-10-31/pdf/2013-25837.pdf",
+      "federalRegisterUrl": "https://www.federalregister.gov/documents/2013/10/31/2013-25837/pipeline-safety-reminder-of-requirements-for-liquefied-petroleum-gas-and-utility-liquefied-petroleum",
+      "note": "Corrects a typographical error and supersedes the July 18, 2013 bulletin."
+    }
+  },
+  {
+    "documentNumber": "2013-16754",
+    "adbNumber": "ADB-2013-02",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Flooding",
+    "date": "2013-07-12",
+    "frCitation": "78 FR 41991",
+    "docketNumbers": [
+      "PHMSA-2013-0136"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators of gas and hazardous liquid pipelines to communicate the potential for damage to pipeline facilities caused by severe flooding. This advisory includes actions that operators should consider taking to ensure the integrity of pipelines in case of flooding.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.613",
+      "192.619",
+      "195.55",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2013-07-12/pdf/2013-16754.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2013/07/12/2013-16754/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-flooding"
+  },
+  {
+    "documentNumber": "2013-01958",
+    "adbNumber": "ADB-2013-01",
+    "title": "Pipeline Safety: Accident and Incident Notification Time Limit",
+    "date": "2013-01-30",
+    "frCitation": "78 FR 6402",
+    "docketNumbers": [
+      "PHMSA-2013-0015"
+    ],
+    "summary": "Owners and operators of gas and hazardous liquid pipeline systems and liquefied natural gas (LNG) facilities are already required to provide telephonic reports of pipeline incidents and accidents to the National Response Center (NRC) promptly, accurately, and fully communicate the estimated extent of the damages. PHMSA is issuing this advisory bulletin to notify the owners and operators that, as required by the Pipeline Safety, Regulatory Certainty, and Job Creation Act of 2011, the agency will issue a proposed rule to revise telephonic reporting regulations to establish specific time limits for telephonic or electronic notice of accidents and incidents involving pipeline facilities to the NRC.",
+    "cfrParts": [
+      191,
+      195
+    ],
+    "cfrSections": [
+      "191.5",
+      "195.52"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2013-01-30/pdf/2013-01958.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2013/01/30/2013-01958/pipeline-safety-accident-and-incident-notification-time-limit"
+  },
+  {
+    "documentNumber": "2012-30770",
+    "adbNumber": "ADB-2012-11",
+    "title": "Pipeline Safety: Reporting of Exceedances of Maximum Allowable Operating Pressure",
+    "date": "2012-12-21",
+    "frCitation": "77 FR 75699",
+    "docketNumbers": [
+      "PHMSA-2012-0308"
+    ],
+    "summary": "PHMSA is issuing this Advisory Bulletin to inform owners and operators of gas transmission pipelines that if the pipeline pressure exceeds maximum allowable operating pressure (MAOP) plus the build-up allowed for operation of pressure-limiting or control devices, the owner or operator must report the exceedance to PHMSA on or before the fifth day following the date on which the exceedance occurs. If the pipeline is subject to the regulatory authority of one of PHMSA's State Pipeline Safety Partners, the exceedance must also be reported to the applicable state agency.",
+    "cfrParts": [
+      191
+    ],
+    "cfrSections": [
+      "191.23",
+      "191.25"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-12-21/pdf/2012-30770.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/12/21/2012-30770/pipeline-safety-reporting-of-exceedances-of-maximum-allowable-operating-pressure"
+  },
+  {
+    "documentNumber": "2012-29362",
+    "adbNumber": "ADB-2012-10",
+    "title": "Pipeline Safety: Using Meaningful Metrics in Conducting Integrity Management Program Evaluations",
+    "date": "2012-12-05",
+    "frCitation": "77 FR 72435",
+    "docketNumbers": [
+      "PHMSA-2012-0279"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind operators of gas transmission and hazardous liquid pipeline facilities of their responsibilities, under Federal integrity management regulations, to perform evaluations of their integrity management programs using meaningful performance metrics.",
+    "cfrParts": [
+      191,
+      192,
+      195
+    ],
+    "cfrSections": [
+      "191.17",
+      "192.7",
+      "192.907",
+      "192.911",
+      "192.925",
+      "192.945",
+      "192.947",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-12-05/pdf/2012-29362.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/12/05/2012-29362/pipeline-safety-using-meaningful-metrics-in-conducting-integrity-management-program-evaluations"
+  },
+  {
+    "documentNumber": "2012-24975",
+    "adbNumber": "ADB-2012-09",
+    "title": "Pipeline Safety: Communication During Emergency Situations",
+    "date": "2012-10-11",
+    "frCitation": "77 FR 61826",
+    "docketNumbers": [
+      "PHMSA-2012-0201"
+    ],
+    "summary": "PHMSA is issuing this Advisory Bulletin to remind operators of gas, hazardous liquid, and liquefied natural gas pipeline facilities that operators should immediately and directly notify the Public Safety Access Point (PSAP) that serves the communities and jurisdictions in which those pipelines are located when there are indications of a pipeline facility emergency. Furthermore, operators should have the ability to immediately contact PSAP(s) along their pipeline routes if there is an indication of a pipeline facility emergency to determine if the PSAP has information which may help the operator confirm an emergency or to provide assistance and information to public safety personnel who may be responding to the event.",
+    "cfrParts": [
+      192,
+      193,
+      195
+    ],
+    "cfrSections": [
+      "192.605",
+      "192.615",
+      "192.616",
+      "193.2509",
+      "195.402",
+      "195.440"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-10-11/pdf/2012-24975.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/10/11/2012-24975/pipeline-safety-communication-during-emergency-situations",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2012-24975"
+  },
+  {
+    "documentNumber": "2012-18571",
+    "adbNumber": "ADB-2012-08",
+    "title": "Pipeline Safety: Inspection and Protection of Pipeline Facilities After Railway Accidents",
+    "date": "2012-07-31",
+    "frCitation": "77 FR 45417",
+    "docketNumbers": [
+      "PHMSA-2012-0176"
+    ],
+    "summary": "PHMSA is issuing an advisory bulletin to alert all pipeline owners and operators of the circumstances of the Cherry Valley, Illinois derailment and remind them of the importance of assuring that pipeline facilities have not been damaged either during a railroad accident or other event occurring in the right-of-way. Further, the advisory bulletin reminds pipeline owners and operators of the importance of providing pertinent information to rail operators and emergency response officials during an incident. This information should include the presence, depth and location of the pipelines so that the movement of heavy equipment and debris on the right-of-way does not damage or rupture the pipeline or otherwise pose a hazard to people working in, and around, the accident location. The advisory also encourages pipeline owners and operators to inform rail operators and emergency response officials of the benefits of using the 811 \"Call Before You Dig\" program to identify and notify underground utilities that an incident has occurred in the vicinity of their buried facilities.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-07-31/pdf/2012-18571.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/07/31/2012-18571/pipeline-safety-inspection-and-protection-of-pipeline-facilities-after-railway-accidents"
+  },
+  {
+    "documentNumber": "2012-14089",
+    "adbNumber": "ADB-2012-07",
+    "title": "Pipeline Safety: Mechanical Fitting Failure Reports",
+    "date": "2012-06-11",
+    "frCitation": "77 FR 34457",
+    "docketNumbers": [
+      "PHMSA-2012-0079"
+    ],
+    "summary": "This notice provides clarification to owners and operators of gas distribution pipeline facilities when completing the Mechanical Fitting Failure Report Form, PHMSA F 7100.1-2. Initial reviews of reports submitted for calendar year 2011 failures have identified a need for PHMSA to issue this notice to provide operators with additional guidance for reporting the apparent cause. PHMSA has also enhanced the online submittal process and plans to implement further improvements.",
+    "cfrParts": [
+      190,
+      192,
+      199
+    ],
+    "cfrSections": [
+      "192.1001",
+      "192.1009"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-06-11/pdf/2012-14089.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/06/11/2012-14089/pipeline-safety-mechanical-fitting-failure-reports"
+  },
+  {
+    "documentNumber": "2012-10866",
+    "adbNumber": "ADB-2012-06",
+    "title": "Pipeline Safety: Verification of Records",
+    "date": "2012-05-07",
+    "frCitation": "77 FR 26822",
+    "docketNumbers": [
+      "PHMSA-2012-0068"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind operators of gas and hazardous liquid pipeline facilities to verify their records relating to operating specifications for maximum allowable operating pressure (MAOP) required by 49 CFR 192.517 and maximum operating pressure (MOP) required by 49 CFR 195.310. This Advisory Bulletin informs gas operators of anticipated changes in annual reporting requirements to document the confirmation of MAOP, how they will be required to report total mileage and mileage with adequate records, when they must report, and what PHMSA considers an adequate record. In addition, this Advisory Bulletin informs hazardous liquid operators of adequate records for the confirmation of MOP.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.517",
+      "192.607",
+      "192.619",
+      "192.620",
+      "195.310",
+      "195.406"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-05-07/pdf/2012-10866.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/05/07/2012-10866/pipeline-safety-verification-of-records"
+  },
+  {
+    "documentNumber": "2012-7080",
+    "adbNumber": "ADB-2012-05",
+    "title": "Pipeline Safety: Cast Iron Pipe (Supplementary Advisory Bulletin)",
+    "date": "2012-03-23",
+    "frCitation": "77 FR 17119",
+    "docketNumbers": [
+      "PHMSA-2012-0039"
+    ],
+    "summary": "PHMSA is issuing an advisory bulletin to owners and operators of natural gas cast iron distribution pipelines and state pipeline safety representatives. Recent deadly explosions in Philadelphia and Allentown, Pennsylvania involving cast iron pipelines installed in 1942 and 1928, respectively, gained national attention and highlight the need for continued safety improvements to aging gas pipeline systems. This bulletin is an update of two prior Alert Notices (ALN-91-02; October 11, 1991 and ALN-92-02; June 26, 1992) covering the continued use of cast iron pipe in natural gas distribution pipeline systems. This advisory bulletin reiterates two prior Alert Notices which remain relevant, urges owners and operators to conduct a comprehensive review of their cast iron distribution pipelines and replacement programs and accelerate pipeline repair, rehabilitation and replacement of high-risk pipelines, requests state agencies to consider enhancements to cast iron replacement plans and programs, and alerts owners and operators of the pipeline safety requirements for the investigation of failures. In addition, the latest survey and reporting requirements of cast iron pipelines required by the Pipeline Safety, Regulatory Certainty, and Job Creation Act of 2011 are included for information.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.613",
+      "192.617"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-03-23/pdf/2012-7080.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/03/23/2012-7080/pipeline-safety-cast-iron-pipe-supplementary-advisory-bulletin"
+  },
+  {
+    "documentNumber": "2012-6860",
+    "adbNumber": "ADB-2012-04",
+    "title": "Pipeline Safety: Implementation of the National Registry of Pipeline and Liquefied Natural Gas Operators",
+    "date": "2012-03-21",
+    "frCitation": "77 FR 16471",
+    "docketNumbers": [
+      "PHMSA-2012-0001"
+    ],
+    "summary": "This notice advises owners and operators of pipeline facilities of PHMSA's plan for implementing the national registry of pipeline and liquefied natural gas operators. This notice provides updates to the information contained in a PHMSA Advisory Bulletin published on January 13, 2012 (77 FR 2126).",
+    "cfrParts": [
+      191,
+      192,
+      193,
+      195
+    ],
+    "cfrSections": [
+      "191.11",
+      "191.22",
+      "195.64"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-03-21/pdf/2012-6860.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/03/21/2012-6860/pipeline-safety-implementation-of-the-national-registry-of-pipeline-and-liquefied-natural-gas"
+  },
+  {
+    "documentNumber": "2012-5424",
+    "adbNumber": "ADB-2012-03",
+    "title": "Pipeline Safety: Notice to Operators of Driscopipe® 8000 High Density Polyethylene Pipe of the Potential for Material Degradation",
+    "date": "2012-03-06",
+    "frCitation": "77 FR 13387",
+    "docketNumbers": [
+      "PHMSA-2012-0044"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to alert operators using Driscopipe[supreg] 8000 High Density Polyethylene Pipe (Drisco8000) of the potential for material degradation. Degradation has been identified on pipe between one-half inch to two inches in diameter that was installed between 1978 and 1999 in desert-like environments in the southwestern United States. However, since root causes of the degradation have not been determined, PHMSA cannot say with certainty that this issue is isolated to these regions, operating environments, pipe sizes, or pipe installation dates. While the manufacturer has attempted to communicate with known or suspected users, PHMSA and the National Association of Pipeline Safety Representatives (NAPSR) have identified several operators currently using Drisco8000 pipe who had not received communications about the issue. PHMSA is issuing this advisory bulletin to all operators of Drisco8000 pipe in an effort to ensure they are aware of the issue, communicating with the manufacturer and their respective regulatory authorities to determine if their systems are susceptible to similar degradation, and taking measures to address it.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-03-06/pdf/2012-5424.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/03/06/2012-5424/pipeline-safety-notice-to-operators-of-driscopipe-8000-high-density-polyethylene-pipe-of-the",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2012-5424"
+  },
+  {
+    "documentNumber": "2012-4157",
+    "adbNumber": "ADB-2012-02",
+    "title": "Pipeline Safety: Post Accident Drug and Alcohol Testing",
+    "date": "2012-02-23",
+    "frCitation": "77 FR 10666",
+    "docketNumbers": [
+      "PHMSA-2011-0335"
+    ],
+    "summary": "PHMSA regulations in Part 199 require pipeline operators and operators of Liquefied Natural Gas (LNG) facilities to conduct post- accident drug and alcohol tests of covered employees. Within the mandated timelines after a reportable pipeline accident or incident, operators must drug and alcohol test each covered employee whose performance either contributed to the accident or cannot be completely discounted as a contributing factor to the accident or incident. Operators must make the determination of employee contribution to the accident or incident promptly to meet the timelines for testing required by the regulations. This was further emphasized by the National Transportation Safety Board (NTSB) in its report of the September 9, 2010, incident in San Bruno, California.",
+    "cfrParts": [
+      191,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "199.103",
+      "199.105",
+      "199.215",
+      "199.221",
+      "199.223",
+      "199.225",
+      "199.233"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-02-23/pdf/2012-4157.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/02/23/2012-4157/pipeline-safety-post-accident-drug-and-alcohol-testing"
+  },
+  {
+    "documentNumber": "2012-618",
+    "adbNumber": "ADB-2012-01",
+    "title": "Pipeline Safety: Implementation of the National Registry of Pipeline and Liquefied Natural Gas Operators",
+    "date": "2012-01-13",
+    "frCitation": "77 FR 2126",
+    "docketNumbers": [
+      "PHMSA-2012-0001"
+    ],
+    "summary": "This notice advises owners and operators of pipeline facilities of PHMSA's plan regarding the implementation of the national registry of pipeline and liquefied natural gas operators.",
+    "cfrParts": [
+      191,
+      195
+    ],
+    "cfrSections": [
+      "191.22",
+      "195.2",
+      "195.64"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2012-01-13/pdf/2012-618.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2012/01/13/2012-618/pipeline-safety-implementation-of-the-national-registry-of-pipeline-and-liquefied-natural-gas"
+  },
+  {
+    "documentNumber": "2011-22343",
+    "adbNumber": "ADB-11-05",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by the Passage of Hurricanes",
+    "date": "2011-09-01",
+    "frCitation": "76 FR 54531",
+    "docketNumbers": [
+      "PHMSA-2011-0183"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to remind owners and operators of gas and hazardous liquid pipelines of the potential for damage to pipeline facilities caused by the passage of Hurricanes.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.612",
+      "192.613",
+      "192.619",
+      "195.401",
+      "195.413",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2011-09-01/pdf/2011-22343.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2011/09/01/2011-22343/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-the-passage-of-hurricanes",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2011-22343"
+  },
+  {
+    "documentNumber": "2011-19029",
+    "adbNumber": "ADB-11-04",
+    "title": "Pipeline Safety: Potential for Damage to Pipeline Facilities Caused by Flooding",
+    "date": "2011-07-27",
+    "frCitation": "76 FR 44985",
+    "docketNumbers": [
+      "PHMSA-2011-0177"
+    ],
+    "summary": "PHMSA is issuing this advisory bulletin to all owners and operators of gas and hazardous liquid pipelines to communicate the potential for damage to pipeline facilities caused by severe flooding. This advisory includes actions that operators should consider taking to ensure the integrity of pipelines in case of flooding.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.23",
+      "192.613",
+      "192.619",
+      "195.55",
+      "195.401",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2011-07-27/pdf/2011-19029.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2011/07/27/2011-19029/pipeline-safety-potential-for-damage-to-pipeline-facilities-caused-by-flooding"
+  },
+  {
+    "documentNumber": "2011-11954",
+    "adbNumber": "ADB-11-03",
+    "title": "Pipeline Safety: National Pipeline Mapping System Data Submissions and Submission Dates for Gas Transmission and Gathering Systems and Liquefied Natural Gas Annual Reports",
+    "date": "2011-05-17",
+    "frCitation": "76 FR 28326",
+    "docketNumbers": [
+      "PHMSA-2011-0121"
+    ],
+    "summary": "This document advises owners and operators of gas transmission and gathering systems and Liquefied Natural Gas (LNG) facilities that they have until August 15, 2011, to submit their Calendar Year 2010 Annual Reports. This document also provides guidance for Calendar Year 2010 National Pipeline Mapping System (NPMS) submissions.",
+    "cfrParts": [
+      190,
+      191,
+      192,
+      193,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "191.15",
+      "191.17",
+      "195.49"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2011-05-17/pdf/2011-11954.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2011/05/17/2011-11954/pipeline-safety-national-pipeline-mapping-system-data-submissions-and-submission-dates-for-gas"
+  },
+  {
+    "documentNumber": "2011-2837",
+    "adbNumber": "ADB-11-02",
+    "title": "Pipeline Safety: Dangers of Abnormal Snow and Ice Build-Up on Gas Distribution Systems",
+    "date": "2011-02-09",
+    "frCitation": "76 FR 7238",
+    "docketNumbers": [
+      "PHMSA-2011-0028"
+    ],
+    "summary": "This advisory bulletin advises owners and operators of petroleum gas and natural gas facilities of the need to take the appropriate steps to prevent damage to pipeline facilities from accumulated snow or ice. Past events on natural gas distribution system facilities appear to have been related to either the stress of snow and ice or the malfunction of pressure control equipment due to ice blockage of pressure control equipment vents. This advisory reminds owners and operators of the need to take precautionary actions to prevent adverse events.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2011-02-09/pdf/2011-2837.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2011/02/09/2011-2837/pipeline-safety-dangers-of-abnormal-snow-and-ice-build-up-on-gas-distribution-systems",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2011-2837"
+  },
+  {
+    "documentNumber": "2011-208",
+    "adbNumber": "ADB-11-01",
+    "title": "Pipeline Safety: Establishing Maximum Allowable Operating Pressure or Maximum Operating Pressure Using Record Evidence, and Integrity Management Risk Identification, Assessment, Prevention, and Mitigation",
+    "date": "2011-01-10",
+    "frCitation": "76 FR 1504",
+    "docketNumbers": [
+      "PHMSA-2010-0381"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind operators of gas and hazardous liquid pipeline facilities of their responsibilities, under Federal integrity management (IM) regulations, to perform detailed threat and risk analyses that integrate accurate data and information from their entire pipeline system, especially when calculating Maximum Allowable Operating Pressure (MAOP) or Maximum Operating Pressure (MOP), and to utilize these risk analyses in the identification of appropriate assessment methods, and preventive and mitigative measures.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.619",
+      "192.911",
+      "192.917",
+      "192.919",
+      "192.921",
+      "192.935",
+      "195.302",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2011-01-10/pdf/2011-208.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2011/01/10/2011-208/pipeline-safety-establishing-maximum-allowable-operating-pressure-or-maximum-operating-pressure"
+  },
+  {
+    "documentNumber": "2010-27774",
+    "adbNumber": "ADB-10-08",
+    "title": "Pipeline Safety: Emergency Preparedness Communications",
+    "date": "2010-11-03",
+    "frCitation": "75 FR 67807",
+    "docketNumbers": [
+      "PHMSA-2010-0307"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind operators of gas and hazardous liquid pipeline facilities that they must make their pipeline emergency response plans available to local emergency response officials. PHMSA recommends that operators provide their emergency response plans to officials through their required liaison and public awareness activities. PHMSA intends to evaluate the extent to which operators have provided their emergency plans to local emergency officials when PHMSA performs future inspections for compliance with liaison and public awareness code requirements.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.605",
+      "192.615",
+      "192.616",
+      "195.402",
+      "195.440"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-11-03/pdf/2010-27774.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/11/03/2010-27774/pipeline-safety-emergency-preparedness-communications"
+  },
+  {
+    "documentNumber": "2010-21588",
+    "adbNumber": "ADB-10-07",
+    "title": "Liquefied Natural Gas Facilities: Obtaining Approval of Alternative Vapor-Gas Dispersion Models",
+    "date": "2010-08-31",
+    "frCitation": "75 FR 53371",
+    "docketNumbers": [
+      "PHMSA-2010-0226"
+    ],
+    "summary": "This advisory bulletin provides guidance on the requirements for obtaining approval of alternative vapor-gas dispersion models under Subpart B of 49 CFR part 193.",
+    "cfrParts": [
+      193
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-08-31/pdf/2010-21588.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/08/31/2010-21588/liquefied-natural-gas-facilities-obtaining-approval-of-alternative-vapor-gas-dispersion-models"
+  },
+  {
+    "documentNumber": "2010-18947",
+    "adbNumber": "ADB-10-06",
+    "title": "Pipeline Safety: Personal Electronic Device Related Distractions",
+    "date": "2010-08-03",
+    "frCitation": "75 FR 45696",
+    "docketNumbers": [
+      "PHMSA-2010-0194"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to remind owners and operators of natural gas and hazardous liquid pipeline facilities of the risks associated with the use of personal electronic devices (PEDs) by individuals performing operations and maintenance activities on a pipeline facility.",
+    "cfrParts": [
+      190,
+      192,
+      193,
+      195,
+      199
+    ],
+    "cfrSections": [
+      "192.605",
+      "192.805",
+      "193.2503",
+      "193.2707",
+      "195.402",
+      "195.505"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-08-03/pdf/2010-18947.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/08/03/2010-18947/pipeline-safety-personal-electronic-device-related-distractions"
+  },
+  {
+    "documentNumber": "2010-15682",
+    "adbNumber": "ADB-10-05",
+    "title": "Pipeline Safety: Updating Facility Response Plans in Light of the Deepwater Horizon Oil Spill",
+    "date": "2010-06-28",
+    "frCitation": "75 FR 36773",
+    "docketNumbers": [
+      "PHMSA-2010-0175"
+    ],
+    "summary": "PHMSA is issuing an Advisory Bulletin to operators of hazardous liquid pipeline facilities required to prepare and submit an oil spill response plan under 49 CFR part 194. In light of the Deepwater Horizon oil spill in the Gulf of Mexico, which has resulted in the relocation of oil spill response resources to address the oil spill, PHMSA is reminding operators of their responsibilities to review and update their oil spill response plans and to comply with other emergency response requirements to ensure the necessary response to a worst case discharge from their pipeline facility.",
+    "cfrParts": [
+      194,
+      195
+    ],
+    "cfrSections": [
+      "194.121",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-06-28/pdf/2010-15682.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/06/28/2010-15682/pipeline-safety-updating-facility-response-plans-in-light-of-the-deepwater-horizon-oil-spill"
+  },
+  {
+    "documentNumber": "2010-10018",
+    "adbNumber": "ADB-10-04",
+    "title": "Pipeline Safety: Implementation of Electronic Filing for Recently Revised Incident/Accident Report Forms for Distribution Systems, Gas Transmission and Gathering Systems, and Hazardous Liquid Systems",
+    "date": "2010-04-29",
+    "frCitation": "75 FR 22678",
+    "docketNumbers": [
+      "PHMSA-2008-0211"
+    ],
+    "summary": "This notice advises owners and operators of gas pipeline facilities and hazardous liquid pipeline facilities that the new incident/accident report forms for their pipeline systems are now available for electronic filing.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.50"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-04-29/pdf/2010-10018.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/04/29/2010-10018/pipeline-safety-implementation-of-electronic-filing-for-recently-revised-incidentaccident-report"
+  },
+  {
+    "documentNumber": "2010-6528",
+    "adbNumber": "ADB-10-03",
+    "title": "Pipeline Safety: Girth Weld Quality Issues Due to Improper Transitioning, Misalignment, and Welding Practices of Large Diameter Line Pipe",
+    "date": "2010-03-24",
+    "frCitation": "75 FR 14243",
+    "docketNumbers": [
+      "PHMSA-2010-0078"
+    ],
+    "summary": "PHMSA is issuing an advisory bulletin to notify owners and operators of recently constructed large diameter natural gas pipeline and hazardous liquid pipeline systems of the potential for girth weld failures due to welding quality issues. Misalignment during welding of large diameter line pipe may cause in-service leaks and ruptures at pressures well below 72 percent specified minimum yield strength (SMYS). PHMSA has reviewed several recent projects constructed in 2008 and 2009 with 20-inch or greater diameter, grade X70 and higher line pipe. Metallurgical testing results of failed girth welds in pipe wall thickness transitions have found pipe segments with line pipe weld misalignment, improper bevel and wall thickness transitions, and other improper welding practices that occurred during construction. A number of the failures were located in pipeline segments with concentrated external loading due to support and backfill issues. Owners and operators of recently constructed large diameter pipelines should evaluate these lines for potential girth weld failures due to misalignment and other issues by reviewing construction and operating records and conducting engineering reviews as necessary.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.7",
+      "192.53",
+      "192.55",
+      "192.143",
+      "192.144",
+      "192.149",
+      "192.241",
+      "192.243",
+      "192.245",
+      "192.317",
+      "192.319",
+      "195.3",
+      "195.101",
+      "195.110",
+      "195.112",
+      "195.118",
+      "195.228",
+      "195.230",
+      "195.234",
+      "195.246",
+      "195.252"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-03-24/pdf/2010-6528.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/03/24/2010-6528/pipeline-safety-girth-weld-quality-issues-due-to-improper-transitioning-misalignment-and-welding",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/2010-6528"
+  },
+  {
+    "documentNumber": "2010-2240",
+    "adbNumber": "ADB-2010-01",
+    "title": "Pipeline Safety: Implementation of Revised Incident/Accident Report Forms for Distribution Systems, Gas Transmission and Gathering Systems, and Hazardous Liquid Systems",
+    "date": "2010-02-03",
+    "frCitation": "75 FR 5640",
+    "docketNumbers": [
+      "PHMSA-2008-0211"
+    ],
+    "summary": "This notice advises owners and operators of gas pipeline facilities and hazardous liquid pipeline facilities that the incident/ accident report forms for their pipeline systems were recently revised and should be used for all incidents and accidents occurring on or after January 1, 2010.",
+    "cfrParts": [
+      191,
+      195
+    ],
+    "cfrSections": [
+      "191.1",
+      "191.3",
+      "191.27",
+      "195.48",
+      "195.50",
+      "195.63"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-02-03/pdf/2010-2240.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/02/03/2010-2240/pipeline-safety-implementation-of-revised-incidentaccident-report-forms-for-distribution-systems-gas"
+  },
+  {
+    "documentNumber": "2010-1497",
+    "adbNumber": "ADB-10-01",
+    "title": "Pipeline Safety: Leak Detection on Hazardous Liquid Pipelines",
+    "date": "2010-01-26",
+    "frCitation": "75 FR 4134",
+    "docketNumbers": [
+      "PHMSA-2009-0421"
+    ],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) is issuing this Advisory Bulletin to advise and remind hazardous liquid pipeline operators of the importance of prompt and effective leak detection capability in protecting public safety and the environment.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.444"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-01-26/pdf/2010-1497.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/01/26/2010-1497/pipeline-safety-leak-detection-on-hazardous-liquid-pipelines"
+  },
+  {
+    "documentNumber": "2010-867",
+    "adbNumber": "ADB-09-04",
+    "title": "Pipeline Safety: Reporting Drug and Alcohol Test Results for Contractors and Multiple Operator Identification Numbers",
+    "date": "2010-01-19",
+    "frCitation": "75 FR 2926",
+    "docketNumbers": [
+      "PHMSA-2009-0408"
+    ],
+    "summary": "This notice advises operators of gas, hazardous liquid, and carbon dioxide pipelines and liquefied natural gas facilities that the Pipeline and Hazardous Materials Safety Administration (PHMSA), Office of Pipeline Safety (OPS), is modifying the Drug & Alcohol Management Information System (DAMIS) to allow the reporting of contractor data without duplication and will begin collecting annual drug and alcohol testing data for contractor employees with Management Information System (MIS) reports due March 15, 2010. The collection of contractor MIS reports will provide data for the entire pipeline industry to calculate the required minimum annual percent rate for random drug testing. Operators will also identify all OPS issued operator identification numbers (OpID) covered by a MIS report of operator employees.",
+    "cfrParts": [
+      192,
+      193,
+      199
+    ],
+    "cfrSections": [
+      "199.3"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2010-01-19/pdf/2010-867.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2010/01/19/2010-867/pipeline-safety-reporting-drug-and-alcohol-test-results-for-contractors-and-multiple-operator"
+  },
+  {
+    "documentNumber": "E9-29073",
+    "adbNumber": "ADB-09-03",
+    "title": "Pipeline Safety: Operator Qualification (OQ) Program Modifications",
+    "date": "2009-12-07",
+    "frCitation": "74 FR 64123",
+    "docketNumbers": [
+      "PHMSA-2009-0349"
+    ],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) is issuing this Advisory Bulletin to inform pipeline operators about the standardized notification process for operator qualification (OQ) plan transmittal from the operator to PHMSA. This Advisory Bulletin also informs operators about the addition to PHMSA's glossary of definitions of the terms \"Observation of on-the-job performance\" as applicable to determining employee qualification and \"Significant\" as applicable to OQ program modifications requiring notification. Finally, it makes other miscellaneous clarifications to assist operators in complying with OQ program requirements.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.605",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2009-12-07/pdf/E9-29073.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2009/12/07/E9-29073/pipeline-safety-operator-qualification-oq-program-modifications"
+  },
+  {
+    "documentNumber": "E9-23527",
+    "adbNumber": "ADB-09-02",
+    "title": "Pipeline Safety: Weldable Compression Coupling Installation",
+    "date": "2009-09-30",
+    "frCitation": "74 FR 50272",
+    "docketNumbers": [
+      "PHMSA-2009-0158"
+    ],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) reminds pipeline owners and operators of the importance of installing weldable compression couplings in accordance with manufacturer procedures and following appropriate safety and start-up procedures. The failure to install weldable compression couplings correctly, or the failure to implement and follow appropriate safety and start-up procedures, could result in a catastrophic pipeline failure. PHMSA strongly urges operators to review, and incorporate where appropriate into operators' written procedures, the manufacturer's installation procedures and take any other necessary safety measures for safe and reliable operation of pipeline systems.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2009-09-30/pdf/E9-23527.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2009/09/30/E9-23527/pipeline-safety-weldable-compression-coupling-installation"
+  },
+  {
+    "documentNumber": "E9-11815",
+    "adbNumber": "ADB-09-01",
+    "title": "Pipeline Safety: Potential Low and Variable Yield and Tensile Strength and Chemical Composition Properties in High Strength Line Pipe",
+    "date": "2009-05-21",
+    "frCitation": "74 FR 23930",
+    "docketNumbers": [
+      "PHMSA-2009-0148"
+    ],
+    "summary": "PHMSA is issuing an advisory bulletin to owners and operators of natural gas pipeline and hazardous liquid pipeline systems. This bulletin advises pipeline system owners and operators of the potential for high grade line pipe installed on projects to exhibit inconsistent chemical and mechanical properties. Yield strength and tensile strength properties that do not meet the line pipe specification minimums have been reported. This advisory bulletin pertains to microalloyed high strength line pipe grades, generally Grade X-70 and above. PHMSA recently reviewed metallurgical testing results from several recent projects indicating pipe joints produced from plate or coil from the same heat may exhibit variable chemical and mechanical properties by as much as 15% lower than the strength values specified by the pipe manufacturer.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.7",
+      "192.55",
+      "192.105",
+      "195.3",
+      "195.106",
+      "195.112"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2009-05-21/pdf/E9-11815.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2009/05/21/E9-11815/pipeline-safety-potential-low-and-variable-yield-and-tensile-strength-and-chemical-composition"
+  },
+  {
+    "documentNumber": "E8-27869",
+    "adbNumber": "ADB-08-08",
+    "title": "Pipeline Safety: Proper Identification of Internal Corrosion Risk",
+    "date": "2008-11-24",
+    "frCitation": "73 FR 71089",
+    "docketNumbers": [
+      "PHMSA-2008-0300"
+    ],
+    "summary": "This advisory bulletin reminds operators of their responsibilities under 49 CFR 195.579(a) and 49 CFR 195.589(c) with respect to the identification of circumstances under which the potential for internal corrosion must be investigated.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.579",
+      "195.589"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-11-24/pdf/E8-27869.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/11/24/E8-27869/pipeline-safety-proper-identification-of-internal-corrosion-risk",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/E8-27869"
+  },
+  {
+    "documentNumber": "E8-17532",
+    "adbNumber": "ADB-08-07",
+    "title": "Pipeline Safety: National Pipeline Mapping System",
+    "date": "2008-07-31",
+    "frCitation": "73 FR 44800",
+    "docketNumbers": [
+      "PHMSA-RSPA-1997-2426"
+    ],
+    "summary": "This document advises gas transmission pipeline operators, hazardous liquid pipeline operators, and Liquefied Natural Gas (LNG) plant operators of voluntary changes pertaining to submittal dates and Operator ID numbers for National Pipeline Mapping System (NPMS) submissions.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-07-31/pdf/E8-17532.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/07/31/E8-17532/pipeline-safety-national-pipeline-mapping-system"
+  },
+  {
+    "documentNumber": "E8-14953",
+    "adbNumber": "ADB-08-06",
+    "title": "Pipeline Safety: Dynamic Riser Inspection, Maintenance, and Monitoring Records on Offshore Floating Facilities.",
+    "date": "2008-07-02",
+    "frCitation": "73 FR 38024",
+    "docketNumbers": [
+      "PHMSA-2008-0162"
+    ],
+    "summary": "To remind owners and operators of the importance of retaining inspection, maintenance, and monitoring records for dynamic risers located on offshore floating facilities.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-07-02/pdf/E8-14953.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/07/02/E8-14953/pipeline-safety-dynamic-riser-inspection-maintenance-and-monitoring-records-on-offshore-floating",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/E8-14953"
+  },
+  {
+    "documentNumber": "E8-14137",
+    "adbNumber": "ADB-08-05",
+    "title": "Pipeline Safety: Notice to Hazardous Liquid Pipeline Operators of Request for Voluntary Advance Notification of Intent To Transport Biofuels",
+    "date": "2008-06-25",
+    "frCitation": "73 FR 36164",
+    "docketNumbers": [
+      "PHMSA-RSPA-2004-19856"
+    ],
+    "summary": "PHMSA is requesting that any hazardous liquid pipeline operator intending to transport ethanol, ethanol-gasoline blends, or other biofuels by pipeline voluntarily provide us with advance notice of their intent to transport these fuels to facilitate cooperation in achieving safety. We request that any operator intending to field test transportation of biofuels by pipeline notify PHMSA of such testing in advance so that PHMSA can work with the operator to address any safety concerns that arise. PHMSA will be interested in discussing the steps the operator will take to ensure safety during the test and informing the local emergency response officials about the product being transported.",
+    "cfrParts": [
+      194,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-06-25/pdf/E8-14137.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/06/25/E8-14137/pipeline-safety-notice-to-hazardous-liquid-pipeline-operators-of-request-for-voluntary-advance"
+  },
+  {
+    "documentNumber": "E8-12566",
+    "adbNumber": "ADB-08-04",
+    "title": "Pipeline Safety: Installation of Excess Flow Valves into Gas Service Lines",
+    "date": "2008-06-05",
+    "frCitation": "73 FR 32077",
+    "docketNumbers": [
+      "PHMSA-RSPA-2004-19854"
+    ],
+    "summary": "This document advises operators of gas distribution pipeline systems of a statutory requirement for installation of excess flow valves in certain gas service lines.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.381"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-06-05/pdf/E8-12566.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/06/05/E8-12566/pipeline-safety-installation-of-excess-flow-valves-into-gas-service-lines"
+  },
+  {
+    "documentNumber": "E8-10627",
+    "adbNumber": "ADB-08-01",
+    "title": "Pipeline Safety: Notice to Operators of Gas Transmission Pipelines on the Regulatory Status of Direct Sales Pipelines",
+    "date": "2008-05-13",
+    "frCitation": "73 FR 27607",
+    "docketNumbers": [
+      "PHMSA-RSPA-2004-19856"
+    ],
+    "summary": "PHMSA advises gas transmission pipeline operators that the Pipeline Inspection, Protection, Enforcement, and Safety Act of 2006 eliminated the former exception of direct sales natural gas pipelines from the definition of an interstate gas pipeline facility. As a result, direct sales gas transmission pipelines subject to the jurisdiction of the Federal Energy Regulatory Commission (FERC) formerly considered to be intrastate pipelines for purposes of the pipeline safety laws are now defined as interstate pipelines. As interstate pipelines, direct sales pipelines are subject to the applicable Federal pipeline safety regulations and PHMSA is responsible for regulatory oversight and enforcement. In some cases, inspections of these pipelines may continue to be conducted by a State pipeline safety agency acting as PHMSA's representative.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-05-13/pdf/E8-10627.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/05/13/E8-10627/pipeline-safety-notice-to-operators-of-gas-transmission-pipelines-on-the-regulatory-status-of-direct"
+  },
+  {
+    "documentNumber": "08-999",
+    "adbNumber": "ADB-08-03",
+    "title": "Pipeline Safety: Dangers of Abnormal Snow and Ice Build-Up on Gas Distribution Systems",
+    "date": "2008-03-10",
+    "frCitation": "73 FR 12796",
+    "docketNumbers": [
+      "PHMSA-RSPA-2004-19856"
+    ],
+    "summary": "Recent events on natural gas distribution system facilities appear to be related to either the stress of snow and ice or malfunction of pressure control equipment due to ice blockage of pressure control equipment vents by ice. This advisory bulletin advises owners and operators of gas pipelines of the need to take steps to prevent damage to pipeline facilities from accumulated snow or ice.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-03-10/pdf/08-999.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/03/10/08-999/pipeline-safety-dangers-of-abnormal-snow-and-ice-build-up-on-gas-distribution-systems"
+  },
+  {
+    "documentNumber": "E8-4155",
+    "adbNumber": "ADB-08-02",
+    "title": "Pipeline Safety: Issues Related to Mechanical Couplings Used in Natural Gas Distribution Systems",
+    "date": "2008-03-04",
+    "frCitation": "73 FR 11695",
+    "docketNumbers": [
+      "PHMSA-RSPA-2004-19856"
+    ],
+    "summary": "Recent events concerning failures of mechanical couplings and related appurtenances have raised concerns about safety in natural gas distribution systems. This notice updates information provided in Advisory Bulletin ADB-86-02 and advises owners and operators of gas pipelines to consider the potential failure modes for mechanical couplings used for joining and pressure sealing two pipes together. Failures can occur when there is inadequate restraint for the potential stresses on the two pipes, when the couplings are incorrectly installed or supported, or when the coupling components such as elastomers degrade over time. In addition, inadequate leak surveys which fail to identify leaks requiring immediate repair can lead to more serious incidents. This notice urges operators to review their procedures for using mechanical couplings and ensure coupling design, installation procedures, leak survey procedures, and personnel qualifications meet Federal requirements. Operators should work with Federal and State pipeline safety representatives, manufacturers, and industry partners to determine how best to resolve potential issues in their respective state or region. Documented repair or replacement programs may prove beneficial to all stakeholders involved.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.283"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-03-04/pdf/E8-4155.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/03/04/E8-4155/pipeline-safety-issues-related-to-mechanical-couplings-used-in-natural-gas-distribution-systems",
+    "status": {
+      "kind": "corrected",
+      "date": "2008-03-26",
+      "documentNumber": "E8-6155",
+      "frCitation": "73 FR 16093",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2008-03-26/pdf/E8-6155.pdf",
+      "federalRegisterUrl": "https://www.federalregister.gov/documents/2008/03/26/E8-6155/pipeline-safety-issues-related-to-mechanical-couplings-used-in-natural-gas-distribution-systems",
+      "note": "Corrects the description of certain affected pipe in the March 4, 2008 bulletin."
+    }
+  },
+  {
+    "documentNumber": "07-4309",
+    "adbNumber": "ADB-07-01",
+    "title": "Pipeline Safety: Updated Notification of the Susceptibility to Premature Brittle-Like Cracking of Older Plastic Pipe",
+    "date": "2007-09-06",
+    "frCitation": "72 FR 51301",
+    "docketNumbers": [
+      "PHMSA-2004-19856"
+    ],
+    "summary": "PHMSA is issuing this updated advisory bulletin to owners and operators of natural gas pipeline distribution systems concerning the susceptibility of older plastic pipe to premature brittle-like cracking. PHMSA previously issued three advisory bulletins on this subject: Two on March 11, 1999 and one on November 26, 2002. This advisory bulletin expands on the information provided in the three prior bulletins by listing two additional pipe materials with poor performance histories relative to brittle-like cracking and by updating pipeline owners and operators on the ongoing voluntary efforts to collect and analyze data on plastic pipe performance. Owners and operators of natural gas pipeline distribution systems are encouraged to review the three previous advisory bulletins in their entirety.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2007-09-06/pdf/07-4309.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2007/09/06/07-4309/pipeline-safety-updated-notification-of-the-susceptibility-to-premature-brittle-like-cracking-of",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/07-4309",
+    "sameNumberAs": {
+      "documentNumber": "E7-7602",
+      "date": "2007-04-23"
+    }
+  },
+  {
+    "documentNumber": "E7-7602",
+    "adbNumber": "ADB-07-01",
+    "title": "Pipeline Safety: Senior Executive Signature and Certification of Integrity Management Program Performance Reports",
+    "date": "2007-04-23",
+    "frCitation": "72 FR 20175",
+    "docketNumbers": [
+      "PHMSA-04-19856"
+    ],
+    "summary": "On December 29, 2006, the Pipeline Inspection, Protection, Enforcement and Safety Act was signed into law. The law, known as the PIPES Act, includes a provision requiring the senior executive officers of pipeline operating companies to certify annual and semiannual pipeline integrity management program performance reports. This advisory provides information to assist pipeline operators with certifying future submissions of annual and semiannual pipeline integrity management program performance reports.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.945",
+      "195.49",
+      "195.58"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2007-04-23/pdf/E7-7602.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2007/04/23/E7-7602/pipeline-safety-senior-executive-signature-and-certification-of-integrity-management-program",
+    "sameNumberAs": {
+      "documentNumber": "07-4309",
+      "date": "2007-09-06"
+    }
+  },
+  {
+    "documentNumber": "E6-22323",
+    "adbNumber": "ADB-06-04",
+    "title": "Pipeline Safety: Lessons Learned From a Security Breach at a Liquefied Natural Gas Facility",
+    "date": "2006-12-28",
+    "frCitation": "71 FR 78269",
+    "docketNumbers": [
+      "PHMSA-04-19856"
+    ],
+    "summary": "This advisory reminds operators of the need for vigilance in providing security at liquefied natural gas (LNG) facilities. PHMSA's pipeline safety regulations require operators to implement security measures that deter intruders at LNG terminals, facilities, and peak- shaving plants. This Advisory Bulletin reinforces the importance of effectively implementing and thoroughly testing security procedures and systems.",
+    "cfrParts": [
+      193
+    ],
+    "cfrSections": [
+      "193.2709"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2006-12-28/pdf/E6-22323.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2006/12/28/E6-22323/pipeline-safety-lessons-learned-from-a-security-breach-at-a-liquefied-natural-gas-facility"
+  },
+  {
+    "documentNumber": "06-9354",
+    "adbNumber": "ADB-06-03",
+    "title": "Pipeline Safety: Notice to Operators of Natural Gas and Hazardous Liquid Pipelines To Accurately Locate and Mark Underground Pipelines Before Construction-Related Excavation Activities Commence Near the Pipelines",
+    "date": "2006-11-22",
+    "frCitation": "71 FR 67703",
+    "docketNumbers": [
+      "PHMSA-04-19856"
+    ],
+    "summary": "This advisory reminds and reinforces the importance of safe locating excavation practices near underground pipelines. PHMSA's pipeline safety regulations require pipeline operators to implement damage prevention programs to protect underground pipelines during construction related excavation. In addition, PHMSA recommends pipeline operators excavating in areas populated with other pipelines and utilities follow all consensus best practices and guidelines developed by the Common Ground Alliance. Recent serious incidents especially reinforce the importance of accurately locating and marking pipelines and highlight an urgent need for pipeline operators to review how they implement their damage prevention programs to prevent further accidents caused by construction related damage. This Advisory Bulletin provides guidance on how to do this.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2006-11-22/pdf/06-9354.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2006/11/22/06-9354/pipeline-safety-notice-to-operators-of-natural-gas-and-hazardous-liquid-pipelines-to-accurately",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/06-9354"
+  },
+  {
+    "documentNumber": "E6-9400",
+    "adbNumber": "ADB-06-02",
+    "title": "Pipeline Safety: Submission of Public Awareness Programs",
+    "date": "2006-06-16",
+    "frCitation": "71 FR 34998",
+    "docketNumbers": [],
+    "summary": "This document tells certain pipeline operators how to submit their written public awareness programs for review. Regulations issued in 2005 provide details about the content of the programs and establish completion dates. The 2002 amendment to the pipeline safety law requires pipeline operators to submit these programs for review and PHMSA has a clearinghouse approach for reviewing interstate and many intrastate operators. This document ensures operators know where and when to submit their programs.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.616",
+      "195.440"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2006-06-16/pdf/E6-9400.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2006/06/16/E6-9400/pipeline-safety-submission-of-public-awareness-programs"
+  },
+  {
+    "documentNumber": "06-387",
+    "adbNumber": "ADB-06-01",
+    "title": "Pipeline Safety: Notice to Operators of Natural Gas and Hazardous Liquid Pipelines To Integrate Operator Qualification Regulations into Excavation Activities",
+    "date": "2006-01-17",
+    "frCitation": "71 FR 2613",
+    "docketNumbers": [],
+    "summary": "PHMSA is issuing this advisory bulletin to pipeline operators to reinforce the need for safe excavation practices and recommend that pipeline operators integrate the Operator Qualification regulations into their marking, trenching, and backfilling operations to prevent excavation damage mishaps.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.801",
+      "195.501"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2006-01-17/pdf/06-387.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2006/01/17/06-387/pipeline-safety-notice-to-operators-of-natural-gas-and-hazardous-liquid-pipelines-to-integrate"
+  },
+  {
+    "documentNumber": "05-17652",
+    "adbNumber": "ADB-05-08",
+    "title": "Pipeline Safety Advisory: Potential for Damage to Pipeline Facilities Caused by the Passage of Hurricane Katrina",
+    "date": "2005-09-07",
+    "frCitation": "70 FR 53272",
+    "docketNumbers": [],
+    "summary": "PHMSA is issuing this advisory bulletin to owners and operators of gas and hazardous liquid pipelines to communicate the potential for damage to pipeline facilities caused by the passage of Hurricane Katrina on August 29, 2005.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-09-07/pdf/05-17652.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/09/07/05-17652/pipeline-safety-advisory-potential-for-damage-to-pipeline-facilities-caused-by-the-passage-of"
+  },
+  {
+    "documentNumber": "05-17653",
+    "adbNumber": "ADB-05-07",
+    "title": "Pipeline Safety Advisory: Potential for Damage to Natural Gas Distribution Pipeline Facilities Caused by the Passage of Hurricane Katrina",
+    "date": "2005-09-07",
+    "frCitation": "70 FR 53273",
+    "docketNumbers": [],
+    "summary": "PHMSA is issuing this advisory bulletin to owners and operators of natural gas distribution pipeline facilities to communicate the potential for damage to pipeline facilities caused by the passage of Hurricane Katrina on August 29, 2005.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-09-07/pdf/05-17653.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/09/07/05-17653/pipeline-safety-advisory-potential-for-damage-to-natural-gas-distribution-pipeline-facilities-caused"
+  },
+  {
+    "documentNumber": "05-15956",
+    "adbNumber": "ADB-05-06",
+    "title": "Pipeline Safety: Countermeasures to Prevent Human Fatigue in the Control Room",
+    "date": "2005-08-11",
+    "frCitation": "70 FR 46917",
+    "docketNumbers": [],
+    "summary": "The Pipeline and Hazardous Materials Safety Administration (PHMSA) issues this advisory bulletin to owners and operators of natural gas and hazardous liquid pipelines and liquefied natural gas facilities. The purpose of this advisory is to help operators ensure that controllers are not assigned to shift duties while fatigued, to advise pipeline operators on considerations which could cause a reduction of mental alertness or decision making ability, and to encourage safe management practices. This advisory also responds to the National Transportation Safety Board's (NTSB) Safety Recommendation P-98-30, which urges PHMSA to establish industry guidelines for pipeline controller work schedules to reduce the likelihood of accidents attributable to controller fatigue.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-08-11/pdf/05-15956.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/08/11/05-15956/pipeline-safety-countermeasures-to-prevent-human-fatigue-in-the-control-room"
+  },
+  {
+    "documentNumber": "05-15758",
+    "adbNumber": "ADB-05-05",
+    "title": "Pipeline Safety Advisory Bulletin; Inspecting and Testing Pilot-Operated Pressure Relief Valves",
+    "date": "2005-08-10",
+    "frCitation": "70 FR 46569",
+    "docketNumbers": [],
+    "summary": "This notice announces a pipeline safety advisory bulletin about pilot-operated pressure relief valves installed in hazardous liquid pipelines. The bulletin provides pipeline operators guidance on whether their inspection and test procedures are adequate to determine if these valves function properly. Malfunctioning of a pilot-operated pressure relief valve was a contributing factor in an accident involving a petroleum products pipeline in Bellingham Washington.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.262",
+      "195.428"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-08-10/pdf/05-15758.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/08/10/05-15758/pipeline-safety-advisory-bulletin-inspecting-and-testing-pilot-operated-pressure-relief-valves",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/05-15758"
+  },
+  {
+    "documentNumber": "05-15022",
+    "adbNumber": "ADB-05-04",
+    "title": "Integrity Management Notifications for Gas Transmission Lines",
+    "date": "2005-07-29",
+    "frCitation": "70 FR 43939",
+    "docketNumbers": [],
+    "summary": "Current regulations require operators to notify OPS and state pipeline safety agencies of certain events related to integrity management programs for gas transmission lines. This bulletin provides guidance on notifying OPS and state agencies and describes OPS' review of notifications. OPS expects this bulletin to improve the efficiency of the notification and review process.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.909",
+      "192.915",
+      "192.921",
+      "192.933",
+      "192.937",
+      "192.949"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-07-29/pdf/05-15022.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/07/29/05-15022/integrity-management-notifications-for-gas-transmission-lines"
+  },
+  {
+    "documentNumber": "05-10202",
+    "adbNumber": "ADB-05-03",
+    "title": "Pipeline Safety: Planning for Coordination of Emergency Response to Pipeline Emergencies",
+    "date": "2005-05-23",
+    "frCitation": "70 FR 29557",
+    "docketNumbers": [],
+    "summary": "This document alerts pipeline operators about the need to preplan for emergency response with utilities whose proximity to the pipeline may impact the response. Coordination with electric and other utilities may be critical in responding to a pipeline emergency. Preplanning would facilitate actions that may be needed for safety, such as removing sources of ignition or reducing the amount of combustible material.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.615",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-05-23/pdf/05-10202.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/05/23/05-10202/pipeline-safety-planning-for-coordination-of-emergency-response-to-pipeline-emergencies"
+  },
+  {
+    "documentNumber": "05-6729",
+    "adbNumber": "ADB-05-02",
+    "title": "Pipeline Safety: Strapping Table Calibration for Pipeline Breakout Tank Operators",
+    "date": "2005-04-06",
+    "frCitation": "70 FR 17509",
+    "docketNumbers": [],
+    "summary": "This advisory notice alerts pipeline operators of all hazardous liquid pipeline facility systems about the need to validate the accuracy of breakout tank strapping tables. Under certain circumstances, strapping table errors can potentially lead to dangerous conditions.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-04-06/pdf/05-6729.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/04/06/05-6729/pipeline-safety-strapping-table-calibration-for-pipeline-breakout-tank-operators"
+  },
+  {
+    "documentNumber": "05-1061",
+    "adbNumber": "ADB-05-01",
+    "title": "Pipeline Safety: Semi-Annual Reporting of Performance Measures for Gas Transmission Pipeline Integrity Management",
+    "date": "2005-01-21",
+    "frCitation": "70 FR 3255",
+    "docketNumbers": [],
+    "summary": "This document provides guidance to operators of gas transmission pipelines regarding semi-annual reporting of performance measures for integrity management. Operators of gas transmission pipelines subject to Subpart O, \"Pipeline Integrity Management,\" must submit four overall measures of their integrity management performance on a semi-annual basis. The first report was due August 31, 2004, and was the subject of RSPA/OPS Advisory Bulletin ADB-04-02 (69 FR 43881) which published on July 22, 2004. This document provides additional guidance for operators regarding on-line reporting that will be available for the report due in February 2005 and subsequent reports.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.945",
+      "192.951"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2005-01-21/pdf/05-1061.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2005/01/21/05-1061/pipeline-safety-semi-annual-reporting-of-performance-measures-for-gas-transmission-pipeline"
+  },
+  {
+    "documentNumber": "04-26104",
+    "adbNumber": "ADB-04-05",
+    "title": "Pipeline Safety: Operator Qualification Requirements",
+    "date": "2004-11-26",
+    "frCitation": "69 FR 69028",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (RSPA/OPS) is issuing this advisory bulletin to owners and operators of natural gas and hazardous liquid pipeline systems concerning the minimum requirements for operator qualification (OQ) programs for personnel performing covered tasks on a pipeline facility. The bulletin reminds system owners and operators that the deadline for modifying their OQ programs to comply with the additional statutory requirements in Section 13 of the Pipeline Safety Improvement Act of 2002 is December 17, 2004. The bulletin also advises system owners and operators that reviews of OQ programs conducted by RSPA/OPS inspectors after December 17, 2004, will consider whether the programs are in compliance with these additional statutory requirements, even if the relevant provisions of the pipeline safety regulations are not amended by that date.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2004-11-26/pdf/04-26104.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2004/11/26/04-26104/pipeline-safety-operator-qualification-requirements"
+  },
+  {
+    "documentNumber": "04-21829",
+    "adbNumber": "ADB-04-01",
+    "title": "Pipeline Safety: Hazards Associated With De-Watering of Pipelines",
+    "date": "2004-09-29",
+    "frCitation": "69 FR 58225",
+    "docketNumbers": [],
+    "summary": "On June 21, 2004, the Research and Special Programs Administration's Office of Pipeline Safety (RSPA/OPS) issued Advisory Bulletin ADB-04-01 to owners and operators of gas and hazardous liquid pipelines to consider the hazards associated with pipeline de-watering operations. This advisory bulletin was originally issued jointly with the Department of Labor's Occupational Safety and Health Administration (OSHA) as Safety and Health Information Bulletin SHIB 06-21-2004. Operators are strongly encouraged to follow the recommended work practices and guidelines to reduce the potential for unexpected separation of temporary de-watering pipes.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.515",
+      "195.402"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2004-09-29/pdf/04-21829.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2004/09/29/04-21829/pipeline-safety-hazards-associated-with-de-watering-of-pipelines",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/04-21829"
+  },
+  {
+    "documentNumber": "04-21382",
+    "adbNumber": "ADB-04-04",
+    "title": "Potential for Damage to Pipeline Facilities Caused by the Passage of Hurricane Ivan",
+    "date": "2004-09-23",
+    "frCitation": "69 FR 57135",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this advisory bulletin to owners and operators of gas and hazardous liquid pipelines to communicate the potential for damage to pipeline facilities caused by the passage of Hurricane Ivan on September 16, 2004.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2004-09-23/pdf/04-21382.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2004/09/23/04-21382/potential-for-damage-to-pipeline-facilities-caused-by-the-passage-of-hurricane-ivan"
+  },
+  {
+    "documentNumber": "04-18903",
+    "adbNumber": "ADB-04-03",
+    "title": "Pipeline Safety: Unauthorized Excavations and the Installation of Third-Party Data Acquisition Devices on Underground Pipeline Facilities",
+    "date": "2004-08-18",
+    "frCitation": "69 FR 51348",
+    "docketNumbers": [],
+    "summary": "RSPA/OPS is issuing this advisory bulletin to owners and operators of gas and hazardous liquid pipeline systems on the potential for unauthorized excavations and the unauthorized installation of acoustic monitoring devices or other data acquisition devices on pipeline facilities. These devices are used by entities that hope to obtain market data on hazardous liquid and gas movement within the pipelines. Recent events have disclosed that devices were physically installed on pipelines without the owners permission. Operators must control construction on pipeline right-of-ways and ensure that they are carefully monitored to keep pipelines safe. This is in line with our efforts to prevent third-party damage as reflected by our support of the Common Ground Alliance, which is a nonprofit organization dedicated to shared responsibility in damage prevention and promotion of the damage prevention Best Practices. This advisory bulletin emphasizes the need to ensure that only authorized and supervised excavations are undertaken along the nation's pipeline systems.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2004-08-18/pdf/04-18903.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2004/08/18/04-18903/pipeline-safety-unauthorized-excavations-and-the-installation-of-third-party-data-acquisition"
+  },
+  {
+    "documentNumber": "04-16642",
+    "adbNumber": "ADB-04-02",
+    "title": "Pipeline Safety: Semi-Annual Reporting of Performance Measures for Gas Transmission Pipeline Integrity Management",
+    "date": "2004-07-22",
+    "frCitation": "69 FR 43881",
+    "docketNumbers": [],
+    "summary": "This document provides guidance to operators of gas transmission pipelines regarding semi-annual reporting of performance measures for integrity management. Operators of gas transmission pipelines subject to Subpart O, \"Pipeline Integrity Management,\" must submit four overall measures of their integrity management performance on a semi-annual basis. That regulation specifies that the first such report must be submitted by August 31, 2004. This document provides additional guidance for operators regarding the first required report and on-line reporting that will be available for the initial performance measure submittals.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.945",
+      "192.951"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2004-07-22/pdf/04-16642.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2004/07/22/04-16642/pipeline-safety-semi-annual-reporting-of-performance-measures-for-gas-transmission-pipeline"
+  },
+  {
+    "documentNumber": "03-31574",
+    "adbNumber": "ADB-03-09",
+    "title": "Pipeline Safety: Potential Service Disruptions in Supervisory Control and Data Acquisition Systems",
+    "date": "2003-12-23",
+    "frCitation": "68 FR 74289",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (RSPA/OPS) is issuing this advisory notice to owners and operators of gas and hazardous liquid pipelines who use Supervisory Control and Data Acquisition (SCADA) systems. Pipeline owners and operators should establish thorough testing regimes when they design and implement modifications and enhancements of their SCADA systems. Owners and operators should consider using off-line or developmental workstations to test changes, then deploy the changes on-line under close monitoring at times when few operational changes are expected on the pipeline. Applying these techniques will help ensure that changes in the SCADA system environment do not have an unexpected effect on pipeline operations.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-12-23/pdf/03-31574.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/12/23/03-31574/pipeline-safety-potential-service-disruptions-in-supervisory-control-and-data-acquisition-systems"
+  },
+  {
+    "documentNumber": "03-29392",
+    "adbNumber": "ADB-03-08",
+    "title": "Pipeline Safety: Self-Assessment of Pipeline Operator Public Education Programs",
+    "date": "2003-11-25",
+    "frCitation": "68 FR 66155",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (RSPA/OPS) is issuing this advisory bulletin to owners and operators of hazardous liquid pipelines, gas transmission pipelines, gas distribution pipeline systems and gathering pipeline systems regulated under the Federal pipeline safety regulations at 49 CFR Parts 192 and 195. In an advisory bulletin issued September 5, 2003 (68 FR 52816) RSPA/OPS noted that the Pipeline Safety Improvement Act of 2002 (PSIA) requires each owner or operator of a gas or hazardous liquid pipeline system to implement a continuous public education program on the use of one-call notification systems and other damage prevention activities, the indications of and hazards of an unintended release of product from a pipeline, the public safety steps required after a release, and how to report pipeline product releases. This advisory reminds pipeline operators that they must complete and submit self-assessments of their public education programs to RSPA/OPS for receipt no later than December 17, 2003, to meet the deadline established in the PSIA.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-11-25/pdf/03-29392.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/11/25/03-29392/pipeline-safety-self-assessment-of-pipeline-operator-public-education-programs"
+  },
+  {
+    "documentNumber": "03-28623",
+    "adbNumber": "ADB-03-07",
+    "title": "Pipeline Safety: Guidance on When the Baseline Integrity Assessment Begins",
+    "date": "2003-11-17",
+    "frCitation": "68 FR 64948",
+    "docketNumbers": [],
+    "summary": "This document provides guidance to operators of gas transmission pipelines on the requirement in 49 U.S.C. 60109 that operators begin the baseline integrity assessment of pipeline segments located in high consequence areas no later than June 17, 2004. Trade associations representing natural gas pipeline companies affected by this requirement, have asked for guidance on what actions an operator must take to begin a baseline assessment. This document provides guidance to gas transmission operators on what initial steps RSPA/OPS expects each operator to take to begin the baseline integrity assessment to meet the intent of the statute.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-11-17/pdf/03-28623.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/11/17/03-28623/pipeline-safety-guidance-on-when-the-baseline-integrity-assessment-begins"
+  },
+  {
+    "documentNumber": "03-28326",
+    "adbNumber": "ADB-03-06",
+    "title": "Pipeline Safety: Corrosion Threat to Newly Constructed Gas Transmission and Hazardous Liquid Pipelines",
+    "date": "2003-11-12",
+    "frCitation": "68 FR 64189",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (OPS) is issuing this advisory bulletin to owners and operators of natural gas and hazardous liquid pipelines to consider the threat from external corrosion during and immediately after construction of new steel pipelines or pipeline segments. Operators are strongly encouraged to determine whether new pipelines are susceptible to interference and damage from stray electrical currents. Operators should carefully monitor and take action to mitigate any detrimental effects.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.455",
+      "195.563"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-11-12/pdf/03-28326.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/11/12/03-28326/pipeline-safety-corrosion-threat-to-newly-constructed-gas-transmission-and-hazardous-liquid"
+  },
+  {
+    "documentNumber": "03-25421",
+    "adbNumber": "ADB-03-05",
+    "title": "Pipeline Safety: Stress Corrosion Cracking (SCC) Threat to Gas and Hazardous Liquid Pipelines",
+    "date": "2003-10-08",
+    "frCitation": "68 FR 58166",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (OPS) is issuing this advisory notice to owners and operators of gas and hazardous liquid pipelines to consider the threat from stress corrosion cracking (SCC) when developing and implementing Integrity Management Plans. Operators should determine whether their pipelines are susceptible to SCC and assess the impact of SCC on pipeline integrity. Based on this evaluation, an operator should prioritize application of additional in- line inspection and hydrostatic testing and take actions to remediate problem areas.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-10-08/pdf/03-25421.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/10/08/03-25421/pipeline-safety-stress-corrosion-cracking-scc-threat-to-gas-and-hazardous-liquid-pipelines"
+  },
+  {
+    "documentNumber": "03-22665",
+    "adbNumber": "ADB-03-04",
+    "title": "Pipeline Safety: Pipeline Industry Implementation of Effective Public Awareness Programs",
+    "date": "2003-09-05",
+    "frCitation": "68 FR 52816",
+    "docketNumbers": [],
+    "summary": "RSPA's Office of Pipeline Safety (OPS) is issuing this advisory bulletin to owners and operators of hazardous liquid pipelines, gas transmission pipelines, gas distribution pipelines, and crude oil and gas gathering pipeline systems regulated under 49 CFR parts 192 and 195. The Pipeline Safety Improvement Act of 2002 (PSIA) requires that each owner or operator of a gas or hazardous liquid pipeline facility implement a continuing public education program. By December 17, 2003, each owner or operator must review its existing public education program for effectiveness and modify the program as necessary. RSPA/OPS is asking that each operator complete a self- assessment of its public education program against the guidelines established in the recently-issued consensus standard, American Petroleum Institute's API RP 1162, \"Public Awareness Programs for Pipeline Operators,\" before December 17, 2003, to demonstrate compliance with the PSIA.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-09-05/pdf/03-22665.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/09/05/03-22665/pipeline-safety-pipeline-industry-implementation-of-effective-public-awareness-programs",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/03-22665"
+  },
+  {
+    "documentNumber": "03-18121",
+    "adbNumber": "ADB-03-03",
+    "title": "Pipeline Safety: Identified Sites as Part of High Consequence Areas for Gas Integrity Management Programs",
+    "date": "2003-07-17",
+    "frCitation": "68 FR 42458",
+    "docketNumbers": [],
+    "summary": "On August 6, 2002, RSPA/OPS published a final rule on how to identify the populated areas near a pipeline for which additional protections would be required (67 FR 50824). These \"high consequence areas\" (HCAs) include not only population areas already identified by pipeline operators through the longstanding Class location definitions, but also \"identified sites,\" 49 CFR 192.761(f). Inclusion of identified sites is intended to pick up isolated population areas which are not picked up through the Class location process. These could include isolated nursing homes, schools, and campgrounds that may be close enough to the pipeline to be at risk should there be a pipeline failure. Commenters expressed concerns that what was intended to be a relatively simple task, identifying certain sites as high consequence areas, could become a never-ending search. RSPA/OPS is providing guidance in this advisory bulletin to provide the necessary clarification. With this guidance, operators can identify sites in preparation for required assessments and integrity management programs. The public will receive the assurance that the search for \"identified sites\" for inclusion in integrity management programs is clearly understood and thorough. The advisory bulletin provides guidance on a good faith effort in conducting this search. Further, at a meeting of the Technical Pipeline Safety Standards Committee scheduled for July 31, 2003, RSPA/OPS has added to the agenda further discussion about the advisability of modifying the final rule language to include this advice.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.761"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-07-17/pdf/03-18121.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/07/17/03-18121/pipeline-safety-identified-sites-as-part-of-high-consequence-areas-for-gas-integrity-management",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/03-18121"
+  },
+  {
+    "documentNumber": "03-2449",
+    "adbNumber": "ADB-03-02",
+    "title": "Pipeline Safety: Required Submission of Data to the National Pipeline Mapping System Under the Pipeline Safety Improvement Act of 2002",
+    "date": "2003-02-03",
+    "frCitation": "68 FR 5338",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this advisory bulletin to owners and operators of natural gas transmission and hazardous liquid pipeline systems. The purpose of this bulletin is to advise pipeline operators of their responsibilities in complying with the Pipeline Safety Improvement Act of 2002. Specifically, this bulletin indicates the process for making new submissions of geospatial and operator contact information, updating previous submissions to the National Pipeline Mapping System (NPMS), and providing future submissions.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-02-03/pdf/03-2449.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/02/03/03-2449/pipeline-safety-required-submission-of-data-to-the-national-pipeline-mapping-system-under-the",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/03-2449"
+  },
+  {
+    "documentNumber": "03-1322",
+    "adbNumber": "ADB-03-01",
+    "title": "Pipeline Safety: Updates of Digital Mapping Data for Hazardous Liquid Pipeline High Consequence Areas (HCA)",
+    "date": "2003-01-22",
+    "frCitation": "68 FR 3092",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this advisory bulletin to owners and operators of hazardous liquid pipeline systems. OPS has updated and revised the High Consequence Area (HCA) digital mapping datasets based on revised U.S. Government data. The datasets are now available for download for \"High Population Areas,\" \"Other Populated Areas,\" and \"Commercially Navigable Waterways.\" Operators have one year from the date of this bulletin to incorporate these new high consequence areas into their baseline integrity management assessment plans. The digital mapping datasets for Ecological and Drinking Water Unusually Sensitive Areas (USA) are not being updated at this time.",
+    "cfrParts": [
+      195
+    ],
+    "cfrSections": [
+      "195.412",
+      "195.452"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2003-01-22/pdf/03-1322.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2003/01/22/03-1322/pipeline-safety-updates-of-digital-mapping-data-for-hazardous-liquid-pipeline-high-consequence-areas",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/03-1322"
+  },
+  {
+    "documentNumber": "02-30055",
+    "adbNumber": "ADB-02-07",
+    "title": "Notification of the Susceptibility To Premature Brittle-Like Cracking of Older Plastic Pipe",
+    "date": "2002-11-26",
+    "frCitation": "67 FR 70806",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this follow-up advisory bulletin to owners and operators of natural gas distribution systems to inform them of the susceptibility to premature brittle-like cracking of older plastic pipe and the voluntary efforts to collect and analyze data on plastic pipe performance. A Special Investigation Report issued by the National Transportation Safety Board (NTSB) described how plastic pipe installed in natural gas distribution systems from the 1960s through the early 1980s may be vulnerable to brittle-like cracking resulting in gas leakage and potential hazards to the public and property. On March 11, 1999, RSPA issued two advisory bulletins on this issue. The first bulletin reminded natural gas distribution system operators of the potential poor resistance to brittle-like cracking of certain polyethylene pipe manufactured by Century Utility Products, Inc. The second bulletin advised natural gas distribution system operators of the potential vulnerability of older plastic pipe to brittle-like cracking.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-11-26/pdf/02-30055.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/11/26/02-30055/notification-of-the-susceptibility-to-premature-brittle-like-cracking-of-older-plastic-pipe"
+  },
+  {
+    "documentNumber": "02-26464",
+    "adbNumber": "ADB-02-06",
+    "title": "Pipeline Safety: Definition of Onshore Gas Gathering Lines",
+    "date": "2002-10-18",
+    "frCitation": "67 FR 64447",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this advisory bulletin to owners and operators of natural gas pipeline facilities to confirm the standards the Research and Special Programs Administration Office of Pipeline Safety (OPS) uses to classify natural gas gathering lines.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-10-18/pdf/02-26464.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/10/18/02-26464/pipeline-safety-definition-of-onshore-gas-gathering-lines",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/02-26464"
+  },
+  {
+    "documentNumber": "02-22952",
+    "adbNumber": "ADB-02-05",
+    "title": "Pipeline Safety: Safety of Liquefied Petroleum Gas (LPG) Distribution Systems",
+    "date": "2002-09-10",
+    "frCitation": "67 FR 57484",
+    "docketNumbers": [],
+    "summary": "This advisory bulletin urges owners and operators of liquefied petroleum gas (LPG) distribution systems to review their compliance with all leak detection, corrosion monitoring, and emergency response procedures, including training of emergency response personnel and liaison with emergency responders. Heavy rains and frozen soils can cause leaking propane to migrate to low areas, such as basements, and impede measurement of the presence of combustible gas.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.615",
+      "192.616"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-09-10/pdf/02-22952.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/09/10/02-22952/pipeline-safety-safety-of-liquefied-petroleum-gas-lpg-distribution-systems",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/02-22952"
+  },
+  {
+    "documentNumber": "02-22734",
+    "adbNumber": "ADB-02-04",
+    "title": "Pipeline Safety: Required Notification of National Response Center",
+    "date": "2002-09-06",
+    "frCitation": "67 FR 57060",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this advisory to owners and operators of gas distribution, gas transmission, and hazardous liquid pipeline systems, and liquefied natural gas (LNG) facilities. Owners and operators should ensure that telephonic reports of incidents to the National Response Center (NRC) are both prompt and accurate and fully communicate the estimated extent of the damages. Additional reports should be made if there is a significant change in an estimate of the size of the gas or liquid release, the extent of the damage, or the number of deaths or injuries. OPS is issuing this advisory bulletin to ensure that the National Transportation Safety Board (NTSB) and the OPS are notified (via the NRC) when the information provided in the initial telephonic report significantly changes due to new information available soon after the initial report.",
+    "cfrParts": [
+      191,
+      193,
+      195
+    ],
+    "cfrSections": [
+      "191.5",
+      "193.2011",
+      "195.52"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-09-06/pdf/02-22734.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/09/06/02-22734/pipeline-safety-required-notification-of-national-response-center",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/02-22734"
+  },
+  {
+    "documentNumber": "02-14955",
+    "adbNumber": "ADB-02-03",
+    "title": "Pipeline Safety: Gas and Hazardous Liquid Pipeline Mapping",
+    "date": "2002-06-13",
+    "frCitation": "67 FR 40768",
+    "docketNumbers": [],
+    "summary": "The Research and Special Programs Administration's (RSPA) Office of Pipeline Safety (OPS) is issuing this advisory to gas distribution, gas transmission, and hazardous liquid pipeline systems. Owners and operators should review their information and mapping systems to ensure that the operator has clear, accurate, and useable information on the location and characteristics of all pipes, valves, regulators, and other pipeline elements for use in emergency response, pipe location and marking, and pre-construction planning. This includes ensuring that construction records, maps, and operating history are readily available to appropriate operating, maintenance, and emergency response personnel.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.605",
+      "195.402",
+      "195.404"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-06-13/pdf/02-14955.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/06/13/02-14955/pipeline-safety-gas-and-hazardous-liquid-pipeline-mapping",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/02-14955"
+  },
+  {
+    "documentNumber": "02-14047",
+    "adbNumber": "ADB-02-01",
+    "title": "Pipeline Safety: Revised Natural Gas Transmission Pipeline Incident and Annual Report Forms",
+    "date": "2002-06-05",
+    "frCitation": "67 FR 38698",
+    "docketNumbers": [],
+    "summary": "The Research and Special Programs Administration's (RSPA), Office of Pipeline Safety (OPS), advises owners and operators of natural gas transmission pipeline operators of changes in the annual report and incident reporting forms.",
+    "cfrParts": [
+      191
+    ],
+    "cfrSections": [
+      "191.15",
+      "191.17",
+      "191.19"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2002-06-05/pdf/02-14047.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2002/06/05/02-14047/pipeline-safety-revised-natural-gas-transmission-pipeline-incident-and-annual-report-forms"
+  },
+  {
+    "documentNumber": "01-12717",
+    "adbNumber": "ADB-01-02",
+    "title": "Pipeline Safety: Emergency Plans and Procedures for Responding to Multiple Gas Leaks and Migration of Gas Into Buildings",
+    "date": "2001-05-21",
+    "frCitation": "66 FR 28027",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this advisory to owners and operators of gas pipeline distribution systems. Owners and operators should review their emergency plans and procedures to determine whether the procedures prompt the appropriate actions for gas leaks caused by excavation damage near buildings, and whether the procedures adequately address the possibility of multiple leaks and the underground migration of gas into nearby buildings.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2001-05-21/pdf/01-12717.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2001/05/21/01-12717/pipeline-safety-emergency-plans-and-procedures-for-responding-to-multiple-gas-leaks-and-migration-of"
+  },
+  {
+    "documentNumber": "01-5824",
+    "adbNumber": "ADB-01-01",
+    "title": "Pipeline Safety: Closure of Gas Shut-Off Valves Serving Permanently Moored Vessels (PMV) During High-Water Conditions",
+    "date": "2001-03-09",
+    "frCitation": "66 FR 14255",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this advisory to gas distribution pipeline system operators. Operators should examine the shut-off valves controlling gas service to permanently moored vessels (PMV) and ensure that gas service can be quickly shut down, if necessary, even during high-water conditions. In addition, operators should review their operations and maintenance manual and their emergency response manual to ensure that procedures are in place to successfully shut down the flow of gas to PMVs when necessary, including during high-water conditions.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.365",
+      "192.605"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2001-03-09/pdf/01-5824.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2001/03/09/01-5824/pipeline-safety-closure-of-gas-shut-off-valves-serving-permanently-moored-vessels-pmv-during"
+  },
+  {
+    "documentNumber": "00-22568",
+    "adbNumber": "ADB-00-02",
+    "title": "Pipeline Safety: Internal Corrosion in Gas Transmission Pipelines",
+    "date": "2000-09-05",
+    "frCitation": "65 FR 53803",
+    "docketNumbers": [],
+    "summary": "The Office of Pipeline Safety (OPS) is issuing this bulletin to owners and operators of natural gas transmission pipeline systems to advise them to review their internal corrosion monitoring programs and operations. Operators should consider factors that influence the formation of internal corrosion, including gas quality and operating parameters. Operators should give special attention to pipeline alignment features that may contribute to internal corrosion by allowing condensates to settle out of the gas stream. This action follows a review of incidents involving internal corrosion, some of which resulted in loss of life, injuries, and significant property damage. OPS' preliminary investigation of a recent gas transmission pipeline incident found wall thinning on damaged pipe associated with the incident. The wall thinning is consistent with that caused by internal corrosion.",
+    "cfrParts": [
+      192
+    ],
+    "cfrSections": [
+      "192.475",
+      "192.477"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2000-09-05/pdf/00-22568.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/2000/09/05/00-22568/pipeline-safety-internal-corrosion-in-gas-transmission-pipelines",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/00-22568"
+  },
+  {
+    "documentNumber": "99-22331",
+    "adbNumber": "ADB-99-04",
+    "title": "Directional Drilling and Other Trenchless Technology Operations Conducted in Proximity to Underground Pipeline Facilities",
+    "date": "1999-08-27",
+    "frCitation": "64 FR 46967",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this advisory bulletin to owners and operators operators of natural gas and hazardous liquid pipeline systems to advise them to review, and amend if necessary, their written damage prevention program to minimize the risks associated with directional drilling and other trenchless technology operations near buried pipelines. This action follows several pipeline incidents involving trenchless technology operations which resulted in loss of life, injuries, and significant property damage. It also corresponds to National Transportation Safety Board (NTSB) Safety Recommendation P-99- 1, which suggests that RSPA",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1999-08-27/pdf/99-22331.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1999/08/27/99-22331/directional-drilling-and-other-trenchless-technology-operations-conducted-in-proximity-to"
+  },
+  {
+    "documentNumber": "99-18023",
+    "adbNumber": "ADB-99-03",
+    "title": "Potential Service Interruptions in Supervisory Control and Data Acquisition Systems",
+    "date": "1999-07-16",
+    "frCitation": "64 FR 38501",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this advisory bulletin to notify to owners and operators operators of natural gas and hazardous liquid pipeline systems of to advise them to review the capacity of their Supervisory Control and Data Acquisition (SCADA) system to ensure that the system has resources to accommodate normal and abnormal operations on its pipeline system. In addition, SCADA configuration and operating parameters should be periodically reviewed, and adjusted if necessary, to assure that the SCADA computers are functioning as intended. Further, operators should ensure that system modifications do not adversely affect overall performance of the SCADA system. We recommend that the operator consult with the original system designer.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1999-07-16/pdf/99-18023.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1999/07/16/99-18023/potential-service-interruptions-in-supervisory-control-and-data-acquisition-systems"
+  },
+  {
+    "documentNumber": "99-6051",
+    "adbNumber": "ADB-99-02",
+    "title": "Potential Failures Due to Brittle-Like Cracking of Older Plastic Pipe in Natural Gas Distribution Systems",
+    "date": "1999-03-11",
+    "frCitation": "64 FR 12212",
+    "docketNumbers": [],
+    "summary": "RSPA is issuing this advisory bulletin to owners and operators of natural gas distribution systems to inform them of the potential vulnerability of older plastic gas distribution pipe to brittle-like cracking. The National Transportation Safety Board (NTSB) recently issued a Special Investigation Report (NTSB/SIR-98/01), Brittle-like Cracking in Plastic Pipe for Gas Service, that described how plastic pipe installed in natural gas distribution systems from the 1960s through the early 1980s may be vulnerable to brittle-like cracking resulting in gas leakage and potential hazards to the public and property. RSPA has also issued an additional advisory bulletin (ADB-99- 01) reminding natural gas distribution system operators of the potential poor resistance to brittle-like cracking of certain polyethylene pipe manufactured by Century Utility Products, Inc.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1999-03-11/pdf/99-6051.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1999/03/11/99-6051/potential-failures-due-to-brittle-like-cracking-of-older-plastic-pipe-in-natural-gas-distribution"
+  },
+  {
+    "documentNumber": "99-6013",
+    "adbNumber": "ADB-99-01",
+    "title": "Potential Failure Due to Brittle-Like Cracking Certain Polyethylene Plastic Pipe Manufactured by Century Utility Products Inc",
+    "date": "1999-03-11",
+    "frCitation": "64 FR 12211",
+    "docketNumbers": [],
+    "summary": "This advisory bulletin is directed at owners and operators of natural gas distribution systems that have installed plastic pipe extruded by Century Utility Products Inc. from Union Carbide Corporation's DHDA 2077 Tan medium density polyethylene resin (Century pipe). Pipe manufactured between 1970 and 1973 may fail in service due to its poor resistance to brittle-like cracking. Operators with Century pipe in their systems should closely monitor this pipe for leaks with increased leak survey frequency. Century pipe that may be improperly installed, repaired, or operating in an environment that impairs pipe strength should be replaced.",
+    "cfrParts": [],
+    "cfrSections": [],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1999-03-11/pdf/99-6013.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1999/03/11/99-6013/potential-failure-due-to-brittle-like-cracking-certain-polyethylene-plastic-pipe-manufactured-by"
+  },
+  {
+    "documentNumber": "98-31780",
+    "adbNumber": "ADB-98-04",
+    "title": "Advisory Bulletin",
+    "date": "1998-11-30",
+    "frCitation": "63 FR 65863",
+    "docketNumbers": [],
+    "summary": "We are issuing this advisory bulletin to owners and operators of Hazardous Liquid and Natural Gas Pipelines located on the Outer Continental Shelf (OCS). The bulletin reminds operators of the September 15th, 1998, deadline to mark the point on their OCS pipeline facilities where operating responsibility transfers from a production operator to a transportation operator.",
+    "cfrParts": [
+      191,
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.1",
+      "195.1"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1998-11-30/pdf/98-31780.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1998/11/30/98-31780/advisory-bulletin"
+  },
+  {
+    "documentNumber": "98-30279",
+    "adbNumber": "ADB-98-03",
+    "title": "Issuance of Advisory Bulletin",
+    "date": "1998-11-12",
+    "frCitation": "63 FR 63355",
+    "docketNumbers": [],
+    "summary": "We are issuing this advisory bulletin to owners and operators of Hazardous Liquid and Natural Gas Pipelines. The bulletin advises the industry about the potential for damage to pipeline facilities caused by the passage of Hurricane Georges.",
+    "cfrParts": [
+      192,
+      195
+    ],
+    "cfrSections": [
+      "192.612",
+      "192.613",
+      "192.703",
+      "195.401",
+      "195.413"
+    ],
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-1998-11-12/pdf/98-30279.pdf",
+    "federalRegisterUrl": "https://www.federalregister.gov/documents/1998/11/12/98-30279/issuance-of-advisory-bulletin",
+    "phmsaUrl": "https://www.phmsa.dot.gov/regulations/federal-register-documents/98-30279"
+  }
+]
