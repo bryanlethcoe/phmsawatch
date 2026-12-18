@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
+import { Pager } from "@/components/pager";
 import {
+  ADVISORY_PAGE_SIZE,
   advisoryBulletinParts,
   advisoryBulletinYears,
   advisoryResultLabel,
   bulletinAnchor,
   citedCfrLinks,
   filterAdvisoryBulletins,
+  paginateAdvisoryBulletins,
   type AdvisoryBulletin,
   type AdvisoryBulletinSort,
 } from "@/lib/advisory-bulletins";
@@ -34,7 +37,16 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
       }),
     [bulletins, deferredQuery, fromYear, part, sort, toYear],
   );
-  const filteredCount = filtered.length;
+  const filterKey = [deferredQuery, part, fromYear, toYear, sort].join("\0");
+  const [page, setPage] = useState(1);
+  const [pageFilterKey, setPageFilterKey] = useState(filterKey);
+  if (pageFilterKey !== filterKey) {
+    setPageFilterKey(filterKey);
+    setPage(1);
+  }
+  const requestedPage = pageFilterKey === filterKey ? page : 1;
+  const visible = paginateAdvisoryBulletins(filtered, requestedPage);
+  const filteredCount = visible.total;
   const total = bulletins.length;
   const narrowed = query.trim() !== "" || part !== "" || fromYear !== "" || toYear !== "" || sort !== "newest";
 
@@ -44,6 +56,12 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
     setFromYear("");
     setToYear("");
     setSort("newest");
+    setPage(1);
+  }
+
+  function showPage(next: number) {
+    setPage(next);
+    document.getElementById("advisory-count")?.scrollIntoView({ block: "start" });
   }
 
   return (
@@ -118,19 +136,22 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
         ) : null}
       </div>
       <p id="advisory-count" className="note advisory-count" aria-live="polite">
-        {advisoryResultLabel(filteredCount, total)}
+        {advisoryResultLabel(visible.from, visible.to, filteredCount, total)}
       </p>
       {filteredCount === 0 ? (
         <p className="note">No bulletins match these filters.</p>
       ) : (
         <ol id="advisory-results" className="docket">
-          {filtered.map((bulletin) => (
+          {visible.items.map((bulletin) => (
             <li key={bulletin.documentNumber}>
               <AdvisoryBulletinCard bulletin={bulletin} />
             </li>
           ))}
         </ol>
       )}
+      {filteredCount > 0 ? (
+        <Pager page={visible.page} pageSize={ADVISORY_PAGE_SIZE} total={filteredCount} onPage={showPage} label="Bulletin pages" />
+      ) : null}
     </div>
   );
 }

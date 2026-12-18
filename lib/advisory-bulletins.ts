@@ -1,5 +1,6 @@
 import { cfrCitationText, displayCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
 import { formatNumber } from "@/lib/format";
+import { slicePage } from "@/lib/paging";
 
 /**
  * One issued PHMSA (or earlier RSPA) pipeline advisory bulletin.
@@ -111,9 +112,42 @@ export function advisoryBulletinParts(bulletins: readonly AdvisoryBulletin[]): n
   return [...parts].sort((left, right) => left - right);
 }
 
-export function advisoryResultLabel(shown: number, total: number): string {
-  const noun = total === 1 ? "bulletin" : "bulletins";
-  return `Showing ${formatNumber(shown)} of ${formatNumber(total)} ${noun}`;
+/** Same page size the bulletin list shows before Previous / Next. The home docket uses 50. */
+export const ADVISORY_PAGE_SIZE = 10;
+
+export type AdvisoryBulletinWindow<T> = {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  from: number;
+  to: number;
+};
+
+/** One page of an already filtered list. Page numbers outside the list clamp to the ends. */
+export function paginateAdvisoryBulletins<T>(
+  items: readonly T[],
+  page: number,
+  pageSize = ADVISORY_PAGE_SIZE,
+): AdvisoryBulletinWindow<T> {
+  const sliced = slicePage([...items], page, pageSize);
+  const from = sliced.total === 0 ? 0 : (sliced.page - 1) * pageSize + 1;
+  const to = sliced.total === 0 ? 0 : Math.min(sliced.page * pageSize, sliced.total);
+  return { items: sliced.items, page: sliced.page, pageSize, total: sliced.total, from, to };
+}
+
+/**
+ * Visible window of the filtered list.
+ * With no filter, Y is the whole catalog. With a filter, Y is the match count.
+ * An empty match says 0 of the catalog, so the label does not pretend the catalog is empty.
+ */
+export function advisoryResultLabel(from: number, to: number, filtered: number, catalog: number): string {
+  const catalogNoun = catalog === 1 ? "bulletin" : "bulletins";
+  if (filtered === 0) return `Showing 0 of ${formatNumber(catalog)} ${catalogNoun}`;
+  const noun = filtered === 1 ? "bulletin" : "bulletins";
+  const range = `${formatNumber(from)}–${formatNumber(to)}`;
+  const of = filtered === catalog ? catalog : filtered;
+  return `Showing ${range} of ${formatNumber(of)} ${noun}`;
 }
 
 export function filterAdvisoryBulletins(

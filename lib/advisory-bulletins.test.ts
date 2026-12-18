@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { advisoryBulletins } from "@/lib/advisory-bulletin-catalog";
 import {
+  ADVISORY_PAGE_SIZE,
   advisoryBulletinParts,
   advisoryBulletinYears,
   advisoryCfrHref,
@@ -10,6 +11,7 @@ import {
   citedCfrLinks,
   filterAdvisoryBulletins,
   loadAdvisoryBulletins,
+  paginateAdvisoryBulletins,
   type AdvisoryBulletin,
 } from "@/lib/advisory-bulletins";
 import { cfrHref } from "@/lib/records";
@@ -174,8 +176,47 @@ test("year and part lists and the result label come from the catalog", () => {
   assert.equal(advisoryBulletinYears(advisoryBulletins)[0], 2026);
   assert.equal(advisoryBulletinYears(advisoryBulletins).at(-1), 1998);
   assert.equal(advisoryBulletinYears(advisoryBulletins).includes(2018), false);
-  assert.equal(advisoryResultLabel(4, 113), "Showing 4 of 113 bulletins");
-  assert.equal(advisoryResultLabel(1, 1), "Showing 1 of 1 bulletin");
+  assert.equal(advisoryResultLabel(1, 10, 113, 113), "Showing 1–10 of 113 bulletins");
+  assert.equal(advisoryResultLabel(11, 20, 113, 113), "Showing 11–20 of 113 bulletins");
+  assert.equal(advisoryResultLabel(1, 4, 4, 113), "Showing 1–4 of 4 bulletins");
+  assert.equal(advisoryResultLabel(0, 0, 0, 113), "Showing 0 of 113 bulletins");
+  assert.equal(advisoryResultLabel(1, 1, 1, 1), "Showing 1–1 of 1 bulletin");
+});
+
+test("the bulletin list shows 10 at a time and clamps the page", () => {
+  assert.equal(ADVISORY_PAGE_SIZE, 10);
+  const first = paginateAdvisoryBulletins(advisoryBulletins, 1);
+  assert.equal(first.items.length, 10);
+  assert.equal(first.page, 1);
+  assert.equal(first.from, 1);
+  assert.equal(first.to, 10);
+  assert.equal(first.total, 113);
+  assert.equal(first.items[0]?.documentNumber, advisoryBulletins[0]?.documentNumber);
+  assert.equal(first.items[9]?.documentNumber, advisoryBulletins[9]?.documentNumber);
+
+  const second = paginateAdvisoryBulletins(advisoryBulletins, 2);
+  assert.equal(second.from, 11);
+  assert.equal(second.to, 20);
+  assert.equal(second.items[0]?.documentNumber, advisoryBulletins[10]?.documentNumber);
+  assert.equal(first.items.some((item) => second.items.includes(item)), false);
+
+  const last = paginateAdvisoryBulletins(advisoryBulletins, 99);
+  assert.equal(last.page, 12);
+  assert.equal(last.items.length, 3);
+  assert.equal(last.from, 111);
+  assert.equal(last.to, 113);
+  assert.equal(last.items.at(-1)?.documentNumber, advisoryBulletins.at(-1)?.documentNumber);
+
+  const matches = filterAdvisoryBulletins(advisoryBulletins, { q: "ADB-2022-01" });
+  const narrowed = paginateAdvisoryBulletins(matches, 5);
+  assert.equal(narrowed.total, matches.length);
+  assert.equal(narrowed.page, 1);
+  assert.deepEqual(
+    narrowed.items.map((item) => item.documentNumber),
+    matches.map((item) => item.documentNumber),
+  );
+  assert.equal(paginateAdvisoryBulletins([], 3).page, 1);
+  assert.deepEqual(paginateAdvisoryBulletins([], 3).items, []);
 });
 
 test("a catalog row without an ADB number is rejected", () => {
@@ -192,6 +233,10 @@ test("the page, nav, sitemap, and source note ship the catalog without a databas
     assert.equal(source.includes("searchParams"), false);
   }
   assert.equal(page.includes("advisory-bulletin-catalog"), true);
+  assert.match(browser, /ADVISORY_PAGE_SIZE/);
+  assert.match(browser, /paginateAdvisoryBulletins/);
+  assert.match(browser, /setPage\(1\)/);
+  assert.match(browser, /<Pager/);
   assert.match(readFileSync("components/site-header.tsx", "utf8"), /href: "\/advisory-bulletins", label: "Bulletins"/);
   assert.match(readFileSync("components/site-footer.tsx", "utf8"), /href="\/advisory-bulletins"/);
   assert.match(readFileSync("app/sitemap.ts", "utf8"), /\/advisory-bulletins/);
