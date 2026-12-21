@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { companySlugs } from "@/lib/company-read";
 import { getSitemapSlice } from "@/lib/data";
+import { interpretationIndex } from "@/lib/interpretation-index";
+import { interpretationHref } from "@/lib/interpretations";
 import { nrcHref } from "@/lib/nrc-display";
 import { listNrcForBrowse } from "@/lib/nrc-read";
 import { remember } from "@/lib/public-cache";
@@ -9,11 +11,11 @@ import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 604800;
 
-const SITEMAP_URL_CAP = 2_000;
+const SITEMAP_URL_CAP = 4_000;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticRoutes = ["/", "/trends", "/operators", "/companies", "/doj-cases", "/cfr", "/advisory-bulletins", "/foia", "/source-data", "/submit", "/sponsor", "/newsletter"].map((path) => ({
+  const staticRoutes = ["/", "/trends", "/operators", "/companies", "/doj-cases", "/cfr", "/advisory-bulletins", "/interpretations", "/foia", "/source-data", "/submit", "/sponsor", "/newsletter"].map((path) => ({
     url: absoluteUrl(path),
     lastModified: now,
     changeFrequency: "daily" as const,
@@ -51,7 +53,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: 0.4,
   }));
-  const room = Math.max(0, SITEMAP_URL_CAP - staticRoutes.length - operators.length - sections.length - nrcUrls.length - companies.length);
+  const interpretations = interpretationIndex.map((letter) => ({
+    url: absoluteUrl(interpretationHref(letter.slug)),
+    lastModified: letter.date ? new Date(letter.date) : now,
+    changeFrequency: "monthly" as const,
+    priority: 0.4,
+  }));
+  const room = Math.max(
+    0,
+    SITEMAP_URL_CAP -
+      staticRoutes.length -
+      operators.length -
+      sections.length -
+      nrcUrls.length -
+      companies.length -
+      interpretations.length,
+  );
   const records = slice.records.slice(0, room).map((record) => ({
     url: absoluteUrl(`/records/${encodeURIComponent(record.id)}`),
     lastModified: record.date ? new Date(record.date) : now,
@@ -59,5 +76,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...companies, ...operators, ...sections, ...nrcUrls, ...records].slice(0, SITEMAP_URL_CAP);
+  return [...staticRoutes, ...interpretations, ...companies, ...operators, ...sections, ...nrcUrls, ...records].slice(
+    0,
+    SITEMAP_URL_CAP,
+  );
 }

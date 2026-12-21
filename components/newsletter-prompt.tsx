@@ -1,6 +1,6 @@
 import { NewsletterForm } from "@/components/newsletter-form";
 
-export type NewsletterPromptContext = "search" | "browse" | "enforcement" | "incident" | "nrc";
+export type NewsletterPromptContext = "search" | "browse" | "enforcement" | "incident" | "nrc" | "interpretation";
 
 const COPY: Record<NewsletterPromptContext, string> = {
   search: "Get new PHMSA enforcement filings and incident reports twice a week, on Tuesday and Friday.",
@@ -8,6 +8,7 @@ const COPY: Record<NewsletterPromptContext, string> = {
   enforcement: "Get new PHMSA enforcement filings and incident reports twice a week, on Tuesday and Friday.",
   incident: "Get new PHMSA incident reports and enforcement filings twice a week, on Tuesday and Friday.",
   nrc: "Get new PHMSA enforcement filings, incident reports, and NRC notifications twice a week, on Tuesday and Friday.",
+  interpretation: "Get new PHMSA enforcement filings and incident reports twice a week, on Tuesday and Friday.",
 };
 
 export function NewsletterPrompt({

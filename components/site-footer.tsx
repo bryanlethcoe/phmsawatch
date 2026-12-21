@@ -13,6 +13,8 @@ export function SiteFooter() {
           {" · "}
           <Link href="/advisory-bulletins">Advisory bulletins</Link>
           {" · "}
+          <Link href="/interpretations">Letters of interpretation</Link>
+          {" · "}
           <Link href="/source-data">Source data</Link>
           {" · "}
           <Link href="/newsletter">Tuesday & Friday digest</Link>
