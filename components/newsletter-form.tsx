@@ -28,7 +28,7 @@ export function NewsletterForm({ compact = false, inline = false }: { compact?: 
         return;
       }
       setStatus("success");
-      setMessage(body?.already ? "You’re already on the Tuesday list." : "You’re on the Tuesday list.");
+      setMessage(body?.already ? "You’re already on the Tuesday & Friday list." : "You’re on the Tuesday & Friday list.");
       setEmail("");
     } catch {
       setStatus("error");
@@ -73,7 +73,7 @@ export function NewsletterForm({ compact = false, inline = false }: { compact?: 
           </label>
         )}
         <button className="button" type="submit" disabled={status === "loading"}>
-          {status === "loading" ? "Saving…" : "Get the Tuesday digest"}
+          {status === "loading" ? "Saving…" : "Get the Tue & Fri digest"}
         </button>
       </div>
       <p className="honeypot">
@@ -93,7 +93,7 @@ export function NewsletterForm({ compact = false, inline = false }: { compact?: 
         </p>
       ) : null}
       {!compact ? (
-        <p className="note">One short email each Tuesday. Five filings, one line each, plus a sponsored line. No account required.</p>
+        <p className="note">Two short emails a week, Tuesday and Friday. Five filings, one line each, plus a sponsored line. No account required.</p>
       ) : null}
     </form>
   );

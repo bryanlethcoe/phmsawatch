@@ -15,7 +15,7 @@ export function SiteFooter() {
           {" · "}
           <Link href="/source-data">Source data</Link>
           {" · "}
-          <Link href="/newsletter">Tuesday digest</Link>
+          <Link href="/newsletter">Tuesday & Friday digest</Link>
           {" · "}
           <Link href="/submit">Submit a filing or correction</Link>
           {" · "}
