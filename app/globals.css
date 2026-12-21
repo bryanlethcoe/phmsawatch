@@ -1483,3 +1483,85 @@ a.bulletin-badge:hover {
 .bulletin-note a {
   color: var(--color-tide);
 }
+
+.interpretation-disclaimer {
+  margin: 0.9rem 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-line-strong);
+  background: #f6f0df;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.interpretation-disclaimer p {
+  margin: 0;
+}
+
+.interpretation-filters {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  .interpretation-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bulletin-badge.withdrawn {
+  border-color: var(--color-copper);
+  color: var(--color-copper);
+}
+
+.pending-interpretations,
+.cfr-interpretations {
+  margin-top: 1.4rem;
+}
+
+.cfr-interpretations .count,
+.pending-interpretations .count {
+  white-space: nowrap;
+}
+
+.pending-subhead {
+  margin: 1rem 0 0.45rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.interpretation-table {
+  margin-top: 0.7rem;
+}
+
+.interpretation-table th:nth-child(1),
+.interpretation-table td:nth-child(1),
+.interpretation-table th:nth-child(2),
+.interpretation-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.interpretation-inline-badge {
+  margin-left: 0.4rem;
+}
+
+.interpretation-status {
+  margin: 0.45rem 0 0;
+}
+
+.interpretation-letter {
+  margin-top: 1.4rem;
+}
+
+.interpretation-letter h2 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.interpretation-originals {
+  margin-top: 1rem;
+}

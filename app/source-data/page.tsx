@@ -135,6 +135,27 @@ const SOURCES: Source[] = [
     watch: "This catalog is a static file. It is not loaded from the database. PHMSA Watch updates it when new bulletins are issued.",
   },
   {
+    id: "interpretations",
+    short: "Interpretations",
+    title: "PHMSA Office of Pipeline Safety Letters of Interpretation",
+    official: [
+      { href: "https://www.phmsa.dot.gov/regulations/title49/b/2/1", label: "PHMSA Letters of Interpretation", external: true },
+      {
+        href: "https://www.phmsa.dot.gov/standards-rulemaking/pipeline/interpretations/pending-pipeline-interpretations",
+        label: "OPS Interpretation Review",
+        external: true,
+      },
+    ],
+    here: [{ href: "/interpretations", label: "Letters of interpretation" }],
+    summary:
+      "Historical pipeline letters of interpretation issued by the Office of Pipeline Safety. Each letter answers a specific requestor, is not generally applicable, and does not create legally enforceable rights or obligations. Requestor names and contact details are redacted on this site. Linked PHMSA originals are unredacted. Pending requests under review are listed from PHMSA’s OPS Interpretation Review page. Two distinct 1973 letters share Ref ID PI-73-012 and are kept as separate pages.",
+    coverage: ["1,166 letters, February 12, 1970–November 17, 2026"],
+    agency:
+      "PHMSA publishes issued pipeline interpretations as they are released, and posts incoming requests on the OPS Interpretation Review page during the comment period.",
+    watch:
+      "This catalog is a static file. It is not loaded from the database. PHMSA Watch updates it when new letters are issued or the pending review list changes.",
+  },
+  {
     id: "ecfr",
     short: "49 CFR",
     title: "49 CFR Pipeline Safety Regulations (eCFR)",
