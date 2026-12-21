@@ -160,6 +160,14 @@ CREATE TABLE IF NOT EXISTS pageviews (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Privacy-friendly attribution. No IP addresses. Existing databases keep the original table.
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS country TEXT;
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS region TEXT;
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS referrer TEXT;
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS user_agent TEXT;
+ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS is_bot BOOLEAN;
+
 CREATE INDEX IF NOT EXISTS pageviews_created_idx ON pageviews (created_at DESC);
 
 CREATE TABLE IF NOT EXISTS sponsor_weeks (

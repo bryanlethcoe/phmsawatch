@@ -64,6 +64,16 @@ test("a fresh database accepts the schema twice when each statement commits alon
        WHERE table_name = 'foia_page' AND column_name = 'missing_since'`,
     );
     assert.equal(foia.rows.length, 1);
+    const pageviews = await db.query<{ column_name: string }>(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_name = 'pageviews'
+         AND column_name IN ('country', 'region', 'city', 'referrer', 'user_agent', 'is_bot')
+       ORDER BY column_name`,
+    );
+    assert.deepEqual(
+      pageviews.rows.map((row) => row.column_name),
+      ["city", "country", "is_bot", "referrer", "region", "user_agent"],
+    );
     const revision = await db.query<{ relname: string }>(
       `SELECT relname FROM pg_class WHERE relname = 'schema_revision'`,
     );

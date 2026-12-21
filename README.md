@@ -21,7 +21,7 @@ All admin routes expect `Authorization: Bearer $ADMIN_TOKEN`.
 
 - `GET /api/admin/queue?status=pending`
 - `POST /api/admin/approve` with `{ "id", "action": "approve" | "reject", "promote"?: boolean }`
-- `GET /api/admin/stats`
+- `GET /api/admin/stats` — existing totals stay in place. `visitor_attribution` adds 7-day and 30-day human vs suspected-bot pageviews, plus top countries, regions, and external referrers for human views. Raw IP addresses are not stored.
 - `GET /api/admin/searches`
 - `GET /api/admin/sponsors` and `POST /api/admin/sponsors`
 - `POST /api/admin/seed`

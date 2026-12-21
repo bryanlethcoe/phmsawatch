@@ -14,7 +14,10 @@ export function PageviewBeacon() {
     if (!path.startsWith("/") || path.startsWith("/api") || path.startsWith("/go/")) return;
     if (last.current === path) return;
     last.current = path;
-    const body = JSON.stringify({ path: path.slice(0, 500) });
+    const body = JSON.stringify({
+      path: path.slice(0, 500),
+      referrer: document.referrer || null,
+    });
     fetch("/api/pageview", {
       method: "POST",
       headers: { "content-type": "application/json" },

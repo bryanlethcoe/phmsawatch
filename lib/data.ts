@@ -56,6 +56,7 @@ import {
   nrcStored,
 } from "@/lib/nrc-read";
 import { loadNrcSeed } from "@/lib/nrc-seed";
+import { isUndefinedColumn } from "@/lib/pageview";
 import type {
   AdminStats,
   CfrSectionSummary,
@@ -65,6 +66,8 @@ import type {
   PhmsaRecord,
   SearchFilters,
   SponsorWeek,
+  VisitorAttribution,
+  VisitorAttributionWindow,
 } from "@/lib/types";
 
 const SITEMAP_RECORDS = 1_400;
@@ -510,6 +513,99 @@ export async function getLiveStats(): Promise<LiveStats | null> {
   }
 }
 
+const ATTRIBUTION_LIMIT = 15;
+
+function emptyAttributionWindow(unclassified = 0): VisitorAttributionWindow {
+  return {
+    human: 0,
+    bot: 0,
+    unclassified,
+    countries: [],
+    regions: [],
+    referrers: [],
+  };
+}
+
+async function attributionWindow(interval: "7 days" | "30 days"): Promise<VisitorAttributionWindow> {
+  const [counts, countries, regions, referrers] = await Promise.all([
+    query<{ human: number; bot: number; unclassified: number }>(
+      `SELECT
+         count(*) FILTER (WHERE is_bot IS FALSE)::int AS human,
+         count(*) FILTER (WHERE is_bot IS TRUE)::int AS bot,
+         count(*) FILTER (WHERE is_bot IS NULL)::int AS unclassified
+       FROM pageviews
+       WHERE created_at >= now() - $1::interval`,
+      [interval],
+    ),
+    query<{ country: string; views: number }>(
+      `SELECT country, count(*)::int AS views
+       FROM pageviews
+       WHERE created_at >= now() - $1::interval
+         AND COALESCE(is_bot, false) = false
+         AND country IS NOT NULL
+       GROUP BY country
+       ORDER BY views DESC, country ASC
+       LIMIT $2`,
+      [interval, ATTRIBUTION_LIMIT],
+    ),
+    query<{ country: string; region: string; views: number }>(
+      `SELECT country, region, count(*)::int AS views
+       FROM pageviews
+       WHERE created_at >= now() - $1::interval
+         AND COALESCE(is_bot, false) = false
+         AND country IS NOT NULL
+         AND region IS NOT NULL
+       GROUP BY country, region
+       ORDER BY views DESC, country ASC, region ASC
+       LIMIT $2`,
+      [interval, ATTRIBUTION_LIMIT],
+    ),
+    query<{ referrer: string; views: number }>(
+      `SELECT referrer, count(*)::int AS views
+       FROM pageviews
+       WHERE created_at >= now() - $1::interval
+         AND COALESCE(is_bot, false) = false
+         AND referrer IS NOT NULL
+       GROUP BY referrer
+       ORDER BY views DESC, referrer ASC
+       LIMIT $2`,
+      [interval, ATTRIBUTION_LIMIT],
+    ),
+  ]);
+  const row = counts[0];
+  return {
+    human: row?.human ?? 0,
+    bot: row?.bot ?? 0,
+    unclassified: row?.unclassified ?? 0,
+    countries,
+    regions,
+    referrers,
+  };
+}
+
+async function getVisitorAttribution(views7: number, views30: number): Promise<VisitorAttribution> {
+  try {
+    await ensureSchemaOnce();
+  } catch (error) {
+    await logError("getAdminStats.schema", error);
+  }
+  try {
+    const [days_7, days_30] = await Promise.all([attributionWindow("7 days"), attributionWindow("30 days")]);
+    return {
+      schema_ready: true,
+      days_7,
+      days_30,
+    };
+  } catch (error) {
+    if (!isUndefinedColumn(error)) throw error;
+    return {
+      schema_ready: false,
+      days_7: emptyAttributionWindow(views7),
+      days_30: emptyAttributionWindow(views30),
+    };
+  }
+}
+
 export async function getAdminStats(): Promise<AdminStats> {
   const rows = await query<{
     enforcement: number;
@@ -544,6 +640,8 @@ export async function getAdminStats(): Promise<AdminStats> {
        (SELECT count(*)::int FROM errors WHERE created_at >= now() - interval '7 days') AS recent_errors`,
   );
   const row = rows[0];
+  const views7 = row?.views_7 ?? 0;
+  const views30 = row?.views_30 ?? 0;
   return {
     entries: {
       enforcement: row?.enforcement ?? 0,
@@ -556,10 +654,11 @@ export async function getAdminStats(): Promise<AdminStats> {
     pending_submissions: row?.pending_submissions ?? 0,
     signups: row?.signups ?? 0,
     pageviews: {
-      days_7: row?.views_7 ?? 0,
-      days_30: row?.views_30 ?? 0,
+      days_7: views7,
+      days_30: views30,
       all_time: row?.views_all ?? 0,
     },
+    visitor_attribution: await getVisitorAttribution(views7, views30),
     sponsor_weeks: row?.sponsor_weeks ?? 0,
     sponsor_clicks: row?.sponsor_clicks ?? 0,
     recent_errors: row?.recent_errors ?? 0,
