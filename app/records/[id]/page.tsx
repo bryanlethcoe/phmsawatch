@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { FoiaReadingRoom } from "@/components/foia-reading-room";
+import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { EnforcementPdfLink } from "@/components/pdf-link";
 import { companyForOpid } from "@/lib/company-read";
 import { getRecord } from "@/lib/data";
@@ -201,6 +202,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
+
+        <NewsletterPrompt context={record.record_type === "incident" ? "incident" : "enforcement"} />
 
         <p className="source-line">
           {isHttpUrl(record.source_url) ? (

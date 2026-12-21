@@ -43,14 +43,14 @@ function issueLabel(issueDate?: string): string {
 }
 
 /**
- * Five-pick Tuesday digest, ready to send as a Resend broadcast.
+ * Five-pick Tuesday and Friday digest, ready to send as a Resend broadcast.
  * Each pick is a single linked line back to phmsawatch.com, followed by a Sponsored by line.
  */
 export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
   const picks = input.picks.slice(0, 5);
   const nrcPicks = (input.nrcPicks ?? []).slice(0, 5);
   const dateLabel = issueLabel(input.issueDate);
-  const subject = `PHMSA Watch — Tuesday digest · ${dateLabel}`;
+  const subject = `PHMSA Watch — Tuesday & Friday digest · ${dateLabel}`;
   const home = input.siteUrl ? input.siteUrl.replace(/\/$/, "") : absoluteUrl("/");
   const sponsorHref = input.sponsor
     ? `${home}/go/${encodeURIComponent(input.sponsor.slug)}`
@@ -61,7 +61,7 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
     `PHMSA Watch`,
     dateLabel,
     ``,
-    `Five filings worth a look this week.`,
+    `Five filings worth a look.`,
     ``,
     ...picks.map((pick, index) => {
       const kicker = pick.kicker ? `${pick.kicker} — ` : "";
@@ -107,7 +107,7 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#faf7f1;border:1px solid #d9d0c3;">
             <tr>
               <td style="background:#13241c;color:#f6f1e7;padding:18px 24px;font-family:Georgia,'Times New Roman',serif;">
-                <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.8;">Tuesday digest</div>
+                <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.8;">Tuesday &amp; Friday digest</div>
                 <div style="font-size:28px;line-height:1.1;margin-top:4px;">PHMSA Watch</div>
                 <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;margin-top:6px;">${escapeHtml(dateLabel)}</div>
               </td>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { formatDate, recordTypeLabel, safeDecode } from "@/lib/format";
 import { formatCoordinate, formatNrcClock, nrcFlagLabel, nrcTitle } from "@/lib/nrc-display";
@@ -129,6 +130,8 @@ export default async function NrcPage({ params }: { params: Promise<{ seqnos: st
         </p>
 
         <Filings filings={filings} />
+
+        <NewsletterPrompt context="nrc" />
 
         <p className="source-line">
           <a href="https://nrc.uscg.mil/" rel="noopener noreferrer">

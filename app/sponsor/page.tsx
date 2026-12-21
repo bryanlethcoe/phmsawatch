@@ -7,7 +7,7 @@ import { sponsorEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sponsor",
-  description: "Sponsor PHMSA Watch for $250 a week: the site bar plus a line in the Tuesday digest.",
+  description: "Sponsor PHMSA Watch for $250 a week: the site bar plus a line in the Tuesday & Friday digest.",
   alternates: { canonical: "/sponsor" },
 };
 
@@ -31,7 +31,7 @@ export default async function SponsorPage() {
           </p>
           <ul>
             <li>The site sponsor bar for that week, linked through /go/your-name.</li>
-            <li>A “Sponsored by” line in that Tuesday’s digest.</li>
+            <li>A “Sponsored by” line in that week’s Tuesday and Friday digests.</li>
           </ul>
           <p className="note">
             There is no checkout on this site. Email{" "}

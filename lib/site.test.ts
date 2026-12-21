@@ -7,6 +7,8 @@ test("public contact and sponsor addresses are the Workspace inboxes", () => {
   assert.equal(contactEmail, "info@phmsawatch.com");
   assert.equal(sponsorEmail, "sponsors@phmsawatch.com");
   const digest = buildWeeklyDigest({ picks: [] });
+  assert.match(digest.subject, /Tuesday & Friday digest/);
+  assert.match(digest.html, /Tuesday &amp; Friday digest/);
   assert.match(digest.text, /Questions: info@phmsawatch.com/);
   assert.match(digest.text, /Sponsor the digest: sponsors@phmsawatch.com/);
   assert.match(digest.html, /mailto:info@phmsawatch.com/);
