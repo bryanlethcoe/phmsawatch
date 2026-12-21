@@ -251,8 +251,24 @@ export interface AdminStats {
     days_30: number;
     all_time: number;
   };
+  visitor_attribution: VisitorAttribution;
   sponsor_weeks: number;
   sponsor_clicks: number;
   recent_errors: number;
   generated_at: string;
+}
+
+export interface VisitorAttributionWindow {
+  human: number;
+  bot: number;
+  unclassified: number;
+  countries: { country: string; views: number }[];
+  regions: { country: string; region: string; views: number }[];
+  referrers: { referrer: string; views: number }[];
+}
+
+export interface VisitorAttribution {
+  schema_ready: boolean;
+  days_7: VisitorAttributionWindow;
+  days_30: VisitorAttributionWindow;
 }
