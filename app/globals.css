@@ -879,6 +879,57 @@ main {
   padding: 1rem;
 }
 
+.newsletter-prompt {
+  margin-top: 1.4rem;
+  padding: 0.95rem 1rem;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-line-strong);
+}
+
+.newsletter-prompt-compact {
+  margin-top: 1rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.newsletter-prompt-title {
+  margin: 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.newsletter-prompt-compact .newsletter-prompt-title {
+  font-family: var(--font-public-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.newsletter-prompt-copy {
+  margin: 0.3rem 0 0.7rem;
+  max-width: 62ch;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.newsletter-prompt-compact .newsletter-prompt-copy {
+  margin: 0.2rem 0 0.55rem;
+  font-size: 0.86rem;
+}
+
+.newsletter-prompt .search-primary {
+  max-width: 36rem;
+}
+
+@media (max-width: 520px) {
+  .newsletter-prompt .search-primary {
+    grid-template-columns: 1fr;
+  }
+}
+
 .stack {
   display: grid;
   gap: 0.75rem;

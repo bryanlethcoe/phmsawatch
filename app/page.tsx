@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NewsletterForm } from "@/components/newsletter-form";
+import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
@@ -216,6 +216,8 @@ export default async function HomePage({
           ) : null}
         </section>
 
+        <NewsletterPrompt context={active ? "search" : "browse"} compact />
+
         <p className="source-line">
           {docket.source === "seed"
             ? "Reading the bundled public dataset. Connect DATABASE_URL and run the seed to switch PHMSA filings to Postgres."
@@ -224,17 +226,6 @@ export default async function HomePage({
               : "Reading the live database."}{" "}
           Enforcement source data as of 12/02/2026; incident files as of 2026-11-30.
         </p>
-
-        <section className="panel" style={{ marginTop: "2rem" }} aria-labelledby="newsletter-heading">
-          <p className="kicker">Tuesday digest</p>
-          <h2 id="newsletter-heading" className="page-title" style={{ fontSize: "1.6rem" }}>
-            Five filings, once a week.
-          </h2>
-          <p className="lede">A short list of new enforcement actions and incident reports, with links back to the record pages.</p>
-          <div style={{ marginTop: "0.9rem", maxWidth: "36rem" }}>
-            <NewsletterForm compact />
-          </div>
-        </section>
       </div>
     </div>
   );

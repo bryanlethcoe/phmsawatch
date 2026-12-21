@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 
-export function NewsletterForm({ compact = false }: { compact?: boolean }) {
+export function NewsletterForm({ compact = false, inline = false }: { compact?: boolean; inline?: boolean }) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -38,21 +38,40 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form className="stack" onSubmit={onSubmit} noValidate>
-      <div className={compact ? "search-primary" : "stack"}>
-        <label className="field-label" htmlFor={`${id}-email`}>
-          Email
-          <input
-            id={`${id}-email`}
-            className="field"
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@company.com"
-          />
-        </label>
+      <div className={compact || inline ? "search-primary" : "stack"}>
+        {inline ? (
+          <div>
+            <label className="sr-only" htmlFor={`${id}-email`}>
+              Email
+            </label>
+            <input
+              id={`${id}-email`}
+              className="field"
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@company.com"
+            />
+          </div>
+        ) : (
+          <label className="field-label" htmlFor={`${id}-email`}>
+            Email
+            <input
+              id={`${id}-email`}
+              className="field"
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@company.com"
+            />
+          </label>
+        )}
         <button className="button" type="submit" disabled={status === "loading"}>
           {status === "loading" ? "Saving…" : "Get the Tuesday digest"}
         </button>

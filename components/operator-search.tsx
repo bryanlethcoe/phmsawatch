@@ -36,7 +36,10 @@ export function OperatorSearch({
   const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(text), DEBOUNCE_MS);
+    const timer = window.setTimeout(() => {
+      setQuery(text);
+      setActive(-1);
+    }, DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [text]);
 
@@ -44,10 +47,6 @@ export function OperatorSearch({
     if (!open || text.trim() === "" || text === committed) return [];
     return searchOperatorIndex(index, query);
   }, [committed, index, open, query, text]);
-
-  useEffect(() => {
-    setActive(-1);
-  }, [query]);
 
   useEffect(() => {
     optionRefs.current[active]?.scrollIntoView({ block: "nearest" });
