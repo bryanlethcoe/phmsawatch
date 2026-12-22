@@ -108,6 +108,9 @@ export default async function HomePage({
             <p className="note">
               <Link href="/outcomes">Proposed, assessed, withdrawn, and time-to-close outcomes</Link>
             </p>
+            <p className="note">
+              <Link href="/timelines">Incident-to-enforcement timelines</Link>
+            </p>
           </EnforcementBlock>
           <IncidentDamageLine
             amount={summary.property_damage}

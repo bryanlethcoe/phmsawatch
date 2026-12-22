@@ -43,6 +43,7 @@ const SOURCES: Source[] = [
     here: [
       { href: "/?type=enforcement", label: "Enforcement filings" },
       { href: "/outcomes", label: "Enforcement outcomes" },
+      { href: "/timelines", label: "Incident-to-enforcement timelines" },
     ],
     summary:
       "Enforcement actions from 2002 to the present, including corrective action orders (CAOs), notices of proposed safety order (NOPSOs), notices of probable violation (NOPVs), notices of amendment (NOAs), warning letters, civil penalties, and 49 CFR citations. Case pages link to the official PHMSA enforcement PDFs.",
@@ -55,7 +56,10 @@ const SOURCES: Source[] = [
     short: "Incidents",
     title: "PHMSA Pipeline & LNG Incident and Accident Reports",
     official: [{ href: INCIDENT_DATA, label: "Accident and incident data", external: true }],
-    here: [{ href: "/?type=incident", label: "Incident filings" }],
+    here: [
+      { href: "/?type=incident", label: "Incident filings" },
+      { href: "/timelines", label: "Incident-to-enforcement timelines" },
+    ],
     summary:
       "Four system-type datasets, including reported costs, commodities, locations, and narratives. Personal contact fields are removed. Personal contact information and names in narratives are redacted.",
     coverage: [
@@ -100,7 +104,10 @@ const SOURCES: Source[] = [
       { href: "https://nrc.uscg.mil/", label: "National Response Center", external: true },
       { href: "https://nrc.uscg.mil/FOIAFiles/", label: "Yearly FOIA workbooks", external: true },
     ],
-    here: [{ href: "/?type=nrc", label: "NRC notifications" }],
+    here: [
+      { href: "/?type=nrc", label: "NRC notifications" },
+      { href: "/timelines", label: "Incident-to-enforcement timelines" },
+    ],
     summary:
       "Oil, gas, and pipeline initial incident notifications from 2010 to the present. The set is limited to oil, gas, and pipeline-relevant reports, and those reports are cross-linked to PHMSA incident filings and enforcement cases. NRC rows are unverified initial notifications, kept separate from PHMSA filings.",
     agency: "Updated continuously by the U.S. Coast Guard.",
