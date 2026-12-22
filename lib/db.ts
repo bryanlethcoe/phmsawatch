@@ -109,7 +109,7 @@ export async function logError(source: string, err: unknown, detail?: Record<str
   }
 }
 
-function pgErrorCode(error: unknown): string | null {
+export function pgErrorCode(error: unknown): string | null {
   if (error && typeof error === "object" && "code" in error && typeof error.code === "string") return error.code;
   return null;
 }
