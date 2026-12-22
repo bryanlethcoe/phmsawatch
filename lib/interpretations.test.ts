@@ -240,8 +240,10 @@ test("the pages, nav, sitemap, and source note ship the catalog without a databa
   assert.equal(page.includes(INTERPRETATION_DISCLAIMER), false);
   assert.match(readFileSync("components/interpretation-disclaimer.tsx", "utf8"), /INTERPRETATION_DISCLAIMER/);
   assert.match(detail, /interpretation-records/);
+  assert.match(detail, /interpretation-requests/);
   assert.match(detail, /unredacted/);
   assert.match(detail, /Original PDF/);
+  assert.match(detail, /interpretation-request/);
   assert.equal(browser.includes("interpretation-records"), false);
   assert.equal(browser.includes("response_text"), false);
   assert.match(browser, /INTERPRETATION_PAGE_SIZE/);

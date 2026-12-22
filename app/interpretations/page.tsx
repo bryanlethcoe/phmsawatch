@@ -78,6 +78,9 @@ function PendingInterpretations() {
       {closed.length > 0 ? (
         <>
           <h3 className="pending-subhead">Comment period closed, awaiting final PHMSA response</h3>
+          <p className="note">
+            Each pending Ref ID opens PHMSA’s request page. That page is the requester’s letter.
+          </p>
           <PendingTable items={closed} status="Comment period closed / awaiting final PHMSA response" />
         </>
       ) : null}
