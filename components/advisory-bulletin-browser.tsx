@@ -15,6 +15,7 @@ import {
   type AdvisoryBulletin,
   type AdvisoryBulletinSort,
 } from "@/lib/advisory-bulletins";
+import { scrollCatalogCount } from "@/lib/catalog-scroll";
 import { formatDate } from "@/lib/format";
 
 export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly AdvisoryBulletin[] }) {
@@ -61,7 +62,7 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
 
   function showPage(next: number) {
     setPage(next);
-    document.getElementById("advisory-count")?.scrollIntoView({ block: "start" });
+    scrollCatalogCount("advisory-count");
   }
 
   return (

@@ -17,6 +17,7 @@ import {
   type InterpretationSort,
   type InterpretationWithdrawnFilter,
 } from "@/lib/interpretations";
+import { scrollCatalogCount } from "@/lib/catalog-scroll";
 import { formatDate } from "@/lib/format";
 
 export function InterpretationBrowser({ items }: { items: readonly InterpretationIndexItem[] }) {
@@ -78,7 +79,7 @@ export function InterpretationBrowser({ items }: { items: readonly Interpretatio
 
   function showPage(next: number) {
     setPage(next);
-    document.getElementById("interpretation-count")?.scrollIntoView({ block: "start" });
+    scrollCatalogCount("interpretation-count");
   }
 
   return (

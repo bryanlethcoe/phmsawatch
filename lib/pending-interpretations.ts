@@ -1,4 +1,5 @@
 import rawPending from "@/data/pending-interpretations.json";
+import { catalogRecord, catalogRequireString, catalogStringList } from "@/lib/catalog";
 import { PENDING_INTERPRETATIONS_URL } from "@/lib/interpretations";
 
 export type PendingInterpretation = {
@@ -20,21 +21,21 @@ export type PendingInterpretationReview = {
   comment_period_closed: PendingInterpretation[];
 };
 
+const PENDING = "Pending interpretation";
+const PENDING_REVIEW = "Pending interpretation review";
+
 export const pendingInterpretationReview: PendingInterpretationReview = loadPendingInterpretations(rawPending);
 
 function loadPendingInterpretations(value: unknown): PendingInterpretationReview {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error("Pending interpretation review is not an object.");
-  }
-  const row = value as Record<string, unknown>;
-  const sourceUrl = requireString(row, "source_url");
+  const row = catalogRecord(value, PENDING_REVIEW);
+  const sourceUrl = catalogRequireString(row, "source_url", PENDING);
   if (sourceUrl !== PENDING_INTERPRETATIONS_URL) {
     throw new Error("Pending interpretation review has an unexpected source URL.");
   }
   return {
     source_url: sourceUrl,
-    source_page_last_updated: requireString(row, "source_page_last_updated"),
-    checked_as_of: requireString(row, "checked_as_of"),
+    source_page_last_updated: catalogRequireString(row, "source_page_last_updated", PENDING),
+    checked_as_of: catalogRequireString(row, "checked_as_of", PENDING),
     open_for_public_comment: pendingList(row.open_for_public_comment, "open_for_public_comment"),
     comment_period_closed: pendingList(row.comment_period_closed, "comment_period_closed"),
   };
@@ -46,39 +47,22 @@ function pendingList(value: unknown, key: string): PendingInterpretation[] {
 }
 
 function parsePending(value: unknown, index: number, key: string): PendingInterpretation {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error(`Pending interpretation ${key} ${index} is not an object.`);
-  }
-  const row = value as Record<string, unknown>;
+  const row = catalogRecord(value, `${PENDING} ${key}`, index);
   return {
-    ref_id: requireString(row, "ref_id"),
-    company: requireString(row, "company"),
+    ref_id: catalogRequireString(row, "ref_id", PENDING),
+    company: catalogRequireString(row, "company", PENDING),
     request_url: requireUrl(row, "request_url"),
-    code_section: requireString(row, "code_section"),
-    date_posted: requireString(row, "date_posted"),
-    comments_closed: requireString(row, "comments_closed"),
-    cfr_sections: stringList(row, "cfr_sections"),
+    code_section: catalogRequireString(row, "code_section", PENDING),
+    date_posted: catalogRequireString(row, "date_posted", PENDING),
+    comments_closed: catalogRequireString(row, "comments_closed", PENDING),
+    cfr_sections: catalogStringList(row, "cfr_sections", PENDING),
     request_pdf_url: requireUrl(row, "request_pdf_url"),
   };
 }
 
-function requireString(row: Record<string, unknown>, key: string): string {
-  const value = row[key];
-  if (typeof value !== "string" || value.trim() === "") throw new Error(`Pending interpretation is missing ${key}.`);
-  return value;
-}
-
 function requireUrl(row: Record<string, unknown>, key: string): string {
-  const value = requireString(row, key);
+  const value = catalogRequireString(row, key, PENDING);
   const url = new URL(value);
   if (url.protocol !== "https:") throw new Error(`Pending interpretation ${key} is not https.`);
-  return value;
-}
-
-function stringList(row: Record<string, unknown>, key: string): string[] {
-  const value = row[key];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || item.trim() === "")) {
-    throw new Error(`Pending interpretation has an invalid ${key}.`);
-  }
   return value;
 }
