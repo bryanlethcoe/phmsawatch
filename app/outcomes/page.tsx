@@ -211,12 +211,20 @@ export default async function OutcomesPage() {
           <p className="note" style={{ marginTop: "0.55rem" }}>
             Median days to close in this table uses closed cases that stored a proposed penalty.
           </p>
-          {data.coverage.assessedWithoutProposed > 0 ? (
+          {data.coverage.positiveAssessedWithoutProposed > 0 ? (
             <p className="note">
-              {formatNumber(data.coverage.assessedWithoutProposed)}{" "}
-              {data.coverage.assessedWithoutProposed === 1 ? "case stores" : "cases store"} an assessed amount and no proposed
-              penalty above $0. Those assessed amounts stay in the assessed totals, so a regional assessed figure can exceed that
-              region&apos;s proposed total.
+              {formatNumber(data.coverage.positiveAssessedWithoutProposed)}{" "}
+              {data.coverage.positiveAssessedWithoutProposed === 1 ? "case stores" : "cases store"} a positive assessed amount and
+              no proposed penalty above $0. Those assessed amounts stay in the assessed totals, so a regional assessed figure can
+              exceed that region&apos;s proposed total.
+            </p>
+          ) : null}
+          {data.coverage.assessedZeroWithoutProposed > 0 ? (
+            <p className="note">
+              {formatNumber(data.coverage.assessedZeroWithoutProposed)}{" "}
+              {data.coverage.assessedZeroWithoutProposed === 1 ? "case stores" : "cases store"} Assessed $0 and no proposed penalty
+              above $0. {data.coverage.assessedZeroWithoutProposed === 1 ? "That case is" : "Those cases are"} counted in the
+              Assessed $0 row.
             </p>
           ) : null}
         </section>
@@ -338,9 +346,14 @@ function Coverage({ data }: { data: OutcomesSnapshot }) {
       `${formatNumber(data.coverage.openedDateMissing)} ${data.coverage.openedDateMissing === 1 ? "case has" : "cases have"} no opened date in the source.`,
     );
   }
-  if (data.coverage.assessedWithoutProposed > 0) {
+  if (data.coverage.positiveAssessedWithoutProposed > 0) {
     notes.push(
-      `${formatNumber(data.coverage.assessedWithoutProposed)} ${data.coverage.assessedWithoutProposed === 1 ? "case stores" : "cases store"} an assessed amount without a proposed penalty above $0.`,
+      `${formatNumber(data.coverage.positiveAssessedWithoutProposed)} ${data.coverage.positiveAssessedWithoutProposed === 1 ? "case stores" : "cases store"} a positive assessed amount without a proposed penalty above $0.`,
+    );
+  }
+  if (data.coverage.assessedZeroWithoutProposed > 0) {
+    notes.push(
+      `${formatNumber(data.coverage.assessedZeroWithoutProposed)} ${data.coverage.assessedZeroWithoutProposed === 1 ? "case stores" : "cases store"} Assessed $0 without a proposed penalty above $0.`,
     );
   }
   if (data.coverage.regionMissing > 0) {

@@ -103,6 +103,8 @@ export interface FieldCoverage {
   openedDateMissing: number;
   regionMissing: number;
   assessedWithoutProposed: number;
+  positiveAssessedWithoutProposed: number;
+  assessedZeroWithoutProposed: number;
 }
 
 export interface OutcomesSnapshot {
@@ -354,6 +356,10 @@ export function buildOutcomesSnapshot(
       openedDateMissing: enforcement.filter((record) => !record.date).length,
       regionMissing: enforcement.filter((record) => !record.region?.trim()).length,
       assessedWithoutProposed: enforcement.filter((record) => record.assessed_penalty != null && !hasProposedPenalty(record)).length,
+      positiveAssessedWithoutProposed: enforcement.filter(
+        (record) => record.assessed_penalty != null && record.assessed_penalty > 0 && !hasProposedPenalty(record),
+      ).length,
+      assessedZeroWithoutProposed: enforcement.filter((record) => record.assessed_penalty === 0 && !hasProposedPenalty(record)).length,
     },
   };
 }

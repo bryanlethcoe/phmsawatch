@@ -196,6 +196,8 @@ test("flags an assessed amount stored without a proposed penalty", () => {
   assert.equal(snapshot.outcomes[0]?.key, "incomplete");
   assert.equal(snapshot.outcomes[0]?.label, "Assessed amount stored without a proposed penalty");
   assert.equal(snapshot.coverage.assessedWithoutProposed, 1);
+  assert.equal(snapshot.coverage.positiveAssessedWithoutProposed, 1);
+  assert.equal(snapshot.coverage.assessedZeroWithoutProposed, 0);
   assert.equal(snapshot.proposed, 0);
   assert.equal(snapshot.assessed, 46_600);
 });
