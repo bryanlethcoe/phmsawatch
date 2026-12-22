@@ -632,7 +632,7 @@ def main() -> None:
             record.update(
                 {
                     "status": "unchecked",
-                    "note": "The requester's letter could not be checked for this preview.",
+                    "note": "PHMSA's official interpretation PDF often includes the requester's letter after PHMSA's response.",
                 }
             )
             counts["unchecked"] += 1

@@ -69,11 +69,21 @@ test("PI-18-0010 links the separate PHMSA incoming-request page", () => {
   assert.equal((request.text ?? "").includes("David Chislea"), false);
 });
 
-test("unchecked letters say the request could not be checked", () => {
+test("unchecked letters link the official PDF without claiming the file was checked", () => {
   const unchecked = Object.values(interpretationRequests.letters).filter((item) => item.status === "unchecked");
-  if (unchecked.length === 0) return;
-  assert.equal(unchecked[0]?.note, "The requester's letter could not be checked for this preview.");
-  assert.equal(unchecked[0]?.text, null);
+  assert.ok(unchecked.length > 0);
+  for (const request of unchecked) {
+    assert.equal(
+      request.note,
+      "PHMSA's official interpretation PDF often includes the requester's letter after PHMSA's response.",
+    );
+    assert.equal(request.text, null);
+    assert.equal(request.source_url, request.pdf_url);
+    assert.equal(request.note.includes("could not be checked"), false);
+    assert.equal(request.note.includes("does not include"), false);
+  }
+  const sample = interpretationRequestBySlug("pi-25-0009");
+  assert.equal(sample?.status, "unchecked");
 });
 
 test("pending Ref ID links still open the PHMSA request pages", () => {
@@ -95,6 +105,8 @@ test("the letter page shows the request section and keeps PHMSA links external",
   assert.match(detail, /interpretation-request/);
   assert.match(detail, /RequesterLetter/);
   assert.match(detail, /Requestor names and contact details are removed/);
+  assert.match(detail, /often includes the requester's letter after PHMSA's response/);
+  assert.equal(detail.includes("could not be checked"), false);
   assert.match(detail, /SiteLink className="pdf-link"/);
   assert.equal(detail.includes("interpretation-requests.json"), false);
   const index = JSON.parse(readFileSync("data/pipeline-interpretations-index.json", "utf8")) as unknown[];

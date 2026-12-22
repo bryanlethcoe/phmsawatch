@@ -129,9 +129,10 @@ function RequesterLetter({
   pdfUrl: string;
 }) {
   const status = request?.status ?? "unchecked";
-  const note =
-    request?.note ??
-    "The requester's letter could not be checked for this preview.";
+  const uncheckedNote =
+    "PHMSA's official interpretation PDF often includes the requester's letter after PHMSA's response.";
+  const checked = status === "extracted" || status === "scan" || status === "not_in_published_file";
+  const note = checked && request?.note ? request.note : uncheckedNote;
   const sourceUrl = request?.source_url ?? pdfUrl;
   const sourceLabel = request?.source_label ?? "Official PHMSA PDF";
 
