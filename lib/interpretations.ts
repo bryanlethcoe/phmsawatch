@@ -10,7 +10,7 @@ import {
   paginateCatalog,
   type CatalogWindow,
 } from "@/lib/catalog";
-import { cfrCitationText, displayCfrSections, isPartOnlyCitation, normalizeCfrSection, sectionSlugFromCfr } from "@/lib/cfr";
+import { cfrCitationText, cfrHref, displayCfrSections, isPartOnlyCitation, normalizeCfrSection, sectionSlugFromCfr } from "@/lib/cfr";
 
 /**
  * One issued PHMSA Office of Pipeline Safety letter of interpretation.
@@ -85,10 +85,6 @@ export function interpretationHref(slug: string): string {
   return `/interpretations/${slug}`;
 }
 
-export function interpretationCfrHref(section: string): string {
-  return `/cfr/${sectionSlugFromCfr(section)}`;
-}
-
 /**
  * Rebuild a pipeline citation from a CFR slug when the enforcement index
  * has no page for it. Interpretation tags are bare parts or sections, such
@@ -121,7 +117,7 @@ export function interpretationSummarySnippet(summary: string, limit = INTERPRETA
 export function citedInterpretationCfrLinks(sections: readonly string[]): CitedCfrLink[] {
   return displayCfrSections(sections).map((section) => ({
     section,
-    href: interpretationCfrHref(section),
+    href: cfrHref(section),
     label: cfrCitationText(section),
   }));
 }

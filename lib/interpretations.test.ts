@@ -8,7 +8,6 @@ import {
   INTERPRETATION_PAGE_SIZE,
   citedInterpretationCfrLinks,
   filterInterpretations,
-  interpretationCfrHref,
   interpretationCfrSectionFromSlug,
   interpretationDecades,
   interpretationHref,
@@ -24,7 +23,7 @@ import {
   type InterpretationIndexItem,
 } from "@/lib/interpretations";
 import { pendingInterpretationReview } from "@/lib/pending-interpretations";
-import { cfrHref } from "@/lib/records";
+import { cfrHref } from "@/lib/cfr";
 
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 
@@ -157,7 +156,6 @@ test("CFR section pages match letters tagged to that section", () => {
   const links = citedInterpretationCfrLinks(["192.753", "195"]);
   assert.equal(links[0]?.href, "/cfr/192-753");
   assert.equal(links[0]?.href, cfrHref("192.753"));
-  assert.equal(links[0]?.href, interpretationCfrHref("192.753"));
   assert.equal(links[0]?.label, "§192.753");
   assert.equal(links[1]?.label, "Part 195 (general)");
   assert.equal(interpretationCfrSectionFromSlug("192-3"), "192.3");

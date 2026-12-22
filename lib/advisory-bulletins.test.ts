@@ -6,7 +6,6 @@ import {
   ADVISORY_PAGE_SIZE,
   advisoryBulletinParts,
   advisoryBulletinYears,
-  advisoryCfrHref,
   advisoryResultLabel,
   citedCfrLinks,
   filterAdvisoryBulletins,
@@ -14,7 +13,7 @@ import {
   paginateAdvisoryBulletins,
   type AdvisoryBulletin,
 } from "@/lib/advisory-bulletins";
-import { cfrHref } from "@/lib/records";
+import { cfrHref } from "@/lib/cfr";
 
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const PHONE = /(?:\+?1[\s.-])?(?:\(\d{3}\)[\s.-]?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g;
@@ -152,7 +151,6 @@ test("section chips use the site CFR route and citation text", () => {
   assert.ok(section);
   assert.equal(section.href, "/cfr/192-1007");
   assert.equal(section.href, cfrHref("192.1007"));
-  assert.equal(section.href, advisoryCfrHref("192.1007"));
   assert.equal(section.label, "§192.1007");
   assert.equal(
     citedCfrLinks(dimp).some((link) => link.label.startsWith("Part ")),
