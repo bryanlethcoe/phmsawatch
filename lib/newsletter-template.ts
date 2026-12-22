@@ -52,13 +52,14 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
   const dateLabel = issueLabel(input.issueDate);
   const subject = `PHMSA Watch — Tuesday & Friday digest · ${dateLabel}`;
   const home = input.siteUrl ? input.siteUrl.replace(/\/$/, "") : absoluteUrl("/");
+  const titleHref = "https://phmsawatch.com";
   const sponsorHref = input.sponsor
     ? `${home}/go/${encodeURIComponent(input.sponsor.slug)}`
     : `${home}/sponsor`;
   const sponsorName = input.sponsor?.name ?? "open — sponsor the next digest";
 
   const textLines = [
-    `PHMSA Watch`,
+    `PHMSA Watch ${titleHref}`,
     dateLabel,
     ``,
     `Five filings worth a look.`,
@@ -108,7 +109,7 @@ export function buildWeeklyDigest(input: WeeklyDigestInput): WeeklyDigest {
             <tr>
               <td style="background:#13241c;color:#f6f1e7;padding:18px 24px;font-family:Georgia,'Times New Roman',serif;">
                 <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.8;">Tuesday &amp; Friday digest</div>
-                <div style="font-size:28px;line-height:1.1;margin-top:4px;">PHMSA Watch</div>
+                <div style="font-size:28px;line-height:1.1;margin-top:4px;"><a href="${titleHref}" style="color:#f6f1e7;text-decoration:none;font-size:28px;line-height:1.1;">PHMSA Watch</a></div>
                 <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;margin-top:6px;">${escapeHtml(dateLabel)}</div>
               </td>
             </tr>

@@ -15,3 +15,13 @@ test("public contact and sponsor addresses are the Workspace inboxes", () => {
   assert.match(digest.html, /mailto:sponsors@phmsawatch.com/);
   assert.match(digest.html, /RESEND_UNSUBSCRIBE_URL/);
 });
+
+test("digest header title links to the public site", () => {
+  const digest = buildWeeklyDigest({ picks: [] });
+  assert.match(
+    digest.html,
+    /<a href="https:\/\/phmsawatch.com" style="color:#f6f1e7;text-decoration:none;font-size:28px;line-height:1.1;">PHMSA Watch<\/a>/,
+  );
+  assert.match(digest.html, /Browse every filing/);
+  assert.match(digest.text, /^PHMSA Watch https:\/\/phmsawatch.com$/m);
+});
