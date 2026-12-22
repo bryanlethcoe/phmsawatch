@@ -6,6 +6,7 @@ import { InterpretationDisclaimer } from "@/components/interpretation-disclaimer
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { SiteLink } from "@/components/site-link";
 import { interpretationBySlug, pipelineInterpretations } from "@/lib/interpretation-records";
+import { interpretationRequestBySlug } from "@/lib/interpretation-requests";
 import { citedInterpretationCfrLinks, interpretationHref, isInterpretationSlug } from "@/lib/interpretations";
 import { formatDate, safeDecode } from "@/lib/format";
 
@@ -48,6 +49,7 @@ export default async function InterpretationPage({ params }: { params: Promise<{
   if (!isInterpretationSlug(decoded)) notFound();
   const letter = interpretationBySlug(decoded);
   if (!letter) notFound();
+  const request = interpretationRequestBySlug(letter.slug);
   const links = citedInterpretationCfrLinks(letter.cfr_sections);
 
   return (
@@ -100,6 +102,7 @@ export default async function InterpretationPage({ params }: { params: Promise<{
           <p className="narrative-label">Redacted letter text. Requestor names and contact details are removed.</p>
           <div className="narrative-body">{letter.response_text}</div>
         </section>
+        <RequesterLetter request={request} pdfUrl={letter.pdf_url} />
         <p className="note interpretation-originals">
           The official PHMSA page and PDF linked below are unredacted and may include the requestor’s name and contact
           details.
@@ -115,5 +118,46 @@ export default async function InterpretationPage({ params }: { params: Promise<{
         <NewsletterPrompt context="interpretation" />
       </div>
     </div>
+  );
+}
+
+function RequesterLetter({
+  request,
+  pdfUrl,
+}: {
+  request: ReturnType<typeof interpretationRequestBySlug>;
+  pdfUrl: string;
+}) {
+  const status = request?.status ?? "unchecked";
+  const uncheckedNote =
+    "PHMSA's official interpretation PDF often includes the requester's letter after PHMSA's response.";
+  const checked = status === "extracted" || status === "scan" || status === "not_in_published_file";
+  const note = checked && request?.note ? request.note : uncheckedNote;
+  const sourceUrl = request?.source_url ?? pdfUrl;
+  const sourceLabel = request?.source_label ?? "Official PHMSA PDF";
+
+  return (
+    <section className="interpretation-letter" aria-labelledby="interpretation-request">
+      <h2 id="interpretation-request">Request</h2>
+      {status === "extracted" && request?.text ? (
+        <>
+          <p className="narrative-label">Redacted letter text. Requestor names and contact details are removed.</p>
+          <p className="note">{note}</p>
+          <div className="narrative-body">{request.text}</div>
+        </>
+      ) : (
+        <p className="note">{note}</p>
+      )}
+      <p className="bulletin-links">
+        <SiteLink className="pdf-link" href={sourceUrl}>
+          {sourceLabel}
+        </SiteLink>
+        {sourceUrl !== pdfUrl ? (
+          <SiteLink className="pdf-link" href={pdfUrl}>
+            Original PDF
+          </SiteLink>
+        ) : null}
+      </p>
+    </section>
   );
 }
