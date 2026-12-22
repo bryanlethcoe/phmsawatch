@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "Filings" },
   { href: "/trends", label: "Trends" },
   { href: "/outcomes", label: "Outcomes" },
+  { href: "/timelines", label: "Timelines" },
   { href: "/operators", label: "Operators" },
   { href: "/companies", label: "Companies" },
   { href: "/doj-cases", label: "DOJ" },

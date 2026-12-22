@@ -11,6 +11,7 @@ import { nrcReasonLabel } from "@/lib/nrc-filter";
 import { enforcementCasesForIncident } from "@/lib/incident-link-read";
 import { getNrcReport, nrcNumberQuery, phmsaIncidentsForNrc, uniqueOperatorForCompany } from "@/lib/nrc-read";
 import { operatorHref, recordHref } from "@/lib/records";
+import { nrcTimelineHref } from "@/lib/timelines";
 import { redactNrcDescription } from "@/lib/redact";
 import type { NrcMaterial, PhmsaRecord } from "@/lib/types";
 
@@ -130,6 +131,9 @@ export default async function NrcPage({ params }: { params: Promise<{ seqnos: st
           Caller and reporter contact information is not published.
         </p>
 
+        <p className="note" style={{ marginTop: "0.8rem" }}>
+          <Link href={nrcTimelineHref(record.seqnos)}>Incident-to-enforcement timeline</Link>
+        </p>
         <Filings filings={filings} />
 
         <NewsletterPrompt context="nrc" />

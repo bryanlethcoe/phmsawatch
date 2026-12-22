@@ -1,0 +1,192 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Pager } from "@/components/pager";
+import { TimelineEventCard } from "@/components/timeline-chain";
+import { formatNumber } from "@/lib/format";
+import { PAGE_SIZE, parsePage } from "@/lib/paging";
+import { loadTimelineCatalog } from "@/lib/timelines-data";
+import { operatorTimelineHref } from "@/lib/timelines";
+
+export const revalidate = 604800;
+
+export const metadata: Metadata = {
+  title: "Incident-to-enforcement timelines",
+  description:
+    "NRC initial notifications, PHMSA incident reports, and citing enforcement cases on one timeline, using only stored report numbers.",
+  alternates: { canonical: "/timelines" },
+};
+
+export default async function TimelinesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const catalog = await loadTimelineCatalog();
+  const page = parsePage(params);
+  const total = catalog.events.length;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safe = Math.min(page, pageCount);
+  const slice = catalog.events.slice((safe - 1) * PAGE_SIZE, safe * PAGE_SIZE);
+  const coverage = catalog.coverage;
+
+  return (
+    <div className="page">
+      <div className="wrap">
+        <p className="kicker">Linked public records</p>
+        <h1 className="page-title">Incident-to-enforcement timelines</h1>
+        <p className="lede">
+          PHMSA publishes NRC numbers on incident filings and incident Report_Number values on some enforcement cases. These
+          timelines follow those stored links only. Operator name, date, and location are not used to invent a connection. A
+          missing step stays visible as a gap.
+        </p>
+        <p className="note">
+          Independent public-data tracker, not affiliated with PHMSA. NRC rows are unverified initial notifications.
+        </p>
+        {catalog.source === "seed" ? (
+          <p className="note">This preview is reading the bundled sample, not the full archive.</p>
+        ) : null}
+
+        <dl className="metrics">
+          <div>
+            <dt>Complete chains</dt>
+            <dd>
+              {formatNumber(coverage.completeChains)}
+              <span className="metric-qual">NRC report loaded, incident loaded, citing case stored</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Partial chains</dt>
+            <dd>
+              {formatNumber(coverage.partialChains)}
+              <span className="metric-qual">Citing case stored, and a later or earlier step is missing</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Citing enforcement cases</dt>
+            <dd>
+              {formatNumber(coverage.linkedCases)}
+              <span className="metric-qual">of {formatNumber(coverage.enforcementCases)} enforcement cases</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Cited incident reports</dt>
+            <dd>{formatNumber(coverage.citedIncidents)}</dd>
+          </div>
+        </dl>
+
+        <section className="outcome-block" aria-labelledby="coverage-gaps">
+          <h2 id="coverage-gaps">Where the stored links stop</h2>
+          <ul className="outcome-notes">
+            <li>
+              {formatNumber(coverage.incidentMissing)} cited incident{" "}
+              {coverage.incidentMissing === 1 ? "report is" : "reports are"} not in the loaded incident archive. Most of those
+              filings are from 2001–2009, before the incident files this site loads.
+            </li>
+            <li>
+              {formatNumber(coverage.nrcNumberMissing)} cited incident{" "}
+              {coverage.nrcNumberMissing === 1 ? "filing stores" : "filings store"} no NRC report number.
+            </li>
+            <li>
+              {formatNumber(coverage.nrcReportMissing)} cited incident{" "}
+              {coverage.nrcReportMissing === 1 ? "filing stores" : "filings store"} an NRC report number whose report is not in
+              the loaded NRC archive.
+            </li>
+            <li>
+              {formatNumber(coverage.nrcIncidentWithoutEnforcement)} incident filings store an NRC report number and have no
+              enforcement case citing that report number. Those NRC-to-incident links are on the operator timelines. They are not
+              counted as complete incident-to-enforcement chains.
+            </li>
+            <li>
+              {formatNumber(coverage.dojLinkedCases)} citing{" "}
+              {coverage.dojLinkedCases === 1 ? "case is" : "cases are"} named on PHMSA&apos;s DOJ cases listing.
+            </li>
+          </ul>
+        </section>
+
+        <section className="outcome-block" aria-labelledby="compare-operators">
+          <h2 id="compare-operators">Compare two operators</h2>
+          <p className="note">
+            Comparison uses the same stored links. Assessed penalties stay separate from incident property damage. The two
+            figures are not added, and no ratio is drawn between them.
+          </p>
+          <form className="search-box" action="/timelines/compare" method="get" aria-label="Compare operator timelines">
+            <div className="search-filters" style={{ display: "grid" }}>
+              <label className="field-label" htmlFor="left">
+                First operator
+                <select id="left" className="select" name="left" defaultValue={catalog.operators[0]?.opid ?? ""}>
+                  {catalog.operators.map((operator) => (
+                    <option key={operator.opid} value={operator.opid}>
+                      {operator.operator_name} · OpID {operator.opid} · {operator.linkedCases} linked{" "}
+                      {operator.linkedCases === 1 ? "case" : "cases"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field-label" htmlFor="right">
+                Second operator
+                <select id="right" className="select" name="right" defaultValue={catalog.operators[1]?.opid ?? ""}>
+                  {catalog.operators.map((operator) => (
+                    <option key={`r-${operator.opid}`} value={operator.opid}>
+                      {operator.operator_name} · OpID {operator.opid} · {operator.linkedCases} linked{" "}
+                      {operator.linkedCases === 1 ? "case" : "cases"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="trend-actions">
+                <button className="button" type="submit">
+                  Compare timelines
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section className="outcome-block" aria-labelledby="linked-events">
+          <h2 id="linked-events">Events with a citing enforcement case</h2>
+          <p className="note">
+            Each row is an incident report number cited by PHMSA. Open a row for the NRC, incident, enforcement, and outcome
+            steps in date order.
+          </p>
+          {slice.length === 0 ? (
+            <p className="note">No stored enforcement-to-incident links are loaded.</p>
+          ) : (
+            <ul className="timeline-card-list">
+              {slice.map((event) => (
+                <TimelineEventCard key={event.id} event={event} />
+              ))}
+            </ul>
+          )}
+          <Pager
+            page={safe}
+            pageSize={PAGE_SIZE}
+            total={total}
+            label="Timeline pagination"
+            hrefFor={(next) => (next <= 1 ? "/timelines" : `/timelines?page=${next}`)}
+          />
+        </section>
+
+        <section className="outcome-block" aria-labelledby="operator-timelines">
+          <h2 id="operator-timelines">Operator timelines</h2>
+          <p className="note">
+            {formatNumber(coverage.operatorsWithLinkedCases)} operators have at least one enforcement case that cites an incident
+            report.
+          </p>
+          <ul className="timeline-card-list">
+            {catalog.operators.slice(0, 20).map((operator) => (
+              <li key={operator.opid}>
+                <Link href={operatorTimelineHref(operator.opid)}>{operator.operator_name}</Link>
+                <span className="note">
+                  {" "}
+                  · OpID {operator.opid} · {formatNumber(operator.linkedCases)} linked{" "}
+                  {operator.linkedCases === 1 ? "case" : "cases"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

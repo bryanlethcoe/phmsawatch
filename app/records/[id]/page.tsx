@@ -20,6 +20,7 @@ import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
+import { operatorTimelineHref, timelineHref } from "@/lib/timelines";
 import { foiaForRecord } from "@/lib/foia-read";
 import { isStableRecordId } from "@/lib/public-cache";
 import { redactNarrative } from "@/lib/redact";
@@ -203,6 +204,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
+        <TimelineLink record={record} relatedReports={relatedReports} relatedCases={relatedCases} nrcNumbers={nrcNumbers} />
 
         <NewsletterPrompt context={record.record_type === "incident" ? "incident" : "enforcement"} />
 
@@ -349,6 +351,37 @@ function RelatedCases({ cases }: { cases: PhmsaRecord[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+function TimelineLink({
+  record,
+  relatedReports,
+  relatedCases,
+  nrcNumbers,
+}: {
+  record: PhmsaRecord;
+  relatedReports: RelatedIncidentReport[];
+  relatedCases: PhmsaRecord[];
+  nrcNumbers: string[];
+}) {
+  const href =
+    record.record_type === "incident"
+      ? timelineHref(record.case_or_report_id)
+      : relatedReports[0]
+        ? timelineHref(relatedReports[0].report_id)
+        : timelineHref(record.case_or_report_id);
+  const show =
+    record.record_type === "incident"
+      ? nrcNumbers.length > 0 || relatedCases.length > 0
+      : relatedReports.length > 0;
+  if (!show) return null;
+  return (
+    <p className="note" style={{ marginTop: "0.8rem" }}>
+      <Link href={href}>Incident-to-enforcement timeline</Link>
+      {" · "}
+      <Link href={operatorTimelineHref(record.opid)}>Operator timeline</Link>
+    </p>
   );
 }
 
