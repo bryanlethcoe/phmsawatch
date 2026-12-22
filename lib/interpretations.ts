@@ -1,6 +1,16 @@
+import {
+  catalogMatchesQuery,
+  catalogRecord,
+  catalogRequireDate,
+  catalogRequireHttpsUrl,
+  catalogRequireString,
+  catalogResultLabel,
+  catalogStringList,
+  normalizeCatalogSearch,
+  paginateCatalog,
+  type CatalogWindow,
+} from "@/lib/catalog";
 import { cfrCitationText, displayCfrSections, isPartOnlyCitation, normalizeCfrSection, sectionSlugFromCfr } from "@/lib/cfr";
-import { formatNumber } from "@/lib/format";
-import { slicePage } from "@/lib/paging";
 
 /**
  * One issued PHMSA Office of Pipeline Safety letter of interpretation.
@@ -68,7 +78,6 @@ export const PENDING_INTERPRETATIONS_URL =
 export const INTERPRETATION_PAGE_SIZE = 20;
 export const INTERPRETATION_SUMMARY_LIMIT = 240;
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const searchBlobs = new WeakMap<InterpretationIndexItem, string>();
 
@@ -137,33 +146,18 @@ export function interpretationStates(items: readonly InterpretationIndexItem[]):
   return [...states].sort((left, right) => left.localeCompare(right));
 }
 
-export type InterpretationWindow<T> = {
-  items: T[];
-  page: number;
-  pageSize: number;
-  total: number;
-  from: number;
-  to: number;
-};
+export type InterpretationWindow<T> = CatalogWindow<T>;
 
 export function paginateInterpretations<T>(
   items: readonly T[],
   page: number,
   pageSize = INTERPRETATION_PAGE_SIZE,
 ): InterpretationWindow<T> {
-  const sliced = slicePage([...items], page, pageSize);
-  const from = sliced.total === 0 ? 0 : (sliced.page - 1) * pageSize + 1;
-  const to = sliced.total === 0 ? 0 : Math.min(sliced.page * pageSize, sliced.total);
-  return { items: sliced.items, page: sliced.page, pageSize, total: sliced.total, from, to };
+  return paginateCatalog(items, page, pageSize);
 }
 
 export function interpretationResultLabel(from: number, to: number, filtered: number, catalog: number): string {
-  const catalogNoun = catalog === 1 ? "letter" : "letters";
-  if (filtered === 0) return `Showing 0 of ${formatNumber(catalog)} ${catalogNoun}`;
-  const noun = filtered === 1 ? "letter" : "letters";
-  const range = `${formatNumber(from)}–${formatNumber(to)}`;
-  const of = filtered === catalog ? catalog : filtered;
-  return `Showing ${range} of ${formatNumber(of)} ${noun}`;
+  return catalogResultLabel(from, to, filtered, catalog, "letter", "letters");
 }
 
 export function filterInterpretations(
@@ -184,7 +178,7 @@ export function filterInterpretations(
     if (year != null && Number(item.date.slice(0, 4)) !== year) return false;
     if (decade && decadeLabel(item.date) !== decade) return false;
     if (cfr && !item.cfr_sections.some((section) => citationMatchesQuery(section, cfr))) return false;
-    return matchesQuery(searchBlob(item), query);
+    return catalogMatchesQuery(searchBlob(item), query);
   });
   return matched.sort((left, right) => compareInterpretations(left, right, sort));
 }
@@ -239,7 +233,7 @@ export function interpretationIndexFromRecords(records: readonly PipelineInterpr
 }
 
 function parseIndexItem(value: unknown, index: number, seen: Set<string>): InterpretationIndexItem {
-  const row = record(value, index, "Interpretation index");
+  const row = catalogRecord(value, "Interpretation index", index);
   if ("response_text" in row) throw new Error(`Interpretation index ${index} includes letter text.`);
   const item = parseShared(row, index, seen, "Interpretation index");
   return {
@@ -251,20 +245,20 @@ function parseIndexItem(value: unknown, index: number, seen: Set<string>): Inter
     cfr_sections: item.cfr_sections,
     withdrawn: item.withdrawn,
     supersedes_prior_letter: item.supersedes_prior_letter,
-    summary: requireString(row, "summary", index, "Interpretation index"),
+    summary: catalogRequireString(row, "summary", "Interpretation index", index),
     url: item.url,
     pdf_url: item.pdf_url,
   };
 }
 
 function parseInterpretation(value: unknown, index: number, seen: Set<string>): PipelineInterpretation {
-  const row = record(value, index, "Interpretation");
+  const row = catalogRecord(value, "Interpretation", index);
   const item = parseShared(row, index, seen, "Interpretation");
   return {
     ...item,
     country: optionalString(row, "country", index, "Interpretation"),
-    summary: requireString(row, "summary", index, "Interpretation"),
-    response_text: requireString(row, "response_text", index, "Interpretation"),
+    summary: catalogRequireString(row, "summary", "Interpretation", index),
+    response_text: catalogRequireString(row, "response_text", "Interpretation", index),
   };
 }
 
@@ -274,22 +268,22 @@ function parseShared(
   seen: Set<string>,
   label: string,
 ): Omit<PipelineInterpretation, "country" | "summary" | "response_text"> {
-  const url = requireUrl(row, "url", index, label);
+  const url = catalogRequireHttpsUrl(row, "url", label, index);
   const slug = interpretationSlugFromUrl(url);
   if (!isInterpretationSlug(slug)) throw new Error(`${label} ${index} has a bad URL slug.`);
   if (seen.has(slug)) throw new Error(`Duplicate interpretation slug ${slug}.`);
   seen.add(slug);
   return {
     slug,
-    ref_id: requireString(row, "ref_id", index, label),
-    date: requireDate(row, "date", index, label),
+    ref_id: catalogRequireString(row, "ref_id", label, index),
+    date: catalogRequireDate(row, "date", label, index),
     company: optionalString(row, "company", index, label),
     state: optionalString(row, "state", index, label),
-    cfr_sections: stringList(row, "cfr_sections", index, label),
+    cfr_sections: catalogStringList(row, "cfr_sections", label, index),
     withdrawn: requireBoolean(row, "withdrawn", index, label),
     supersedes_prior_letter: optionalBoolean(row, "supersedes_prior_letter", index, label),
     url,
-    pdf_url: requireUrl(row, "pdf_url", index, label),
+    pdf_url: catalogRequireHttpsUrl(row, "pdf_url", label, index),
   };
 }
 
@@ -335,19 +329,10 @@ function compareInterpretations(
   return left.slug.localeCompare(right.slug, undefined, { numeric: true }) * direction;
 }
 
-function matchesQuery(blob: string, query: string): boolean {
-  const normalized = normalizeSearch(query);
-  if (!normalized) return true;
-  if (blob.includes(normalized)) return true;
-  const compactQuery = normalized.replaceAll(" ", "");
-  if (!compactQuery) return true;
-  return blob.replaceAll(" ", "").includes(compactQuery);
-}
-
 function searchBlob(item: InterpretationIndexItem): string {
   const cached = searchBlobs.get(item);
   if (cached) return cached;
-  const blob = normalizeSearch(
+  const blob = normalizeCatalogSearch(
     [
       item.slug,
       item.ref_id,
@@ -365,42 +350,12 @@ function searchBlob(item: InterpretationIndexItem): string {
   return blob;
 }
 
-function normalizeSearch(value: string): string {
-  return value
-    .toLowerCase()
-    .replaceAll("§", " ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function record(value: unknown, index: number, label: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error(`${label} ${index} is not an object.`);
-  }
-  return value as Record<string, unknown>;
-}
-
-function requireString(row: Record<string, unknown>, key: string, index: number, label: string): string {
-  const value = row[key];
-  if (typeof value !== "string" || value.trim() === "") {
-    throw new Error(`${label} ${index} is missing ${key}.`);
-  }
-  return value;
-}
-
 function optionalString(row: Record<string, unknown>, key: string, index: number, label: string): string | null {
   if (!(key in row) || row[key] == null) return null;
   const value = row[key];
   if (typeof value !== "string") throw new Error(`${label} ${index} has an invalid ${key}.`);
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
-}
-
-function requireDate(row: Record<string, unknown>, key: string, index: number, label: string): string {
-  const value = requireString(row, key, index, label);
-  if (!ISO_DATE.test(value)) throw new Error(`${label} ${index} has a bad ${key}.`);
-  return value;
 }
 
 function requireBoolean(row: Record<string, unknown>, key: string, index: number, label: string): boolean {
@@ -414,22 +369,3 @@ function optionalBoolean(row: Record<string, unknown>, key: string, index: numbe
   return requireBoolean(row, key, index, label);
 }
 
-function requireUrl(row: Record<string, unknown>, key: string, index: number, label: string): string {
-  const value = requireString(row, key, index, label);
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error(`${label} ${index} has an invalid ${key}.`);
-  }
-  if (url.protocol !== "https:") throw new Error(`${label} ${index} ${key} is not https.`);
-  return value;
-}
-
-function stringList(row: Record<string, unknown>, key: string, index: number, label: string): string[] {
-  const value = row[key];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || item.trim() === "")) {
-    throw new Error(`${label} ${index} has an invalid ${key}.`);
-  }
-  return value;
-}

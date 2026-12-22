@@ -1,6 +1,16 @@
+import {
+  catalogMatchesQuery,
+  catalogRecord,
+  catalogRequireDate,
+  catalogRequireHttpsUrl,
+  catalogRequireString,
+  catalogResultLabel,
+  catalogStringList,
+  normalizeCatalogSearch,
+  paginateCatalog,
+  type CatalogWindow,
+} from "@/lib/catalog";
 import { cfrCitationText, displayCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
-import { formatNumber } from "@/lib/format";
-import { slicePage } from "@/lib/paging";
 
 /**
  * One issued PHMSA (or earlier RSPA) pipeline advisory bulletin.
@@ -64,7 +74,7 @@ export type CitedCfrLink = {
   label: string;
 };
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BULLETIN = "Advisory bulletin";
 const searchBlobs = new WeakMap<AdvisoryBulletin, string>();
 
 export function bulletinAnchor(documentNumber: string): string {
@@ -115,14 +125,7 @@ export function advisoryBulletinParts(bulletins: readonly AdvisoryBulletin[]): n
 /** Same page size the bulletin list shows before Previous / Next. The home docket uses 50. */
 export const ADVISORY_PAGE_SIZE = 10;
 
-export type AdvisoryBulletinWindow<T> = {
-  items: T[];
-  page: number;
-  pageSize: number;
-  total: number;
-  from: number;
-  to: number;
-};
+export type AdvisoryBulletinWindow<T> = CatalogWindow<T>;
 
 /** One page of an already filtered list. Page numbers outside the list clamp to the ends. */
 export function paginateAdvisoryBulletins<T>(
@@ -130,10 +133,7 @@ export function paginateAdvisoryBulletins<T>(
   page: number,
   pageSize = ADVISORY_PAGE_SIZE,
 ): AdvisoryBulletinWindow<T> {
-  const sliced = slicePage([...items], page, pageSize);
-  const from = sliced.total === 0 ? 0 : (sliced.page - 1) * pageSize + 1;
-  const to = sliced.total === 0 ? 0 : Math.min(sliced.page * pageSize, sliced.total);
-  return { items: sliced.items, page: sliced.page, pageSize, total: sliced.total, from, to };
+  return paginateCatalog(items, page, pageSize);
 }
 
 /**
@@ -142,12 +142,7 @@ export function paginateAdvisoryBulletins<T>(
  * An empty match says 0 of the catalog, so the label does not pretend the catalog is empty.
  */
 export function advisoryResultLabel(from: number, to: number, filtered: number, catalog: number): string {
-  const catalogNoun = catalog === 1 ? "bulletin" : "bulletins";
-  if (filtered === 0) return `Showing 0 of ${formatNumber(catalog)} ${catalogNoun}`;
-  const noun = filtered === 1 ? "bulletin" : "bulletins";
-  const range = `${formatNumber(from)}–${formatNumber(to)}`;
-  const of = filtered === catalog ? catalog : filtered;
-  return `Showing ${range} of ${formatNumber(of)} ${noun}`;
+  return catalogResultLabel(from, to, filtered, catalog, "bulletin", "bulletins");
 }
 
 export function filterAdvisoryBulletins(
@@ -169,7 +164,7 @@ export function filterAdvisoryBulletins(
     const year = Number(bulletin.date.slice(0, 4));
     if (fromYear != null && year < fromYear) return false;
     if (toYear != null && year > toYear) return false;
-    return matchesQuery(searchBlob(bulletin), query);
+    return catalogMatchesQuery(searchBlob(bulletin), query);
   });
   return matched.sort((left, right) => compareAdvisoryBulletins(left, right, sort));
 }
@@ -183,22 +178,22 @@ export function loadAdvisoryBulletins(value: unknown): AdvisoryBulletin[] {
 }
 
 function parseBulletin(value: unknown, index: number, seen: Set<string>): AdvisoryBulletin {
-  const row = record(value, index);
-  const documentNumber = requireString(row, "documentNumber", index);
+  const row = catalogRecord(value, BULLETIN, index);
+  const documentNumber = catalogRequireString(row, "documentNumber", BULLETIN, index);
   if (seen.has(documentNumber)) throw new Error(`Duplicate advisory bulletin ${documentNumber}.`);
   seen.add(documentNumber);
   const bulletin: AdvisoryBulletin = {
     documentNumber,
-    adbNumber: requireString(row, "adbNumber", index),
-    title: requireString(row, "title", index),
-    date: requireDate(row, "date", index),
-    frCitation: requireString(row, "frCitation", index),
-    docketNumbers: stringList(row, "docketNumbers", index),
-    summary: requireString(row, "summary", index),
+    adbNumber: catalogRequireString(row, "adbNumber", BULLETIN, index),
+    title: catalogRequireString(row, "title", BULLETIN, index),
+    date: catalogRequireDate(row, "date", BULLETIN, index),
+    frCitation: catalogRequireString(row, "frCitation", BULLETIN, index),
+    docketNumbers: catalogStringList(row, "docketNumbers", BULLETIN, index),
+    summary: catalogRequireString(row, "summary", BULLETIN, index),
     cfrParts: partList(row, index),
-    cfrSections: stringList(row, "cfrSections", index),
-    pdfUrl: requireUrl(row, "pdfUrl", index),
-    federalRegisterUrl: requireUrl(row, "federalRegisterUrl", index),
+    cfrSections: catalogStringList(row, "cfrSections", BULLETIN, index),
+    pdfUrl: catalogRequireHttpsUrl(row, "pdfUrl", BULLETIN, index),
+    federalRegisterUrl: catalogRequireHttpsUrl(row, "federalRegisterUrl", BULLETIN, index),
   };
   const phmsaUrl = optionalUrl(row, "phmsaUrl", index);
   if (phmsaUrl) bulletin.phmsaUrl = phmsaUrl;
@@ -213,93 +208,49 @@ function parseBulletin(value: unknown, index: number, seen: Set<string>): Adviso
 
 function parseStatus(value: unknown, index: number): AdvisoryBulletinStatus | undefined {
   if (value == null) return undefined;
-  const row = record(value, index);
-  const kind = requireString(row, "kind", index);
+  const row = catalogRecord(value, BULLETIN, index);
+  const kind = catalogRequireString(row, "kind", BULLETIN, index);
   if (kind !== "corrected" && kind !== "rescinded") {
     throw new Error(`Advisory bulletin ${index} has an unknown status.`);
   }
   return {
     kind,
-    date: requireDate(row, "date", index),
-    documentNumber: requireString(row, "documentNumber", index),
-    frCitation: requireString(row, "frCitation", index),
-    pdfUrl: requireUrl(row, "pdfUrl", index),
-    federalRegisterUrl: requireUrl(row, "federalRegisterUrl", index),
-    note: requireString(row, "note", index),
+    date: catalogRequireDate(row, "date", BULLETIN, index),
+    documentNumber: catalogRequireString(row, "documentNumber", BULLETIN, index),
+    frCitation: catalogRequireString(row, "frCitation", BULLETIN, index),
+    pdfUrl: catalogRequireHttpsUrl(row, "pdfUrl", BULLETIN, index),
+    federalRegisterUrl: catalogRequireHttpsUrl(row, "federalRegisterUrl", BULLETIN, index),
+    note: catalogRequireString(row, "note", BULLETIN, index),
   };
 }
 
 function parseRelation(value: unknown, index: number): AdvisoryBulletinRelation | undefined {
   if (value == null) return undefined;
-  const row = record(value, index);
-  const kind = requireString(row, "kind", index);
+  const row = catalogRecord(value, BULLETIN, index);
+  const kind = catalogRequireString(row, "kind", BULLETIN, index);
   if (kind !== "updates" && kind !== "updated_by") {
     throw new Error(`Advisory bulletin ${index} has an unknown relation.`);
   }
   return {
     kind,
-    documentNumber: requireString(row, "documentNumber", index),
-    adbNumber: requireString(row, "adbNumber", index),
-    date: requireDate(row, "date", index),
+    documentNumber: catalogRequireString(row, "documentNumber", BULLETIN, index),
+    adbNumber: catalogRequireString(row, "adbNumber", BULLETIN, index),
+    date: catalogRequireDate(row, "date", BULLETIN, index),
   };
 }
 
 function parseSameNumber(value: unknown, index: number): AdvisoryBulletinSameNumber | undefined {
   if (value == null) return undefined;
-  const row = record(value, index);
+  const row = catalogRecord(value, BULLETIN, index);
   return {
-    documentNumber: requireString(row, "documentNumber", index),
-    date: requireDate(row, "date", index),
+    documentNumber: catalogRequireString(row, "documentNumber", BULLETIN, index),
+    date: catalogRequireDate(row, "date", BULLETIN, index),
   };
-}
-
-function record(value: unknown, index: number): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error(`Advisory bulletin ${index} is not an object.`);
-  }
-  return value as Record<string, unknown>;
-}
-
-function requireString(row: Record<string, unknown>, key: string, index: number): string {
-  const value = row[key];
-  if (typeof value !== "string" || value.trim() === "") {
-    throw new Error(`Advisory bulletin ${index} is missing ${key}.`);
-  }
-  return value;
-}
-
-function requireDate(row: Record<string, unknown>, key: string, index: number): string {
-  const value = requireString(row, key, index);
-  if (!ISO_DATE.test(value)) throw new Error(`Advisory bulletin ${index} has a bad ${key}.`);
-  return value;
-}
-
-function requireUrl(row: Record<string, unknown>, key: string, index: number): string {
-  return httpsUrl(requireString(row, key, index), index, key);
 }
 
 function optionalUrl(row: Record<string, unknown>, key: string, index: number): string | undefined {
   if (!(key in row) || row[key] == null) return undefined;
-  return httpsUrl(requireString(row, key, index), index, key);
-}
-
-function httpsUrl(value: string, index: number, key: string): string {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error(`Advisory bulletin ${index} has an invalid ${key}.`);
-  }
-  if (url.protocol !== "https:") throw new Error(`Advisory bulletin ${index} ${key} is not https.`);
-  return value;
-}
-
-function stringList(row: Record<string, unknown>, key: string, index: number): string[] {
-  const value = row[key];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || item.trim() === "")) {
-    throw new Error(`Advisory bulletin ${index} has an invalid ${key}.`);
-  }
-  return value;
+  return catalogRequireHttpsUrl(row, key, BULLETIN, index);
 }
 
 function partList(row: Record<string, unknown>, index: number): number[] {
@@ -319,20 +270,11 @@ function compareAdvisoryBulletins(left: AdvisoryBulletin, right: AdvisoryBulleti
   return left.documentNumber.localeCompare(right.documentNumber, undefined, { numeric: true }) * direction;
 }
 
-function matchesQuery(blob: string, query: string): boolean {
-  const normalized = normalizeSearch(query);
-  if (!normalized) return true;
-  if (blob.includes(normalized)) return true;
-  const compactQuery = normalized.replaceAll(" ", "");
-  if (!compactQuery) return true;
-  return blob.replaceAll(" ", "").includes(compactQuery);
-}
-
 function searchBlob(bulletin: AdvisoryBulletin): string {
   const cached = searchBlobs.get(bulletin);
   if (cached) return cached;
   const parts = bulletin.cfrParts.map((part) => `part ${part}`);
-  const blob = normalizeSearch(
+  const blob = normalizeCatalogSearch(
     [
       bulletin.documentNumber,
       bulletin.adbNumber,
@@ -355,13 +297,4 @@ function searchBlob(bulletin: AdvisoryBulletin): string {
   );
   searchBlobs.set(bulletin, blob);
   return blob;
-}
-
-function normalizeSearch(value: string): string {
-  return value
-    .toLowerCase()
-    .replaceAll("§", " ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
