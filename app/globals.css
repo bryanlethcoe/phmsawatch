@@ -1203,6 +1203,43 @@ main {
   overflow-x: auto;
 }
 
+.outcome-block {
+  margin-top: 1.6rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--color-ink);
+}
+
+.outcome-block h2 {
+  margin: 0.7rem 0 0.35rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.outcome-notes {
+  margin: 0.4rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--color-muted);
+}
+
+.outcome-notes li + li {
+  margin-top: 0.35rem;
+}
+
+.trend-table td .note {
+  display: inline;
+}
+
+.table-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 799px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
 .home-latest {
   display: block;
 }
