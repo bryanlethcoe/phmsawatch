@@ -17,6 +17,8 @@ export const CRAWLER_FILTER_PARAMS = [
   "from",
   "to",
   "cause",
+  "left",
+  "right",
 ] as const;
 
 /** Seconds. Google ignores this. Bing, DuckDuckGo, and other crawlers still honor it. */
