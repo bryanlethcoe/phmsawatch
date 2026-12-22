@@ -105,6 +105,9 @@ export default async function HomePage({
                 </dd>
               </div>
             </dl>
+            <p className="note">
+              <Link href="/outcomes">Proposed, assessed, withdrawn, and time-to-close outcomes</Link>
+            </p>
           </EnforcementBlock>
           <IncidentDamageLine
             amount={summary.property_damage}

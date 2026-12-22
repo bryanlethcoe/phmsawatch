@@ -39,7 +39,10 @@ const SOURCES: Source[] = [
       { href: "https://primis.phmsa.dot.gov/enforcement-data/", label: "PHMSA PRIMIS enforcement data", external: true },
       { href: ENFORCEMENT_EXPORT, label: "Bulk export", external: true },
     ],
-    here: [{ href: "/?type=enforcement", label: "Enforcement filings" }],
+    here: [
+      { href: "/?type=enforcement", label: "Enforcement filings" },
+      { href: "/outcomes", label: "Enforcement outcomes" },
+    ],
     summary:
       "Enforcement actions from 2002 to the present, including corrective action orders (CAOs), notices of proposed safety order (NOPSOs), notices of probable violation (NOPVs), notices of amendment (NOAs), warning letters, civil penalties, and 49 CFR citations. Case pages link to the official PHMSA enforcement PDFs.",
     agency: "PHMSA updates the bulk export monthly, typically on or before the 7th, and posts major actions as they are issued.",
