@@ -10,7 +10,7 @@ import {
   paginateCatalog,
   type CatalogWindow,
 } from "@/lib/catalog";
-import { cfrCitationText, displayCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
+import { cfrCitationText, cfrHref, displayCfrSections } from "@/lib/cfr";
 
 /**
  * One issued PHMSA (or earlier RSPA) pipeline advisory bulletin.
@@ -81,11 +81,6 @@ export function bulletinAnchor(documentNumber: string): string {
   return `bulletin-${documentNumber}`;
 }
 
-/** Same path `cfrHref` builds in `lib/records.ts`, without pulling that module into the browser bundle. */
-export function advisoryCfrHref(section: string): string {
-  return `/cfr/${sectionSlugFromCfr(section)}`;
-}
-
 /**
  * Section chips, plus a part chip when the bulletin cites that part and no section of it.
  * Labels stay on the citation. Short eCFR subjects are not used here.
@@ -103,7 +98,7 @@ export function citedCfrLinks(bulletin: Pick<AdvisoryBulletin, "cfrParts" | "cfr
     .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
   return [...sections, ...parts].map((section) => ({
     section,
-    href: advisoryCfrHref(section),
+    href: cfrHref(section),
     label: cfrCitationText(section),
   }));
 }

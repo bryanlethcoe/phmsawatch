@@ -1,4 +1,4 @@
-import { normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
+import { cfrHref, normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
 import { safeDecode } from "@/lib/format";
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
 import { cleanReductionBasis, tallyAssessed, tallyProposed } from "@/lib/penalty";
@@ -489,6 +489,4 @@ export function operatorHref(opid: string): string {
   return `/operators/${encodeURIComponent(opid)}`;
 }
 
-export function cfrHref(section: string): string {
-  return `/cfr/${sectionSlug(section)}`;
-}
+export { cfrHref };

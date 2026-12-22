@@ -104,6 +104,11 @@ export function sectionSlugFromCfr(section: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** Site path for a 49 CFR section or part page. */
+export function cfrHref(section: string): string {
+  return `/cfr/${sectionSlugFromCfr(section)}`;
+}
+
 export function canonicalCfrSlug(param: string): string {
   return sectionSlugFromCfr(safeDecode(param));
 }
@@ -113,7 +118,7 @@ export function cfrRedirectTarget(param: string): string | null {
   const decoded = safeDecode(param);
   const canonical = sectionSlugFromCfr(decoded);
   if (!canonical || canonical === decoded) return null;
-  return `/cfr/${canonical}`;
+  return cfrHref(canonical);
 }
 
 function chooseCfrDisplay(normalized: readonly string[]): string {
