@@ -69,7 +69,7 @@ test("Panhandle shows the PHMSA withdrawal and the DOJ civil penalty", () => {
   );
   assert.equal(
     view?.line,
-    "Proposed $2,473,912 · Withdrawn by PHMSA · Resolved through DOJ for $1,425,000 (3:25-cv-01001)",
+    "Proposed $2,473,912 · Withdrawn by PHMSA · Resolved through DOJ for $1,425,000 (3:25-cv-01001), per PHMSA's DOJ cases listing",
   );
 });
 

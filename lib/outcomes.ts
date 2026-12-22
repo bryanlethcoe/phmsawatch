@@ -69,6 +69,7 @@ export interface RegionOutcome {
   assessedZero: number;
   withdrawn: number;
   notYetAssessed: number;
+  pendingProposed: number;
   closed: number;
   medianDaysToClose: number | null;
   closedWithDays: number;
@@ -88,6 +89,15 @@ export interface NamedCase {
   outcome: OutcomeKey;
   withdrawnDate: string | null;
   withdrawnDateMissing: boolean;
+  dojListed: boolean;
+  dojCivilPenalty: number | null;
+  dojCaseNumbers: string[];
+}
+
+export interface OutcomeDojCase {
+  cpfs: string[];
+  civil_penalty: number | null;
+  case_numbers: string[];
 }
 
 export interface ReductionBasisCount {
@@ -339,6 +349,7 @@ export function resolutionFieldsLoaded(records: OutcomeCase[]): boolean {
 export function buildOutcomesSnapshot(
   records: OutcomeCase[],
   source: "postgres" | "seed",
+  dojCases: OutcomeDojCase[] = [],
 ): OutcomesSnapshot {
   const enforcement = records;
   const proposedCases = enforcement.filter(hasProposedPenalty);
@@ -434,6 +445,8 @@ export function buildOutcomesSnapshot(
     withdrawnCases: namedList(
       enforcement.filter((record) => classifyOutcome(record) === "withdrawn"),
       (a, b) => (b.proposed_penalty ?? 0) - (a.proposed_penalty ?? 0) || a.case_or_report_id.localeCompare(b.case_or_report_id),
+      null,
+      dojCases,
     ),
     longestOpen: namedList(
       proposedCases.filter((record) => !isClosedCase(record) && record.assessed_penalty == null),
@@ -477,6 +490,9 @@ function regionOutcome(name: string, rows: OutcomeCase[]): RegionOutcome {
     assessedZero: rows.filter((record) => classifyOutcome(record) === "assessed_zero").length,
     withdrawn: rows.filter((record) => classifyOutcome(record) === "withdrawn").length,
     notYetAssessed: proposedRows.filter((record) => classifyOutcome(record) === "not_yet_assessed").length,
+    pendingProposed: proposedRows
+      .filter((record) => classifyOutcome(record) === "not_yet_assessed")
+      .reduce((sum, record) => sum + (record.proposed_penalty ?? 0), 0),
     closed: rows.filter(isClosedCase).length,
     medianDaysToClose: median(closedDays),
     closedWithDays: closedDays.length,
@@ -489,20 +505,27 @@ function namedList(
   rows: OutcomeCase[],
   compare: (a: OutcomeCase, b: OutcomeCase) => number,
   asOfDate: string | null = null,
+  dojCases: OutcomeDojCase[] = [],
 ): NamedCase[] {
-  return [...rows].sort(compare).slice(0, LIST_LIMIT).map((record) => ({
-    case_or_report_id: record.case_or_report_id,
-    operator_name: record.operator_name,
-    region: record.region,
-    date: record.date,
-    closed_date: record.closed_date,
-    proposed_penalty: record.proposed_penalty,
-    assessed_penalty: record.assessed_penalty,
-    days: record.closed_date ? daysBetween(record.date, record.closed_date) : daysBetween(record.date, asOfDate),
-    outcome: classifyOutcome(record) ?? "incomplete",
-    withdrawnDate: record.penalty_withdrawn_date ?? null,
-    withdrawnDateMissing: classifyOutcome(record) === "withdrawn" && !record.penalty_withdrawn_date,
-  }));
+  return [...rows].sort(compare).slice(0, LIST_LIMIT).map((record) => {
+    const doj = dojCases.find((item) => item.cpfs.includes(record.case_or_report_id)) ?? null;
+    return {
+      case_or_report_id: record.case_or_report_id,
+      operator_name: record.operator_name,
+      region: record.region,
+      date: record.date,
+      closed_date: record.closed_date,
+      proposed_penalty: record.proposed_penalty,
+      assessed_penalty: record.assessed_penalty,
+      days: record.closed_date ? daysBetween(record.date, record.closed_date) : daysBetween(record.date, asOfDate),
+      outcome: classifyOutcome(record) ?? "incomplete",
+      withdrawnDate: record.penalty_withdrawn_date ?? null,
+      withdrawnDateMissing: classifyOutcome(record) === "withdrawn" && !record.penalty_withdrawn_date,
+      dojListed: doj != null,
+      dojCivilPenalty: doj?.civil_penalty ?? null,
+      dojCaseNumbers: doj?.case_numbers.filter(Boolean) ?? [],
+    };
+  });
 }
 
 function reductionAmount(record: OutcomeCase): number {

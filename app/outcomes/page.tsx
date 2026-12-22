@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { listDojCases } from "@/lib/doj";
 import { loadOutcomeCases } from "@/lib/outcomes-data";
 import {
   OUTCOME_LABELS,
@@ -39,6 +40,7 @@ export default async function OutcomesPage({
 }) {
   const params = await searchParams;
   const loaded = await loadOutcomeCases();
+  const doj = await listDojCases();
   const facets = outcomesYearFacets(loaded.records);
   const filter = parseOutcomesYearFilter(params, facets);
   const years = [...new Set([...facets.years, filter.yearFrom, filter.yearTo].filter((year): year is number => year != null))].sort(
@@ -46,8 +48,8 @@ export default async function OutcomesPage({
   );
   const filtered = isOutcomesYearFiltered(filter);
   const scoped = filterOutcomesByOpenedYear(loaded.records, filter);
-  const data = buildOutcomesSnapshot(scoped.records, loaded.source);
-  const unfilteredAsOf = buildOutcomesSnapshot(loaded.records, loaded.source).dataAsOf;
+  const data = buildOutcomesSnapshot(scoped.records, loaded.source, doj.cases);
+  const unfilteredAsOf = buildOutcomesSnapshot(loaded.records, loaded.source, doj.cases).dataAsOf;
   const lead = outcomesYearLead(filter);
 
   return (
@@ -247,7 +249,8 @@ export default async function OutcomesPage({
           <p className="note">
             Region is the PHMSA office stored on the enforcement case. It is not inferred from the incident state. Headquarters
             appears when the source stores that region. The assessed percentage in each row compares that region&apos;s assessed
-            total with all of its proposed penalties, including open cases.
+            total with all of its proposed penalties, including open cases. Pending proposed is the proposed civil penalty on the
+            same cases counted in Not yet assessed.
           </p>
           <TableScrollHint />
           <div className="table-scroll">
@@ -264,6 +267,7 @@ export default async function OutcomesPage({
                   <th>Assessed $0</th>
                   <th>Withdrawn</th>
                   <th>Not yet assessed</th>
+                  <th>Pending proposed</th>
                   <th>Median days to close</th>
                 </tr>
               </thead>
@@ -288,6 +292,7 @@ export default async function OutcomesPage({
                     <td>{formatNumber(region.assessedZero)}</td>
                     <td>{formatNumber(region.withdrawn)}</td>
                     <td>{formatNumber(region.notYetAssessed)}</td>
+                    <td>{formatMoney(region.pendingProposed)}</td>
                     <td>{formatDays(region.medianDaysToCloseProposed, region.closedProposedWithDays)}</td>
                   </tr>
                 ))}
@@ -331,7 +336,7 @@ export default async function OutcomesPage({
         <CaseTable
           id="withdrawn-cases"
           title="Withdrawn penalties"
-          note="Cases classified as withdrawn from a stored withdrawn date, a resolution type that names a withdrawal, or the case-page rule for a closed proposed penalty with no assessed amount."
+          note="Cases classified as withdrawn from a stored withdrawn date, a resolution type that names a withdrawal, or the case-page rule for a closed proposed penalty with no assessed amount. A case stays in this list when PHMSA withdrew it. If PHMSA's DOJ cases listing names that case, the row says so and shows the listed civil penalty. That amount is not added to assessed totals."
           rows={data.withdrawnCases}
           empty="No loaded case is classified as withdrawn."
           showWithdrawnDate
@@ -515,7 +520,7 @@ function CaseTable({
                 <tr key={item.case_or_report_id}>
                   <td>
                     <Link href={`/records/${encodeURIComponent(item.case_or_report_id)}`}>{item.case_or_report_id}</Link>
-                    <span className="note"> · {OUTCOME_LABELS[item.outcome]}</span>
+                    <span className="note"> · {caseNote(item)}</span>
                   </td>
                   <td>{item.operator_name}</td>
                   <td>{item.region ?? "Region not in the source"}</td>
@@ -542,11 +547,26 @@ function CaseTable({
   );
 }
 
+function caseNote(item: NamedCase): string {
+  return withdrawnDojNote(item) ?? OUTCOME_LABELS[item.outcome];
+}
+
 function assessedCell(item: NamedCase): string {
+  const dojNote = withdrawnDojNote(item);
+  if (dojNote) return dojNote;
   if (item.outcome === "withdrawn" && item.assessed_penalty == null) return "Withdrawn, no penalty";
   if (item.assessed_penalty === 0) return "Assessed $0";
   if (item.assessed_penalty == null) return "Not yet assessed";
   return formatMoney(item.assessed_penalty);
+}
+
+function withdrawnDojNote(item: NamedCase): string | null {
+  if (item.outcome !== "withdrawn" || !item.dojListed) return null;
+  const numbers = item.dojCaseNumbers.join(", ");
+  if (item.dojCivilPenalty == null) {
+    return `Withdrawn by PHMSA. Named on PHMSA's DOJ cases listing${numbers ? ` (${numbers})` : ""}`;
+  }
+  return `Withdrawn by PHMSA. PHMSA's DOJ cases listing shows a civil penalty of ${formatMoney(item.dojCivilPenalty)}${numbers ? ` (${numbers})` : ""}`;
 }
 
 function formatDays(value: number | null, count: number): string {

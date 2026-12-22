@@ -137,6 +137,8 @@ test("regional totals keep proposed and assessed separate and use stored region 
   assert.equal(western?.assessed, 0);
   assert.equal(western?.withdrawn, 1);
   assert.equal(western?.notYetAssessed, 1);
+  assert.equal(western?.pendingProposed, 300);
+  assert.equal(snapshot.regions.find((item) => item.region === "Central")?.pendingProposed, 0);
   assert.equal(snapshot.regions.find((item) => item.region === "Headquarters")?.proposedCases, 0);
   assert.equal(snapshot.regions.find((item) => item.region === "Region not in the source")?.cases, 1);
   assert.equal(snapshot.coverage.withdrawnDatesStored, 1);
@@ -233,6 +235,86 @@ test("a year opened filter keeps one year when from and through match, and drops
   const snapshot = buildOutcomesSnapshot(filtered.records, "postgres");
   assert.equal(snapshot.enforcementCases, 1);
   assert.equal(snapshot.proposed, 100);
+});
+
+test("pending proposed follows the year opened filter and stays with not-yet-assessed cases", () => {
+  const records = [
+    row({
+      case_or_report_id: "open-2023",
+      region: "Eastern",
+      date: "2023-06-15",
+      status: "Open",
+      closed_date: null,
+      proposed_penalty: 933_200,
+      assessed_penalty: null,
+      collected_penalty: null,
+    }),
+    row({
+      case_or_report_id: "open-2024",
+      region: "Eastern",
+      date: "2024-02-01",
+      status: "Open",
+      closed_date: null,
+      proposed_penalty: 100_000,
+      assessed_penalty: null,
+      collected_penalty: null,
+    }),
+    row({
+      case_or_report_id: "withdrawn-open-amount",
+      region: "Eastern",
+      date: "2024-03-01",
+      proposed_penalty: 50_000,
+      assessed_penalty: null,
+      collected_penalty: null,
+      penalty_withdrawn_date: "2024-08-01",
+    }),
+  ];
+  const all = buildOutcomesSnapshot(records, "postgres");
+  assert.equal(all.regions.find((item) => item.region === "Eastern")?.notYetAssessed, 2);
+  assert.equal(all.regions.find((item) => item.region === "Eastern")?.pendingProposed, 1_033_200);
+  const filtered = filterOutcomesByOpenedYear(records, { yearFrom: 2024, yearTo: 2024 });
+  const year = buildOutcomesSnapshot(filtered.records, "postgres");
+  assert.equal(year.regions.find((item) => item.region === "Eastern")?.notYetAssessed, 1);
+  assert.equal(year.regions.find((item) => item.region === "Eastern")?.pendingProposed, 100_000);
+});
+
+test("a withdrawn case named on the DOJ listing keeps the withdrawn group and does not change assessed totals", () => {
+  const snapshot = buildOutcomesSnapshot(
+    [
+      row({
+        case_or_report_id: "42023011NOPV",
+        region: "Southwest",
+        proposed_penalty: 2_473_912,
+        assessed_penalty: null,
+        collected_penalty: null,
+        penalty_withdrawn_date: "2025-04-22",
+      }),
+      row({
+        case_or_report_id: "other-withdrawn",
+        region: "Southwest",
+        proposed_penalty: 10_000,
+        assessed_penalty: null,
+        collected_penalty: null,
+        penalty_withdrawn_date: "2024-01-01",
+      }),
+    ],
+    "postgres",
+    [
+      {
+        cpfs: ["42023011NOPV"],
+        civil_penalty: 1_425_000,
+        case_numbers: ["3:25-cv-01001"],
+      },
+    ],
+  );
+  assert.equal(snapshot.assessed, 0);
+  assert.equal(snapshot.outcomes.find((item) => item.key === "withdrawn")?.cases, 2);
+  assert.equal(snapshot.withdrawnCases[0]?.case_or_report_id, "42023011NOPV");
+  assert.equal(snapshot.withdrawnCases[0]?.outcome, "withdrawn");
+  assert.equal(snapshot.withdrawnCases[0]?.dojListed, true);
+  assert.equal(snapshot.withdrawnCases[0]?.dojCivilPenalty, 1_425_000);
+  assert.deepEqual(snapshot.withdrawnCases[0]?.dojCaseNumbers, ["3:25-cv-01001"]);
+  assert.equal(snapshot.withdrawnCases[1]?.dojListed, false);
 });
 
 test("compact money on this page still drops a trailing .0", () => {

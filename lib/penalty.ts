@@ -60,7 +60,9 @@ export function civilPenaltyView(record: PenaltyRecord, doj?: DojResolution | nu
   if (dojAmount != null && !phmsaKeptPenalty && (withdrawn || assessed === 0 || assessed == null)) {
     if (withdrawn || (hasProposed && (assessed == null || assessed === 0))) parts.push("Withdrawn by PHMSA");
     const numbers = (doj?.case_numbers ?? []).filter(Boolean).join(", ");
-    parts.push(`Resolved through DOJ for ${formatMoney(dojAmount)}${numbers ? ` (${numbers})` : ""}`);
+    parts.push(
+      `Resolved through DOJ for ${formatMoney(dojAmount)}${numbers ? ` (${numbers})` : ""}, per PHMSA's DOJ cases listing`,
+    );
   } else if (withdrawn) {
     parts.push("Withdrawn, no penalty");
   } else if (assessed === 0) {
@@ -79,7 +81,9 @@ export function civilPenaltyView(record: PenaltyRecord, doj?: DojResolution | nu
 
   if (dojAmount != null && phmsaKeptPenalty) {
     const numbers = (doj?.case_numbers ?? []).filter(Boolean).join(", ");
-    parts.push(`DOJ civil penalty ${formatMoney(dojAmount)}${numbers ? ` (${numbers})` : ""}`);
+    parts.push(
+      `DOJ civil penalty ${formatMoney(dojAmount)}${numbers ? ` (${numbers})` : ""}, per PHMSA's DOJ cases listing`,
+    );
   }
 
   if (record.collected_penalty != null && !withdrawn) {

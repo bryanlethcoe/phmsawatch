@@ -2,6 +2,7 @@ import { canQueryDatabase, ensureSchemaOnce, logError, markDatabaseDown, query }
 import { isUndefinedColumn } from "@/lib/pageview";
 import { remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
+import { listDojCases } from "@/lib/doj";
 import { buildOutcomesSnapshot, outcomeCaseFromRecord, type OutcomeCase, type OutcomesSnapshot } from "@/lib/outcomes";
 
 const OUTCOME_SELECT = `
@@ -61,7 +62,8 @@ export async function loadOutcomeCases(): Promise<OutcomeCaseLoad> {
 
 export async function loadOutcomes(): Promise<OutcomesSnapshot> {
   const loaded = await loadOutcomeCases();
-  return buildOutcomesSnapshot(loaded.records, loaded.source);
+  const doj = await listDojCases();
+  return buildOutcomesSnapshot(loaded.records, loaded.source, doj.cases);
 }
 
 async function loadPostgresOutcomeCases(): Promise<OutcomeCaseLoad | null> {
