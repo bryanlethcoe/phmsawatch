@@ -76,7 +76,13 @@ export default async function OutcomesPage({
           </p>
         ) : null}
 
-        <form className="search-box" action="/outcomes" method="get" aria-label="Filter outcomes by year opened">
+        <form
+          key={`${filter.yearFrom ?? "any"}-${filter.yearTo ?? "any"}`}
+          className="search-box"
+          action="/outcomes"
+          method="get"
+          aria-label="Filter outcomes by year opened"
+        >
           <div className="search-filters" style={{ display: "grid" }}>
             <label className="field-label" htmlFor="from">
               From year opened
@@ -415,6 +421,15 @@ function Coverage({ data }: { data: OutcomesSnapshot }) {
     notes.push(
       `${formatNumber(data.coverage.withdrawnDatesStored)} ${data.coverage.withdrawnDatesStored === 1 ? "case stores" : "cases store"} a penalty withdrawn date.`,
     );
+  }
+  if (data.coverage.resolutionFieldsLoaded) {
+    if (data.coverage.reductionBasisStored === 0) {
+      notes.push("No loaded case stores a reduction basis.");
+    } else {
+      notes.push(
+        `${formatNumber(data.coverage.reductionBasisStored)} ${data.coverage.reductionBasisStored === 1 ? "case stores" : "cases store"} a reduction basis.`,
+      );
+    }
   }
   if (data.coverage.closedDateMissing > 0) {
     notes.push(
