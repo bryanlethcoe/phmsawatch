@@ -1,3 +1,5 @@
+import { pgErrorCode } from "@/lib/db";
+
 /** Caps and privacy-friendly attribution for first-party pageviews. No IP addresses. */
 
 export const USER_AGENT_MAX = 300;
@@ -101,11 +103,6 @@ export function normalizeReferrer(
     if (!host || isInternalReferrerHost(host, requestHost)) continue;
     return host.slice(0, REFERRER_MAX);
   }
-  return null;
-}
-
-export function pgErrorCode(error: unknown): string | null {
-  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") return error.code;
   return null;
 }
 
