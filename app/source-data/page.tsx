@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 
 export const metadata: Metadata = {
   title: "Source Data",
@@ -232,9 +233,9 @@ function LinkList({ links }: { links: SourceLink[] }) {
     <span key={link.href}>
       {index > 0 ? " · " : null}
       {link.external ? (
-        <a href={link.href} rel="noopener noreferrer">
+        <SiteLink href={link.href}>
           {link.label}
-        </a>
+        </SiteLink>
       ) : (
         <Link href={link.href}>{link.label}</Link>
       )}

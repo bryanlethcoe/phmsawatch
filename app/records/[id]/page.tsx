@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { FoiaReadingRoom } from "@/components/foia-reading-room";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { EnforcementPdfLink } from "@/components/pdf-link";
+import { SiteLink } from "@/components/site-link";
 import { companyForOpid } from "@/lib/company-read";
 import { getRecord } from "@/lib/data";
 import { enrichIncidentReports } from "@/lib/case-incident-reports";
@@ -207,18 +208,18 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
         <p className="source-line">
           {isHttpUrl(record.source_url) ? (
-            <a href={record.source_url ?? undefined} rel="noopener noreferrer">
+            <SiteLink href={record.source_url ?? ""}>
               Official PHMSA source
-            </a>
+            </SiteLink>
           ) : (
             "Official source not listed"
           )}
           {isHttpUrl(record.source_page) && record.source_page !== record.source_url ? (
             <>
               {" · "}
-              <a href={record.source_page ?? undefined} rel="noopener noreferrer">
+              <SiteLink href={record.source_page ?? ""}>
                 Source page
-              </a>
+              </SiteLink>
             </>
           ) : null}
         </p>
@@ -236,9 +237,9 @@ function DocumentList({ documents, casePageUrl }: { documents: EnforcementDocume
         <ul className="doc-list">
           {documents.map((document) => (
             <li key={document.url}>
-              <a href={document.url} target="_blank" rel="noopener noreferrer">
+              <SiteLink href={document.url}>
                 {document.label} PDF ↗
-              </a>
+              </SiteLink>
             </li>
           ))}
         </ul>
@@ -246,9 +247,9 @@ function DocumentList({ documents, casePageUrl }: { documents: EnforcementDocume
         <p className="note">PHMSA has not posted a PDF for this case yet.</p>
       )}
       <p className="note">
-        <a href={casePageUrl} target="_blank" rel="noopener noreferrer">
+        <SiteLink href={casePageUrl}>
           PHMSA case page ↗
-        </a>
+        </SiteLink>
       </p>
     </section>
   );
@@ -319,9 +320,9 @@ function RelatedIncidents({
               )}
               <NrcNumberList numbers={numbers} present={present} />
               {report.pdf_url ? (
-                <a href={report.pdf_url} target="_blank" rel="noopener noreferrer">
+                <SiteLink href={report.pdf_url}>
                   30-day report PDF ↗
-                </a>
+                </SiteLink>
               ) : null}
             </li>
           );

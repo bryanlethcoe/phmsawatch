@@ -5,6 +5,7 @@ import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
+import { SiteLink } from "@/components/site-link";
 import { YearField } from "@/components/year-field";
 import { companyForOpid } from "@/lib/company-read";
 import { getOperatorPage } from "@/lib/data";
@@ -196,20 +197,17 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
 
         <p className="source-line">
           Official sources:{" "}
-          <a href="https://primis.phmsa.dot.gov/enforcement-data/" rel="noopener noreferrer">
+          <SiteLink href="https://primis.phmsa.dot.gov/enforcement-data/">
             PHMSA enforcement data
-          </a>
+          </SiteLink>
           {" · "}
-          <a
-            href="https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data"
-            rel="noopener noreferrer"
-          >
+          <SiteLink href="https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data">
             PHMSA incident and accident data
-          </a>
+          </SiteLink>
           {" · "}
-          <a href="https://nrc.uscg.mil/" rel="noopener noreferrer">
+          <SiteLink href="https://nrc.uscg.mil/">
             National Response Center
-          </a>
+          </SiteLink>
         </p>
       </div>
     </div>

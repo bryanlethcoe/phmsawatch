@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site-link";
 import { NRC_DISCLAIMER, NRC_SOURCE_URL } from "@/lib/nrc-display";
 
 export function NrcDisclaimer() {
@@ -6,9 +7,9 @@ export function NrcDisclaimer() {
       <p>{NRC_DISCLAIMER}</p>
       <p>
         Source:{" "}
-        <a href={NRC_SOURCE_URL} rel="noopener noreferrer">
+        <SiteLink href={NRC_SOURCE_URL}>
           National Response Center
-        </a>
+        </SiteLink>
       </p>
     </aside>
   );

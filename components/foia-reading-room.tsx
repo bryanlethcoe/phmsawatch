@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site-link";
 import type { FoiaGroup } from "@/lib/foia-group";
 import { foiaFileName, foiaFileNameNeeded, foiaOpenUrl } from "@/lib/foia-link";
 import type { FoiaRecordDocument } from "@/lib/foia-read";
@@ -77,15 +78,15 @@ export function FoiaFileLink({
   const listing = document.pageUrl !== href ? document.pageUrl : "";
   return (
     <>
-      <a href={href} target="_blank" rel="noopener noreferrer">
+      <SiteLink href={href}>
         {document.title} ↗
-      </a>
+      </SiteLink>
       {showName ? <p className="note">{name}</p> : null}
       {showName && listing ? (
         <p className="note">
-          <a href={listing} target="_blank" rel="noopener noreferrer">
+          <SiteLink href={listing}>
             from PHMSA listing page
-          </a>
+          </SiteLink>
         </p>
       ) : null}
     </>
