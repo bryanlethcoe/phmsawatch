@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { InterpretationBrowser } from "@/components/interpretation-browser";
 import { InterpretationDisclaimer } from "@/components/interpretation-disclaimer";
+import { SiteLink } from "@/components/site-link";
 import { interpretationIndex } from "@/lib/interpretation-index";
 import { citedInterpretationCfrLinks, INTERPRETATION_INDEX_URL, PENDING_INTERPRETATIONS_URL } from "@/lib/interpretations";
 import { pendingInterpretationReview } from "@/lib/pending-interpretations";
@@ -40,9 +41,9 @@ export default function InterpretationsPage() {
         <InterpretationBrowser items={interpretationIndex} />
         <p className="source-line">
           Source:{" "}
-          <a href={INTERPRETATION_INDEX_URL} rel="noopener noreferrer">
+          <SiteLink href={INTERPRETATION_INDEX_URL}>
             PHMSA Letters of Interpretation
-          </a>
+          </SiteLink>
         </p>
       </div>
     </div>
@@ -65,9 +66,9 @@ function PendingInterpretations() {
         PHMSA posts incoming pipeline interpretation requests for a 30-day public comment period, then issues a written
         response. Status below is from PHMSA’s OPS Interpretation Review page, last updated {pending.source_page_last_updated}.
         Checked {formatDate(pending.checked_as_of)}.{" "}
-        <a href={PENDING_INTERPRETATIONS_URL} rel="noopener noreferrer">
+        <SiteLink href={PENDING_INTERPRETATIONS_URL}>
           OPS Interpretation Review
-        </a>
+        </SiteLink>
       </p>
       {open.length === 0 ? (
         <p className="note">No interpretation requests are currently open for public comment.</p>
@@ -110,9 +111,9 @@ function PendingTable({
             return (
               <tr key={item.ref_id}>
                 <td>
-                  <a href={item.request_url} rel="noopener noreferrer">
+                  <SiteLink href={item.request_url}>
                     {item.ref_id}
-                  </a>
+                  </SiteLink>
                 </td>
                 <td>{item.company}</td>
                 <td>

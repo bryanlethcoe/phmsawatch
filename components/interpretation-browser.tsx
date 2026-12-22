@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
+import { SiteLink } from "@/components/site-link";
 import {
   INTERPRETATION_PAGE_SIZE,
   citedInterpretationCfrLinks,
@@ -253,12 +254,12 @@ function InterpretationCard({ item }: { item: InterpretationIndexItem }) {
         <Link className="pdf-link" href={interpretationHref(item.slug)}>
           Read letter
         </Link>
-        <a className="pdf-link" href={item.pdf_url} target="_blank" rel="noopener noreferrer">
+        <SiteLink className="pdf-link" href={item.pdf_url}>
           PDF
-        </a>
-        <a className="pdf-link" href={item.url} target="_blank" rel="noopener noreferrer">
+        </SiteLink>
+        <SiteLink className="pdf-link" href={item.url}>
           PHMSA
-        </a>
+        </SiteLink>
       </p>
     </article>
   );

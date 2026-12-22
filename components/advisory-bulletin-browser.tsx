@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
+import { SiteLink } from "@/components/site-link";
 import {
   ADVISORY_PAGE_SIZE,
   advisoryBulletinParts,
@@ -169,9 +170,9 @@ function AdvisoryBulletinCard({ bulletin }: { bulletin: AdvisoryBulletin }) {
         <span className="bulletin-badges">
           <span className="bulletin-badge">{bulletin.adbNumber}</span>
           {bulletin.status && statusLabel ? (
-            <a className={`bulletin-badge ${bulletin.status.kind}`} href={bulletin.status.federalRegisterUrl} target="_blank" rel="noopener noreferrer">
+            <SiteLink className={`bulletin-badge ${bulletin.status.kind}`} href={bulletin.status.federalRegisterUrl}>
               {statusLabel}
-            </a>
+            </SiteLink>
           ) : null}
         </span>
         <time dateTime={bulletin.date}>{formatDate(bulletin.date)}</time>
@@ -197,28 +198,28 @@ function AdvisoryBulletinCard({ bulletin }: { bulletin: AdvisoryBulletin }) {
         </div>
       ) : null}
       <p className="bulletin-links">
-        <a className="pdf-link" href={bulletin.pdfUrl} target="_blank" rel="noopener noreferrer">
+        <SiteLink className="pdf-link" href={bulletin.pdfUrl}>
           PDF
-        </a>
-        <a className="pdf-link" href={bulletin.federalRegisterUrl} target="_blank" rel="noopener noreferrer">
+        </SiteLink>
+        <SiteLink className="pdf-link" href={bulletin.federalRegisterUrl}>
           Federal Register
-        </a>
+        </SiteLink>
         {bulletin.phmsaUrl ? (
-          <a className="pdf-link" href={bulletin.phmsaUrl} target="_blank" rel="noopener noreferrer">
+          <SiteLink className="pdf-link" href={bulletin.phmsaUrl}>
             PHMSA
-          </a>
+          </SiteLink>
         ) : null}
       </p>
       {bulletin.status ? (
         <p className="note bulletin-note">
           {bulletin.status.note}{" "}
-          <a href={bulletin.status.pdfUrl} target="_blank" rel="noopener noreferrer">
+          <SiteLink href={bulletin.status.pdfUrl}>
             {noticeWord} PDF
-          </a>
+          </SiteLink>
           {" · "}
-          <a href={bulletin.status.federalRegisterUrl} target="_blank" rel="noopener noreferrer">
+          <SiteLink href={bulletin.status.federalRegisterUrl}>
             {noticeWord} in the Federal Register
-          </a>
+          </SiteLink>
           {" · "}
           <span className="mono">{bulletin.status.frCitation}</span>
         </p>

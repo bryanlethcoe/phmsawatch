@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
+import { SiteLink } from "@/components/site-link";
 import { formatDate, recordTypeLabel, safeDecode } from "@/lib/format";
 import { formatCoordinate, formatNrcClock, nrcFlagLabel, nrcTitle } from "@/lib/nrc-display";
 import { nrcReasonLabel } from "@/lib/nrc-filter";
@@ -134,15 +135,15 @@ export default async function NrcPage({ params }: { params: Promise<{ seqnos: st
         <NewsletterPrompt context="nrc" />
 
         <p className="source-line">
-          <a href="https://nrc.uscg.mil/" rel="noopener noreferrer">
+          <SiteLink href="https://nrc.uscg.mil/">
             National Response Center
-          </a>
+          </SiteLink>
           {record.source_url ? (
             <>
               {" · "}
-              <a href={record.source_url} rel="noopener noreferrer">
+              <SiteLink href={record.source_url}>
                 CY{record.source_year ? String(record.source_year).slice(-2) : ""} workbook
-              </a>
+              </SiteLink>
             </>
           ) : null}
           {record.data_as_of ? ` · File dated ${record.data_as_of}` : null}

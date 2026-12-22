@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 import { listDojCases } from "@/lib/doj";
 import { getRecord } from "@/lib/data";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -61,9 +62,9 @@ async function CpfLink({ cpf }: { cpf: string }) {
   const record = await getRecord(cpf);
   if (!record) {
     return (
-      <a href={`https://primis.phmsa.dot.gov/enforcement-data/case/${encodeURIComponent(cpf)}`} rel="noopener noreferrer">
+      <SiteLink href={`https://primis.phmsa.dot.gov/enforcement-data/case/${encodeURIComponent(cpf)}`}>
         {cpf}
-      </a>
+      </SiteLink>
     );
   }
   return <Link href={`/records/${encodeURIComponent(cpf)}`}>{cpf}</Link>;

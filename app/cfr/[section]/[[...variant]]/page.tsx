@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CfrInterpretations } from "@/components/cfr-interpretations";
 import { Pager } from "@/components/pager";
+import { SiteLink } from "@/components/site-link";
 import { RecordList } from "@/components/record-list";
 import { YearField } from "@/components/year-field";
 import { cfrCitationLabel, cfrRedirectTarget, isPartOnlyCitation, sectionSlugFromCfr } from "@/lib/cfr";
@@ -91,9 +92,9 @@ export default async function CfrSectionPage({ params }: { params: Promise<{ sec
         <h1 className="page-title">{heading}</h1>
         {regulationUrl ? (
           <p className="ecfr-line">
-            <a href={regulationUrl} target="_blank" rel="noopener noreferrer">
+            <SiteLink href={regulationUrl}>
               {ecfrLinkLabel(match.section)}
-            </a>
+            </SiteLink>
           </p>
         ) : null}
         <p className="lede">
@@ -159,9 +160,9 @@ function InterpretationOnlyCfrPage({ section }: { section: string; slug: string 
         <h1 className="page-title">{heading}</h1>
         {regulationUrl ? (
           <p className="ecfr-line">
-            <a href={regulationUrl} target="_blank" rel="noopener noreferrer">
+            <SiteLink href={regulationUrl}>
               {ecfrLinkLabel(section)}
-            </a>
+            </SiteLink>
           </p>
         ) : null}
         <p className="lede">

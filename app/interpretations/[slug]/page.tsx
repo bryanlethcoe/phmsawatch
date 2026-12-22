@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { InterpretationDisclaimer } from "@/components/interpretation-disclaimer";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
+import { SiteLink } from "@/components/site-link";
 import { interpretationBySlug, pipelineInterpretations } from "@/lib/interpretation-records";
 import { citedInterpretationCfrLinks, interpretationHref, isInterpretationSlug } from "@/lib/interpretations";
 import { formatDate, safeDecode } from "@/lib/format";
@@ -104,12 +105,12 @@ export default async function InterpretationPage({ params }: { params: Promise<{
           details.
         </p>
         <p className="bulletin-links">
-          <a className="pdf-link" href={letter.url} target="_blank" rel="noopener noreferrer">
+          <SiteLink className="pdf-link" href={letter.url}>
             Official PHMSA page
-          </a>
-          <a className="pdf-link" href={letter.pdf_url} target="_blank" rel="noopener noreferrer">
+          </SiteLink>
+          <SiteLink className="pdf-link" href={letter.pdf_url}>
             Original PDF
-          </a>
+          </SiteLink>
         </p>
         <NewsletterPrompt context="interpretation" />
       </div>
