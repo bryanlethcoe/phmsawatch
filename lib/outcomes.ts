@@ -234,6 +234,98 @@ export function median(values: number[]): number | null {
   return Math.round((left + right) / 2);
 }
 
+export interface OutcomesYearFilter {
+  yearFrom: number | null;
+  yearTo: number | null;
+}
+
+export interface OutcomesYearFacets {
+  yearMin: number;
+  yearMax: number;
+  years: number[];
+}
+
+export function openedYear(date: string | null | undefined): number | null {
+  if (!date || !/^\d{4}-\d{2}-\d{2}/.test(date)) return null;
+  const year = Number(date.slice(0, 4));
+  return Number.isInteger(year) && year >= 1900 && year <= 2100 ? year : null;
+}
+
+export function outcomesYearFacets(records: OutcomeCase[]): OutcomesYearFacets {
+  const years = [...new Set(records.map((record) => openedYear(record.date)).filter((year): year is number => year != null))].sort(
+    (a, b) => b - a,
+  );
+  const yearMax = years[0] ?? new Date().getUTCFullYear();
+  const yearMin = years[years.length - 1] ?? yearMax;
+  return { yearMin, yearMax, years };
+}
+
+export function parseOutcomesYearFilter(
+  params: URLSearchParams | Record<string, string | string[] | undefined>,
+  facets: OutcomesYearFacets,
+): OutcomesYearFilter {
+  let yearFrom = parseYearParam(readParam(params, "from"), facets);
+  let yearTo = parseYearParam(readParam(params, "to"), facets);
+  if (yearFrom != null && yearTo != null && yearFrom > yearTo) {
+    const swap = yearFrom;
+    yearFrom = yearTo;
+    yearTo = swap;
+  }
+  return { yearFrom, yearTo };
+}
+
+export function isOutcomesYearFiltered(filter: OutcomesYearFilter): boolean {
+  return filter.yearFrom != null || filter.yearTo != null;
+}
+
+export function filterOutcomesByOpenedYear(
+  records: OutcomeCase[],
+  filter: OutcomesYearFilter,
+): { records: OutcomeCase[]; omittedUndated: number } {
+  if (!isOutcomesYearFiltered(filter)) return { records, omittedUndated: 0 };
+  const kept: OutcomeCase[] = [];
+  let omittedUndated = 0;
+  for (const record of records) {
+    const year = openedYear(record.date);
+    if (year == null) {
+      omittedUndated += 1;
+      continue;
+    }
+    if (filter.yearFrom != null && year < filter.yearFrom) continue;
+    if (filter.yearTo != null && year > filter.yearTo) continue;
+    kept.push(record);
+  }
+  return { records: kept, omittedUndated };
+}
+
+export function outcomesYearLead(filter: OutcomesYearFilter): string | null {
+  if (!isOutcomesYearFiltered(filter)) return null;
+  if (filter.yearFrom != null && filter.yearTo != null && filter.yearFrom === filter.yearTo) {
+    return `Showing cases opened in ${filter.yearFrom}.`;
+  }
+  if (filter.yearFrom != null && filter.yearTo != null) {
+    return `Showing cases opened from ${filter.yearFrom} through ${filter.yearTo}.`;
+  }
+  if (filter.yearFrom != null) return `Showing cases opened in ${filter.yearFrom} or later.`;
+  return `Showing cases opened in ${filter.yearTo} or earlier.`;
+}
+
+function readParam(params: URLSearchParams | Record<string, string | string[] | undefined>, key: string): string {
+  if (params instanceof URLSearchParams) return (params.get(key) ?? "").trim();
+  const value = params[key];
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (raw ?? "").trim();
+}
+
+function parseYearParam(raw: string, facets: OutcomesYearFacets): number | null {
+  if (!/^\d{4}$/.test(raw)) return null;
+  const year = Number(raw);
+  const min = Math.min(facets.yearMin, 2002);
+  const max = Math.max(facets.yearMax, new Date().getUTCFullYear());
+  if (!Number.isInteger(year) || year < min || year > max) return null;
+  return year;
+}
+
 export function resolutionFieldsLoaded(records: OutcomeCase[]): boolean {
   return records.some(
     (record) =>

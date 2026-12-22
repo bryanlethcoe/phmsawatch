@@ -42,24 +42,34 @@ const OUTCOME_SELECT_BASE = `
   data_as_of
 `;
 
-export async function loadOutcomes(): Promise<OutcomesSnapshot> {
-  if (!canQueryDatabase()) return seedOutcomes();
+export interface OutcomeCaseLoad {
+  records: OutcomeCase[];
+  source: "postgres" | "seed";
+}
+
+export async function loadOutcomeCases(): Promise<OutcomeCaseLoad> {
+  if (!canQueryDatabase()) return seedOutcomeCases();
   try {
-    const live = await remember(["enforcement-outcomes-v1"], loadPostgresOutcomes);
+    const live = await remember(["enforcement-outcomes-cases-v2"], loadPostgresOutcomeCases);
     if (live) return live;
   } catch (error) {
     markDatabaseDown();
-    await logError("loadOutcomes", error);
+    await logError("loadOutcomeCases", error);
   }
-  return seedOutcomes();
+  return seedOutcomeCases();
 }
 
-async function loadPostgresOutcomes(): Promise<OutcomesSnapshot | null> {
+export async function loadOutcomes(): Promise<OutcomesSnapshot> {
+  const loaded = await loadOutcomeCases();
+  return buildOutcomesSnapshot(loaded.records, loaded.source);
+}
+
+async function loadPostgresOutcomeCases(): Promise<OutcomeCaseLoad | null> {
   await ensureSchemaOnce();
   const counts = await query<{ n: number }>(`SELECT count(*)::int AS n FROM entries WHERE record_type = 'enforcement'`);
   if ((counts[0]?.n ?? 0) === 0) return null;
   const rows = await queryOutcomeRows();
-  return buildOutcomesSnapshot(rows, "postgres");
+  return { records: rows, source: "postgres" };
 }
 
 async function queryOutcomeRows(): Promise<OutcomeCase[]> {
@@ -105,9 +115,9 @@ function asAmount(value: number | string | null | undefined): number | null {
   return Number.isFinite(amount) ? amount : null;
 }
 
-function seedOutcomes(): OutcomesSnapshot {
+function seedOutcomeCases(): OutcomeCaseLoad {
   const records = loadSeed()
     .records.map(outcomeCaseFromRecord)
     .filter((record): record is OutcomeCase => record != null);
-  return buildOutcomesSnapshot(records, "seed");
+  return { records, source: "seed" };
 }

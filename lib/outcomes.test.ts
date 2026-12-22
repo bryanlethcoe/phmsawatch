@@ -4,8 +4,12 @@ import {
   buildOutcomesSnapshot,
   classifyOutcome,
   daysBetween,
+  filterOutcomesByOpenedYear,
   median,
+  outcomesYearFacets,
+  outcomesYearLead,
   parseAsOfDate,
+  parseOutcomesYearFilter,
   type OutcomeCase,
 } from "@/lib/outcomes";
 import { formatCompactMoney } from "@/lib/format";
@@ -200,6 +204,35 @@ test("flags an assessed amount stored without a proposed penalty", () => {
   assert.equal(snapshot.coverage.assessedZeroWithoutProposed, 0);
   assert.equal(snapshot.proposed, 0);
   assert.equal(snapshot.assessed, 46_600);
+});
+
+test("a year opened filter keeps one year when from and through match, and drops undated cases", () => {
+  const records = [
+    row({ case_or_report_id: "y2023", date: "2023-06-15", proposed_penalty: 200 }),
+    row({ case_or_report_id: "y2024", date: "2024-01-01", proposed_penalty: 100 }),
+    row({ case_or_report_id: "undated", date: null, proposed_penalty: 50 }),
+  ];
+  const facets = outcomesYearFacets(records);
+  const sameYear = parseOutcomesYearFilter({ from: "2024", to: "2024" }, facets);
+  assert.deepEqual(sameYear, { yearFrom: 2024, yearTo: 2024 });
+  const filtered = filterOutcomesByOpenedYear(records, sameYear);
+  assert.deepEqual(
+    filtered.records.map((record) => record.case_or_report_id),
+    ["y2024"],
+  );
+  assert.equal(filtered.omittedUndated, 1);
+  assert.equal(outcomesYearLead(sameYear), "Showing cases opened in 2024.");
+  const unfiltered = filterOutcomesByOpenedYear(records, { yearFrom: null, yearTo: null });
+  assert.equal(unfiltered.records.length, 3);
+  assert.equal(unfiltered.omittedUndated, 0);
+  const swapped = parseOutcomesYearFilter({ from: "2024", to: "2023" }, facets);
+  assert.deepEqual(swapped, { yearFrom: 2023, yearTo: 2024 });
+  const emptyYear = parseOutcomesYearFilter({ from: "2022", to: "2022" }, facets);
+  assert.deepEqual(emptyYear, { yearFrom: 2022, yearTo: 2022 });
+  assert.equal(filterOutcomesByOpenedYear(records, emptyYear).records.length, 0);
+  const snapshot = buildOutcomesSnapshot(filtered.records, "postgres");
+  assert.equal(snapshot.enforcementCases, 1);
+  assert.equal(snapshot.proposed, 100);
 });
 
 test("compact money on this page still drops a trailing .0", () => {

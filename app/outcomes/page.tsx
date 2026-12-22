@@ -1,20 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { loadOutcomes } from "@/lib/outcomes-data";
-import { OUTCOME_LABELS, type NamedCase, type OutcomesSnapshot } from "@/lib/outcomes";
+import { loadOutcomeCases } from "@/lib/outcomes-data";
+import {
+  OUTCOME_LABELS,
+  buildOutcomesSnapshot,
+  filterOutcomesByOpenedYear,
+  isOutcomesYearFiltered,
+  outcomesYearFacets,
+  outcomesYearLead,
+  parseOutcomesYearFilter,
+  type NamedCase,
+  type OutcomesSnapshot,
+} from "@/lib/outcomes";
 import { formatCompactMoney, formatDate, formatMoney, formatNumber } from "@/lib/format";
 
 export const revalidate = 604800;
 
-export const metadata: Metadata = {
-  title: "Enforcement outcomes",
-  description:
-    "What PHMSA enforcement cases show after a proposed civil penalty: assessed amounts, reductions, withdrawals, time to close, and regional patterns.",
-  alternates: { canonical: "/outcomes" },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const queried = Boolean((Array.isArray(params.from) ? params.from[0] : params.from)?.trim() || (Array.isArray(params.to) ? params.to[0] : params.to)?.trim());
+  return {
+    title: "Enforcement outcomes",
+    description:
+      "What PHMSA enforcement cases show after a proposed civil penalty: assessed amounts, reductions, withdrawals, time to close, and regional patterns.",
+    alternates: { canonical: "/outcomes" },
+    robots: queried ? { index: false, follow: true } : { index: true, follow: true },
+  };
+}
 
-export default async function OutcomesPage() {
-  const data = await loadOutcomes();
+export default async function OutcomesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const loaded = await loadOutcomeCases();
+  const facets = outcomesYearFacets(loaded.records);
+  const filter = parseOutcomesYearFilter(params, facets);
+  const years = [...new Set([...facets.years, filter.yearFrom, filter.yearTo].filter((year): year is number => year != null))].sort(
+    (a, b) => b - a,
+  );
+  const filtered = isOutcomesYearFiltered(filter);
+  const scoped = filterOutcomesByOpenedYear(loaded.records, filter);
+  const data = buildOutcomesSnapshot(scoped.records, loaded.source);
+  const unfilteredAsOf = buildOutcomesSnapshot(loaded.records, loaded.source).dataAsOf;
+  const lead = outcomesYearLead(filter);
 
   return (
     <div className="page">
@@ -24,11 +58,11 @@ export default async function OutcomesPage() {
         <p className="lede">
           What the stored PHMSA records show after a case is opened: the proposed civil penalty, the assessed penalty, reductions,
           withdrawals, closure, and how long closed cases took. Regional figures use the PHMSA region stored on each enforcement
-          case.
+          case. The year filter uses the year each case was opened.
         </p>
         <p className="note">
-          Data as of {data.dataAsOf ?? "the latest loaded PHMSA export"}. Independent public-data tracker, not affiliated with
-          PHMSA.
+          Data as of {data.dataAsOf ?? unfilteredAsOf ?? "the latest loaded PHMSA export"}. Independent public-data tracker, not
+          affiliated with PHMSA.
         </p>
         <p className="source-line">
           Source: PHMSA pipeline enforcement records. Department of Justice settlements are listed separately and are not added to
@@ -37,10 +71,56 @@ export default async function OutcomesPage() {
 
         {data.source === "seed" ? (
           <p className="note">
-            This preview is reading the bundled sample of {formatNumber(data.enforcementCases)} enforcement cases, not the full
+            This preview is reading the bundled sample of {formatNumber(loaded.records.length)} enforcement cases, not the full
             archive.
           </p>
         ) : null}
+
+        <form className="search-box" action="/outcomes" method="get" aria-label="Filter outcomes by year opened">
+          <div className="search-filters" style={{ display: "grid" }}>
+            <label className="field-label" htmlFor="from">
+              From year opened
+              <select id="from" className="select" name="from" defaultValue={filter.yearFrom ?? ""}>
+                <option value="">Any year</option>
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field-label" htmlFor="to">
+              Through year opened
+              <select id="to" className="select" name="to" defaultValue={filter.yearTo ?? ""}>
+                <option value="">Any year</option>
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="trend-actions">
+              <button className="button" type="submit">
+                Update outcomes
+              </button>
+              {filtered ? (
+                <Link className="button button-quiet" href="/outcomes">
+                  Clear
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        </form>
+        {lead ? <p className="note">{lead}</p> : null}
+        {filtered && scoped.omittedUndated > 0 ? (
+          <p className="note">
+            {formatNumber(scoped.omittedUndated)}{" "}
+            {scoped.omittedUndated === 1 ? "case has" : "cases have"} no opened date and{" "}
+            {scoped.omittedUndated === 1 ? "is" : "are"} left out of this year range.
+          </p>
+        ) : null}
+        {filtered && data.enforcementCases === 0 ? <p className="empty-selection">No enforcement cases match this year range.</p> : null}
 
         <dl className="metrics">
           <div>
