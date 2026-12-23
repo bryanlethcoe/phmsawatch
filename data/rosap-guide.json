@@ -1,0 +1,118 @@
+{
+  "page_title": "PHMSA Research & Development: a guide and report search",
+  "slug_suggestion": "/research-and-development",
+  "intro": [
+    "PHMSA runs a research and development program for pipeline safety. It funds work with universities, small businesses, national labs, and other federal agencies, and it reports results to Congress.",
+    "This page explains where to find that program on PHMSA's own site and links to it directly. PHMSA Watch does not copy PHMSA's R&D pages.",
+    "Below the guide, you can browse the PHMSA reports and videos in the ROSA P repository of the National Transportation Library, and search the full text of those reports. Each result links to the item's ROSA P page."
+  ],
+  "phmsa_links": [
+    {
+      "label": "PHMSA Research & Development home",
+      "url": "https://primis.phmsa.dot.gov/rd/",
+      "note": "Overview of the pipeline safety R&D program"
+    },
+    {
+      "label": "Core Research Projects",
+      "url": "https://primis.phmsa.dot.gov/rd/core-program/",
+      "note": "How PHMSA funds core research with cost sharing"
+    },
+    {
+      "label": "Competitive Academic Agreement Program (CAAP) / Academic Partnerships",
+      "url": "https://primis.phmsa.dot.gov/rd/academic-partners/",
+      "note": "University research partnerships"
+    },
+    {
+      "label": "Small Business Innovation Research (SBIR)",
+      "url": "https://primis.phmsa.dot.gov/rd/sbir-program/",
+      "note": "R&D funding through DOT SBIR"
+    },
+    {
+      "label": "Interagency Agreements (IAA)",
+      "url": "https://primis.phmsa.dot.gov/rd/iaa-program/",
+      "note": "Research with other federal agencies and national labs"
+    },
+    {
+      "label": "State Damage Prevention Grants",
+      "url": "https://primis.phmsa.dot.gov/rd/sdp/",
+      "note": "Grant program"
+    },
+    {
+      "label": "Technical Assistance Grants (TAG)",
+      "url": "https://primis.phmsa.dot.gov/rd/tag/",
+      "note": "Grant program"
+    },
+    {
+      "label": "Congressional Mandates",
+      "url": "https://primis.phmsa.dot.gov/rd/mandates/",
+      "note": "Laws directing the pipeline safety R&D program"
+    },
+    {
+      "label": "Active R&D Projects",
+      "url": "https://primis.phmsa.dot.gov/rd/matrix/",
+      "note": "Current pipeline R&D project list"
+    },
+    {
+      "label": "Project Map",
+      "url": "https://primis.phmsa.dot.gov/rd/projectmap/",
+      "note": "Map of R&D projects"
+    },
+    {
+      "label": "Open Solicitations",
+      "url": "https://primis.phmsa.dot.gov/rd/solicitations/",
+      "note": "Current funding opportunities"
+    },
+    {
+      "label": "Strategic Plan",
+      "url": "https://primis.phmsa.dot.gov/rd/splan/",
+      "note": "Program strategy"
+    },
+    {
+      "label": "Technology Impact",
+      "url": "https://primis.phmsa.dot.gov/rd/tech-impact/",
+      "note": "Outcomes of completed research"
+    },
+    {
+      "label": "Meetings & Events",
+      "url": "https://primis.phmsa.dot.gov/rd/meetings/",
+      "note": "R&D forums and public meetings"
+    },
+    {
+      "label": "Identifying Pipeline Safety Research Gaps",
+      "url": "https://primis.phmsa.dot.gov/rd/gap-suggestions/",
+      "note": "How research gaps are proposed"
+    },
+    {
+      "label": "Contacts",
+      "url": "https://primis.phmsa.dot.gov/rd/contacts/",
+      "note": "R&D program contacts"
+    }
+  ],
+  "rosap_collection": {
+    "label": "PHMSA Collection on ROSA P",
+    "url": "https://rosap.ntl.bts.gov/collection_phmsa"
+  },
+  "sections": [
+    {
+      "id": "guide",
+      "heading": "About PHMSA's R&D site",
+      "content": "intro paragraphs plus the list of outbound links to PHMSA R&D pages"
+    },
+    {
+      "id": "reports",
+      "heading": "PHMSA reports and videos on ROSA P",
+      "content": "filterable, sortable list of the 150 ROSAP PHMSA Collection records; each row links to its ROSAP page; matched rows also link to the PHMSA project page"
+    },
+    {
+      "id": "search",
+      "heading": "Search inside the reports",
+      "content": "full-text search over 124 report PDFs (page-level), returning report, page number, snippet, and ROSAP link"
+    }
+  ],
+  "counts": {
+    "records": 150,
+    "with_pdf": 124,
+    "videos": 26,
+    "matched": 100
+  }
+}
