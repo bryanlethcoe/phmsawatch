@@ -6,11 +6,10 @@ import { formatNumber } from "@/lib/format";
 import { rosapGuide, rosapReports } from "@/lib/rosap-read";
 
 export const metadata: Metadata = {
-  title: "Research and development preview",
+  title: "Research and development",
   description:
-    "Preview guide to PHMSA's research and development program, with links to PHMSA's own pages and a search of the PHMSA Collection on ROSA P.",
+    "Guide to PHMSA's research and development program, with links to PHMSA's own pages and a search of the PHMSA Collection on ROSA P.",
   alternates: { canonical: "/research-and-development" },
-  robots: { index: false, follow: false },
 };
 
 export default function ResearchAndDevelopmentPage() {
@@ -21,13 +20,13 @@ export default function ResearchAndDevelopmentPage() {
   return (
     <div className="page">
       <div className="wrap">
-        <p className="kicker">Preview · not in the site navigation</p>
+        <p className="kicker">PHMSA research program</p>
         <h1 className="page-title">PHMSA research and development</h1>
         <p className="lede">
           A guide to PHMSA&apos;s research program, with links to PHMSA&apos;s own pages, and a catalog of the PHMSA Collection on ROSA P.
         </p>
         <p className="note lede-follow">
-          This preview links out. It does not copy PHMSA&apos;s R&D pages, and it does not host the ROSA P PDFs or videos.
+          This page links out. It does not copy PHMSA&apos;s R&D pages, and it does not host the ROSA P PDFs or videos.
         </p>
         <nav className="source-jump" aria-label="Sections on this page">
           <a href="#guide">Guide</a>
