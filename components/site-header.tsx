@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/advisory-bulletins", label: "Bulletins" },
   { href: "/interpretations", label: "Interpretations" },
   { href: "/foia", label: "FOIA" },
+  { href: "/research-and-development", label: "R&D" },
   { href: "/source-data", label: "Source Data" },
   { href: "/newsletter", label: "Newsletter" },
   { href: "/submit", label: "Submit" },

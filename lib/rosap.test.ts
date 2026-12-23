@@ -49,12 +49,14 @@ test("guide links point at PHMSA and ROSA P and the page copy stays original", (
   assert.equal(PAGE.includes(".pdf"), false);
 });
 
-test("the preview stays out of production navigation, the sitemap, and robots.txt", () => {
-  assert.equal(HEADER.includes("/research-and-development"), false);
-  assert.equal(FOOTER.includes("/research-and-development"), false);
-  assert.equal(SITEMAP.includes("/research-and-development"), false);
-  assert.match(PAGE, /index: false/);
+test("the published page is in the site navigation and sitemap, and is indexable", () => {
+  assert.match(HEADER, /href: "\/research-and-development", label: "R&D"/);
+  assert.match(SITEMAP, /\/research-and-development/);
+  assert.equal(PAGE.includes("index: false"), false);
+  assert.equal(PAGE.includes("follow: false"), false);
+  assert.equal(/preview/i.test(PAGE), false);
   assert.equal(ROBOTS.includes("research-and-development"), false);
+  assert.equal(FOOTER.includes("/research-and-development"), false);
 });
 
 test("list filters, sorting, and paging cover the catalog", () => {
