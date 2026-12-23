@@ -1602,3 +1602,89 @@ a.bulletin-badge:hover {
 .interpretation-originals {
   margin-top: 1rem;
 }
+
+.rosap-section {
+  margin-top: 1.6rem;
+}
+
+.rosap-section h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.rosap-section p {
+  max-width: 72ch;
+  margin: 0.55rem 0 0;
+}
+
+.rosap-link-list {
+  margin: 0.8rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-ink);
+}
+
+.rosap-link-list li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rosap-link-list a {
+  color: var(--color-tide);
+  font-weight: 600;
+}
+
+.rosap-link-list .note {
+  margin: 0.15rem 0 0;
+}
+
+.rosap-filters {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .rosap-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.rosap-title {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.28;
+  margin: 0.12rem 0 0;
+}
+
+.rosap-title a,
+.docket-card .note a,
+.rosap-section .note a {
+  color: var(--color-tide);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rosap-snippet {
+  margin: 0.45rem 0 0;
+  max-width: 72ch;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.rosap-snippet-page {
+  display: inline-block;
+  margin-right: 0.4rem;
+  color: var(--color-ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.rosap-snippet mark {
+  background: #d5e3d4;
+  color: var(--color-ink);
+  padding: 0 0.08rem;
+}

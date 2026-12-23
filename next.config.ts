@@ -48,6 +48,9 @@ const detailRedirects: QueryRedirect[] = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
+  outputFileTracingIncludes: {
+    "/api/research-search": ["./data/rosap-pages.json.gz"],
+  },
   async redirects() {
     return detailRedirects;
   },
