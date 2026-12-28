@@ -1,4 +1,5 @@
 import { cfrHref, normalizeCfrSection, normalizeCfrSections, sectionSlugFromCfr } from "@/lib/cfr";
+import { normalizeViolationCategories } from "@/lib/violation-categories";
 import { safeDecode } from "@/lib/format";
 import { parseRelatedIncidentReports, relatedReportsProvided } from "@/lib/incident-links";
 import { cleanReductionBasis, tallyAssessed, tallyProposed } from "@/lib/penalty";
@@ -96,7 +97,7 @@ export function normalizeRecord(input: Partial<PhmsaRecord> & Record<string, unk
     title: asString(input.title) ?? `${operator} (${caseId})`,
     summary: asString(input.summary) ?? "",
     narrative: redactNarrative(asString(input.narrative)),
-    violation_categories: asStringList(input.violation_categories),
+    violation_categories: normalizeViolationCategories(Array.isArray(input.violation_categories) ? input.violation_categories : []),
     cfr_sections: normalizeCfrSections(asStringList(input.cfr_sections)),
     notice_actions: asString(input.notice_actions),
     cause: asString(input.cause),

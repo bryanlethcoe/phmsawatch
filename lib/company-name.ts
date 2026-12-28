@@ -1,3 +1,5 @@
+import { decodeHtmlEntities, stripZeroWidth } from "@/lib/text-normalize";
+
 /**
  * Company-name key for matching an NRC responsible company to one PHMSA operator.
  * Exact key equality only. A blank, generic, or very short name does not match.
@@ -52,7 +54,7 @@ const GENERIC = new Set([
 
 export function companyKey(raw: string | null | undefined): string | null {
   if (!raw) return null;
-  const cleaned = raw
+  const cleaned = stripZeroWidth(decodeHtmlEntities(raw))
     .toUpperCase()
     .replace(/&/g, " AND ")
     .replace(/[^A-Z0-9]+/g, " ")

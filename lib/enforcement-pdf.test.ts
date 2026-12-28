@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nopvDocumentLabel, parseCasePdfs } from "@/lib/enforcement-pdf";
+import { nopvDocumentLabel, parseCasePdfs, presentPdfDocumentLabel, standardizePdfDisplayLabel } from "@/lib/enforcement-pdf";
 
 test("an NOPV notice is titled the way PHMSA titles the document", () => {
   assert.equal(
@@ -62,6 +62,50 @@ test("NOPV case files use the notice title and other case types keep theirs", ()
     parseCasePdfs(pdf("32026025NOPV", "32026025NOPV_Operator Response to Notice_11252026_(26-362575).pdf"), "32026025NOPV").documents[0]?.label,
     "Operator Response to Notice",
   );
+});
+
+test("PDF display labels collapse case, spacing, and punctuation variants", () => {
+  assert.equal(standardizePdfDisplayLabel("FinalOrder"), "Final Order");
+  assert.equal(standardizePdfDisplayLabel("final order"), "Final Order");
+  assert.equal(standardizePdfDisplayLabel("Final Order"), "Final Order");
+  assert.equal(standardizePdfDisplayLabel("WarningLetter"), "Warning Letter");
+  assert.equal(standardizePdfDisplayLabel("warning letter"), "Warning Letter");
+  assert.equal(standardizePdfDisplayLabel("NOPV-PCP-PCO"), "NOPV PCP PCO");
+  assert.equal(standardizePdfDisplayLabel("Decision onPetitionforReconsideration"), "Decision on Petition for Reconsideration");
+  assert.equal(standardizePdfDisplayLabel("Operator Responseto Notice"), "Operator Response to Notice");
+  assert.equal(standardizePdfDisplayLabel("cpf120055002H"), "CPF 120055002H");
+  assert.equal(standardizePdfDisplayLabel("Operator Response to Notice\u200b"), "Operator Response to Notice");
+  assert.equal(
+    presentPdfDocumentLabel("32023005NOPV", "Operator Response to Notice and RFH"),
+    "Operator Response to Notice and RFH",
+  );
+  assert.equal(
+    presentPdfDocumentLabel("32026022NOPV", "PCP"),
+    "Notice of Probable Violation and Proposed Civil Penalty",
+  );
+});
+
+test("standardized display labels leave PDF URLs and filenames unchanged", () => {
+  const file = "120050004_FinalOrder_01012006_(06-1).pdf";
+  const url = pdf("120050004", file);
+  const parsed = parseCasePdfs(url, "120050004");
+  assert.equal(parsed.documents[0]?.label, "Final Order");
+  assert.equal(parsed.documents[0]?.url, url);
+  assert.equal(parsed.pdfUrl, url);
+  assert.match(parsed.documents[0]?.url ?? "", /FinalOrder/);
+
+  const warningFile = "120091004W_WarningLetter_01012010_(10-1).pdf";
+  const warningUrl = pdf("120091004W", warningFile);
+  const warning = parseCasePdfs(warningUrl, "120091004W");
+  assert.equal(warning.documents[0]?.label, "Warning Letter");
+  assert.equal(warning.documents[0]?.url, warningUrl);
+  assert.match(warning.documents[0]?.url ?? "", /WarningLetter/);
+
+  const zwUrl = `https://primis.phmsa.dot.gov/enforcement-documents/32023005NOPV/${encodeURIComponent("32023005NOPV_\u200bOperator Response to Notice and RFH_01012023_(23-1).pdf")}`;
+  const zw = parseCasePdfs(zwUrl, "32023005NOPV");
+  assert.equal(zw.documents[0]?.label.includes("\u200b"), false);
+  assert.equal(zw.documents[0]?.url, zwUrl);
+  assert.match(zw.documents[0]?.url ?? "", /%E2%80%8B/i);
 });
 
 function pdf(cpf: string, file: string): string {

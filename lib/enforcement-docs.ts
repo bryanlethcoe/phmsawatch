@@ -1,5 +1,5 @@
 import { canQueryDatabase, ensureSchemaOnce, query } from "@/lib/db";
-import { isPhmsaPdfUrl, nopvDocumentLabel, phmsaCasePageUrl } from "@/lib/enforcement-pdf";
+import { isPhmsaPdfUrl, phmsaCasePageUrl, presentPdfDocumentLabel } from "@/lib/enforcement-pdf";
 import { remember } from "@/lib/public-cache";
 import type { EnforcementDocument } from "@/lib/types";
 
@@ -18,7 +18,7 @@ export async function cachedEnforcementDocuments(cpf: string): Promise<CachedEnf
   const casePageUrl = phmsaCasePageUrl(cpf);
   if (!canQueryDatabase()) return { pdfUrl: null, documents: [], casePageUrl };
   try {
-    const hit = await remember(["enforcement-docs-v1", cpf], () => loadEnforcementDocuments(cpf));
+    const hit = await remember(["enforcement-docs-v2", cpf], () => loadEnforcementDocuments(cpf));
     return { ...hit, casePageUrl };
   } catch (error) {
     console.error("[phmsawatch] enforcement docs", error instanceof Error ? error.message : error);
@@ -45,10 +45,11 @@ function presentDocuments(cpf: string, value: unknown): EnforcementDocument[] {
   const documents: EnforcementDocument[] = [];
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
-    const label = "label" in item && typeof item.label === "string" ? item.label.trim() : "";
+    const rawLabel = "label" in item && typeof item.label === "string" ? item.label : "";
     const url = "url" in item && typeof item.url === "string" ? item.url.trim() : "";
+    const label = presentPdfDocumentLabel(cpf, rawLabel);
     if (!label || !isPhmsaPdfUrl(url) || /_text\.pdf$/i.test(url)) continue;
-    documents.push({ label: /nopv$/i.test(cpf) ? (nopvDocumentLabel(label) ?? label) : label, url });
+    documents.push({ label, url });
   }
   return documents;
 }

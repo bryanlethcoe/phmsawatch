@@ -1,6 +1,7 @@
 import { companyKey } from "@/lib/company-name";
 import { evaluateNrcReport } from "@/lib/nrc-filter";
 import { sealNrcReport } from "@/lib/nrc-hash";
+import { normalizeNrcMaterial, normalizeNrcMissingField, normalizeNrcStructuredField } from "@/lib/nrc-text";
 import type { NrcMaterial, NrcReport } from "@/lib/types";
 
 const SEQNOS = /^\d{5,8}$/;
@@ -14,36 +15,36 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
   const materials = materialsFrom(raw.materials);
   const fixed = stringList(raw.fixed_object_types);
   const decision = evaluateNrcReport({
-    callType: text(raw.call_type),
-    incidentType: text(raw.incident_type),
+    callType: structured(raw.call_type),
+    incidentType: structured(raw.incident_type),
     fixedObjectTypes: fixed,
-    platformRigName: text(raw.platform_rig_name),
-    ocsgNumber: text(raw.ocsg_number),
-    ocspNumber: text(raw.ocsp_number),
-    locationArea: text(raw.location_area),
-    locationBlock: text(raw.location_block),
+    platformRigName: missing(raw.platform_rig_name),
+    ocsgNumber: missing(raw.ocsg_number),
+    ocspNumber: missing(raw.ocsp_number),
+    locationArea: missing(raw.location_area),
+    locationBlock: missing(raw.location_block),
     materialNames: materials.map((item) => item.name ?? ""),
   });
   if (!decision.qualifies) return null;
-  const company = clip(text(raw.responsible_company), 300);
+  const company = clip(structured(raw.responsible_company), 300);
   const receivedOn = dateOnly(text(raw.received_on)) ?? dateOnly(text(raw.received_at));
   const description = combineNarrative(text(raw.description), text(raw.additional_info) ?? text(raw.ADDITIONAL_INFO));
   const record: NrcReport = {
     seqnos,
     received_at: clip(text(raw.received_at), 40),
     received_on: receivedOn,
-    call_type: clip(text(raw.call_type), 20),
+    call_type: clip(structured(raw.call_type), 20),
     responsible_company: company,
-    responsible_org_type: clip(text(raw.responsible_org_type), 80),
+    responsible_org_type: clip(structured(raw.responsible_org_type), 80),
     company_key: companyKey(company),
-    incident_type: clip(text(raw.incident_type), 80),
-    incident_cause: clip(text(raw.incident_cause), 80),
-    incident_datetime: clip(text(raw.incident_datetime), 80),
-    incident_dtg: clip(text(raw.incident_dtg), 40),
+    incident_type: clip(structured(raw.incident_type), 80),
+    incident_cause: clip(structured(raw.incident_cause), 80),
+    incident_datetime: clip(structured(raw.incident_datetime), 80),
+    incident_dtg: clip(structured(raw.incident_dtg), 40),
     description,
-    city: clip(text(raw.city), 120),
-    state: clip(text(raw.state), 40),
-    county: clip(text(raw.county), 80),
+    city: clip(missing(raw.city), 120),
+    state: clip(missing(raw.state), 40),
+    county: clip(missing(raw.county), 80),
     latitude: coordinate(raw.latitude),
     longitude: coordinate(raw.longitude),
     potential: raw.potential === true || text(raw.potential)?.toUpperCase() === "Y" || text(raw.potential) === "true",
@@ -55,16 +56,16 @@ export function normalizeNrcRecord(input: unknown): NrcReport | null {
     number_injured: integer(raw.number_injured),
     any_fatalities: flag(raw.any_fatalities),
     number_fatalities: integer(raw.number_fatalities),
-    federal_agencies: text(raw.federal_agencies),
-    pipeline_type: clip(text(raw.pipeline_type), 200),
+    federal_agencies: structured(raw.federal_agencies),
+    pipeline_type: clip(structured(raw.pipeline_type), 200),
     dot_regulated: flag(raw.dot_regulated),
     fixed_object_types: fixed.slice(0, 20),
-    platform_rig_name: clip(text(raw.platform_rig_name), 300),
-    platform_letter: clip(text(raw.platform_letter), 40),
-    location_area: clip(text(raw.location_area), 200),
-    location_block: clip(text(raw.location_block), 80),
-    ocsg_number: clip(text(raw.ocsg_number), 80),
-    ocsp_number: clip(text(raw.ocsp_number), 80),
+    platform_rig_name: clip(missing(raw.platform_rig_name), 300),
+    platform_letter: clip(missing(raw.platform_letter), 40),
+    location_area: clip(missing(raw.location_area), 200),
+    location_block: clip(missing(raw.location_block), 80),
+    ocsg_number: clip(missing(raw.ocsg_number), 80),
+    ocsp_number: clip(missing(raw.ocsp_number), 80),
     materials: materials.slice(0, 40),
     match_reasons: decision.reasons,
     source_year: year(raw.source_year),
@@ -89,6 +90,18 @@ function text(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed.length ? trimmed : null;
+}
+
+function structured(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value !== "string") return null;
+  return normalizeNrcStructuredField(value);
+}
+
+function missing(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return normalizeNrcMissingField(String(value));
+  if (typeof value !== "string") return null;
+  return normalizeNrcMissingField(value);
 }
 
 function clip(value: string | null, max: number): string | null {
@@ -133,7 +146,7 @@ function stringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const out: string[] = [];
   for (const item of value) {
-    const entry = text(item);
+    const entry = structured(item);
     if (entry) out.push(entry);
   }
   return out;
@@ -145,14 +158,23 @@ function materialsFrom(value: unknown): NrcMaterial[] {
   for (const item of value) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
     const row = item as Record<string, unknown>;
+    const cleaned = normalizeNrcMaterial({
+      name: text(row.name),
+      chris_code: text(row.chris_code),
+      amount: text(row.amount),
+      unit: text(row.unit),
+      reached_water: text(row.reached_water),
+      amount_in_water: text(row.amount_in_water),
+      amount_in_water_unit: text(row.amount_in_water_unit),
+    });
     const material: NrcMaterial = {
-      name: clip(text(row.name), 300),
-      chris_code: clip(text(row.chris_code), 20),
-      amount: clip(text(row.amount), 40),
-      unit: clip(text(row.unit), 40),
-      reached_water: clip(text(row.reached_water), 20),
-      amount_in_water: clip(text(row.amount_in_water), 40),
-      amount_in_water_unit: clip(text(row.amount_in_water_unit), 40),
+      name: clip(cleaned.name, 300),
+      chris_code: clip(cleaned.chris_code, 20),
+      amount: clip(cleaned.amount, 40),
+      unit: clip(cleaned.unit, 40),
+      reached_water: clip(cleaned.reached_water, 20),
+      amount_in_water: clip(cleaned.amount_in_water, 40),
+      amount_in_water_unit: clip(cleaned.amount_in_water_unit, 40),
     };
     if (material.name || material.chris_code || material.amount) materials.push(material);
   }

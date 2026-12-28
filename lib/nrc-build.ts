@@ -1,6 +1,7 @@
 import { companyKey } from "@/lib/company-name";
 import { sealNrcReport } from "@/lib/nrc-hash";
 import { evaluateNrcReport, isNrcDrill } from "@/lib/nrc-filter";
+import { normalizeNrcMissingField, normalizeNrcStructuredField } from "@/lib/nrc-text";
 import { readNrcSheets, type NrcSheet } from "@/lib/nrc-xlsx";
 import type { NrcMaterial, NrcReport } from "@/lib/types";
 
@@ -57,36 +58,36 @@ export function buildNrcRecords(
     const fixedObjectTypes = uniqueTexts(incidentRows.map((row) => cell(row, "TYPE_OF_FIXED_OBJECT")));
     const materialList = materialRows.map(materialFromRow).filter((item) => item.name || item.chris_code || item.amount);
     const decision = evaluateNrcReport({
-      callType,
-      incidentType: cell(common, "TYPE_OF_INCIDENT"),
+      callType: structuredField(callType),
+      incidentType: structuredField(cell(common, "TYPE_OF_INCIDENT")),
       fixedObjectTypes,
-      platformRigName: joinUnique(incidentRows.map((row) => cell(row, "PLATFORM_RIG_NAME"))),
-      ocsgNumber: joinUnique(incidentRows.map((row) => cell(row, "OCSG_NUMBER"))),
-      ocspNumber: joinUnique(incidentRows.map((row) => cell(row, "OCSP_NUMBER"))),
-      locationArea: joinUnique(incidentRows.map((row) => cell(row, "LOCATION_AREAID"))),
-      locationBlock: joinUnique(incidentRows.map((row) => cell(row, "LOCATION_BLOCKID"))),
+      platformRigName: joinUnique(incidentRows.map((row) => missingField(cell(row, "PLATFORM_RIG_NAME")) ?? "")),
+      ocsgNumber: joinUnique(incidentRows.map((row) => missingField(cell(row, "OCSG_NUMBER")) ?? "")),
+      ocspNumber: joinUnique(incidentRows.map((row) => missingField(cell(row, "OCSP_NUMBER")) ?? "")),
+      locationArea: joinUnique(incidentRows.map((row) => missingField(cell(row, "LOCATION_AREAID")) ?? "")),
+      locationBlock: joinUnique(incidentRows.map((row) => missingField(cell(row, "LOCATION_BLOCKID")) ?? "")),
       materialNames: materialList.map((item) => item.name ?? ""),
     });
     if (!decision.qualifies) continue;
     const received = parseNrcClock(cell(call, "DATE_TIME_RECEIVED"));
     const description = narrativeText(cell(common, "DESCRIPTION_OF_INCIDENT"), cell(detail, "ADDITIONAL_INFO"));
-    const company = blankToNull(cell(call, "RESPONSIBLE_COMPANY"));
+    const company = structuredField(cell(call, "RESPONSIBLE_COMPANY"));
     const record: NrcReport = {
       seqnos,
       received_at: received.clock,
       received_on: received.date,
-      call_type: blankToNull(callType),
+      call_type: structuredField(callType),
       responsible_company: company,
-      responsible_org_type: blankToNull(cell(call, "RESPONSIBLE_ORG_TYPE")),
+      responsible_org_type: structuredField(cell(call, "RESPONSIBLE_ORG_TYPE")),
       company_key: companyKey(company),
-      incident_type: blankToNull(cell(common, "TYPE_OF_INCIDENT")),
-      incident_cause: blankToNull(cell(common, "INCIDENT_CAUSE")),
-      incident_datetime: blankToNull(cell(common, "INCIDENT_DATE_TIME")),
-      incident_dtg: blankToNull(cell(common, "INCIDENT_DTG")),
+      incident_type: structuredField(cell(common, "TYPE_OF_INCIDENT")),
+      incident_cause: structuredField(cell(common, "INCIDENT_CAUSE")),
+      incident_datetime: structuredField(cell(common, "INCIDENT_DATE_TIME")),
+      incident_dtg: structuredField(cell(common, "INCIDENT_DTG")),
       description,
-      city: blankToNull(cell(common, "LOCATION_NEAREST_CITY")),
-      state: blankToNull(cell(common, "LOCATION_STATE")),
-      county: blankToNull(cell(common, "LOCATION_COUNTY")),
+      city: missingField(cell(common, "LOCATION_NEAREST_CITY")),
+      state: missingField(cell(common, "LOCATION_STATE")),
+      county: missingField(cell(common, "LOCATION_COUNTY")),
       latitude: decimalCoordinate(cell(common, "LAT_DEG"), cell(common, "LAT_MIN"), cell(common, "LAT_SEC"), cell(common, "LAT_QUAD"), "NS"),
       longitude: decimalCoordinate(cell(common, "LONG_DEG"), cell(common, "LONG_MIN"), cell(common, "LONG_SEC"), cell(common, "LONG_QUAD"), "EW"),
       potential: (cell(common, "POTENTIAL_FLAG") ?? "").trim().toUpperCase() === "Y",
@@ -98,7 +99,7 @@ export function buildNrcRecords(
       number_injured: integer(cell(detail, "NUMBER_INJURED")),
       any_fatalities: flag(cell(detail, "ANY_FATALITIES")),
       number_fatalities: integer(cell(detail, "NUMBER_FATALITIES")),
-      federal_agencies: blankToNull(cell(detail, "FEDERAL_AGENCY_NOTIFIED")),
+      federal_agencies: structuredField(cell(detail, "FEDERAL_AGENCY_NOTIFIED")),
       pipeline_type: joinUnique(
         incidentRows
           .map((row) => cell(row, "PIPELINE_TYPE"))
@@ -106,12 +107,12 @@ export function buildNrcRecords(
       ),
       dot_regulated: preferFlag(incidentRows.map((row) => cell(row, "DOT_REGULATED"))),
       fixed_object_types: fixedObjectTypes,
-      platform_rig_name: joinUnique(incidentRows.map((row) => cell(row, "PLATFORM_RIG_NAME"))),
-      platform_letter: joinUnique(incidentRows.map((row) => cell(row, "PLATFORM_LETTER"))),
-      location_area: joinUnique(incidentRows.map((row) => cell(row, "LOCATION_AREAID"))),
-      location_block: joinUnique(incidentRows.map((row) => cell(row, "LOCATION_BLOCKID"))),
-      ocsg_number: joinUnique(incidentRows.map((row) => cell(row, "OCSG_NUMBER"))),
-      ocsp_number: joinUnique(incidentRows.map((row) => cell(row, "OCSP_NUMBER"))),
+      platform_rig_name: joinUnique(incidentRows.map((row) => missingField(cell(row, "PLATFORM_RIG_NAME")) ?? "")),
+      platform_letter: joinUnique(incidentRows.map((row) => missingField(cell(row, "PLATFORM_LETTER")) ?? "")),
+      location_area: joinUnique(incidentRows.map((row) => missingField(cell(row, "LOCATION_AREAID")) ?? "")),
+      location_block: joinUnique(incidentRows.map((row) => missingField(cell(row, "LOCATION_BLOCKID")) ?? "")),
+      ocsg_number: joinUnique(incidentRows.map((row) => missingField(cell(row, "OCSG_NUMBER")) ?? "")),
+      ocsp_number: joinUnique(incidentRows.map((row) => missingField(cell(row, "OCSP_NUMBER")) ?? "")),
       materials: materialList,
       match_reasons: decision.reasons,
       source_year: year,
@@ -187,13 +188,13 @@ function isFlagColumn(name: string): boolean {
 
 function materialFromRow(row: Map<string, string>): NrcMaterial {
   return {
-    name: blankToNull(cell(row, "NAME_OF_MATERIAL")),
-    chris_code: blankToNull(cell(row, "CHRIS_CODE")),
-    amount: blankToNull(cell(row, "AMOUNT_OF_MATERIAL")),
-    unit: blankToNull(cell(row, "UNIT_OF_MEASURE")),
-    reached_water: blankToNull(cell(row, "IF_REACHED_WATER")),
-    amount_in_water: blankToNull(cell(row, "AMOUNT_IN_WATER")),
-    amount_in_water_unit: blankToNull(cell(row, "UNIT_OF_MEASURE_REACH_WATER")),
+    name: missingField(cell(row, "NAME_OF_MATERIAL")),
+    chris_code: structuredField(cell(row, "CHRIS_CODE")),
+    amount: missingField(cell(row, "AMOUNT_OF_MATERIAL")),
+    unit: missingField(cell(row, "UNIT_OF_MEASURE")),
+    reached_water: missingField(cell(row, "IF_REACHED_WATER")),
+    amount_in_water: missingField(cell(row, "AMOUNT_IN_WATER")),
+    amount_in_water_unit: missingField(cell(row, "UNIT_OF_MEASURE_REACH_WATER")),
   };
 }
 
@@ -210,7 +211,7 @@ function joinUnique(values: string[]): string | null {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const value of values) {
-    const text = value.trim();
+    const text = structuredField(value);
     if (!text) continue;
     const key = text.toUpperCase();
     if (seen.has(key)) continue;
@@ -225,9 +226,12 @@ function uniqueTexts(values: string[]): string[] {
   return joined ? joined.split("; ") : [];
 }
 
-function blankToNull(value: string | null | undefined): string | null {
-  const text = (value ?? "").trim();
-  return text.length ? text : null;
+function structuredField(value: string | null | undefined): string | null {
+  return normalizeNrcStructuredField(value);
+}
+
+function missingField(value: string | null | undefined): string | null {
+  return normalizeNrcMissingField(value);
 }
 
 function flag(value: string): string | null {

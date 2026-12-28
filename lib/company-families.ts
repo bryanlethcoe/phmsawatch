@@ -1,3 +1,5 @@
+import { collapseNameSpaces } from "@/lib/text-normalize";
+
 /**
  * Company families from PHMSA Safety Program Data.
  *
@@ -188,7 +190,7 @@ export function rowsFromStoredLinks(links: StoredProgramLink[]): SafetyProgramRo
     const rowKey = `${submitting}\t${link.system_type}`;
     const row = rows.get(rowKey) ?? {
       submitting_opid: submitting,
-      submitting_name: link.submitting_name ?? null,
+      submitting_name: cleanLabel(link.submitting_name),
       submitting_status: link.submitting_status ?? null,
       system_type: link.system_type,
       record_source: link.record_source,
@@ -196,10 +198,10 @@ export function rowsFromStoredLinks(links: StoredProgramLink[]): SafetyProgramRo
       data_as_of: link.sp_data_as_of,
       programs: {},
     };
-    if (!row.submitting_name && link.submitting_name) row.submitting_name = link.submitting_name;
+    if (!row.submitting_name && link.submitting_name) row.submitting_name = cleanLabel(link.submitting_name);
     row.programs[link.program as SafetyProgram] = {
       primary_opid: link.primary_opid,
-      primary_name: link.primary_label,
+      primary_name: cleanLabel(link.primary_label),
       status: link.status,
       enter_date: link.enter_date,
       exit_date: link.exit_date,
@@ -236,13 +238,13 @@ export function unpivotSafetyProgramRow(row: SafetyProgramRow): StoredProgramLin
       system_type: system,
       program,
       primary_opid: normalizeOpid(cell.primary_opid),
-      primary_label: cell.primary_name,
+      primary_label: cleanLabel(cell.primary_name),
       status: cell.status,
       enter_date: cell.enter_date,
       exit_date: cell.exit_date,
       record_source: row.record_source,
       sp_data_as_of: asOf,
-      submitting_name: row.submitting_name,
+      submitting_name: cleanLabel(row.submitting_name),
       submitting_status: row.submitting_status,
     });
   }
@@ -275,8 +277,7 @@ function rememberName(names: Map<string, Map<string, number>>, opid: string, raw
 }
 
 function cleanLabel(value: string | null | undefined): string | null {
-  const text = (value ?? "").trim();
-  return text.length ? text : null;
+  return collapseNameSpaces(value);
 }
 
 function chooseAnchor(members: Set<string>, shared: Map<string, Set<SafetyProgram>>): string {
