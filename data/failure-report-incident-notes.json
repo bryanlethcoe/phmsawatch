@@ -1,0 +1,14 @@
+[
+  {
+    "caseId": "420105017H",
+    "listedIncidentId": "HL-20100274",
+    "verifiedIncidentId": "HL-20100287",
+    "note": "PHMSA's structured enforcement data lists incident HL-20100274, a November 9, 2010 facility leak in Carson, California. The November 23, 2010 Corrective Action Order describes the November 16, 2010 Vinton, Louisiana release reported under NRC Report 960033."
+  },
+  {
+    "caseId": "420121005",
+    "listedIncidentId": "GT-20100058",
+    "verifiedIncidentId": "GT-20110002",
+    "note": "PHMSA's structured enforcement data lists incident GT-20100058, a July 26, 2010 incident in Louisiana. The April 25, 2012 Notice of Probable Violation cites the December 8, 2010 East Bernard, Texas failure repair reported under NRC Report 961743, among other inspection items."
+  }
+]

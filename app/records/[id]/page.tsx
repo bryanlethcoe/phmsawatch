@@ -21,7 +21,8 @@ import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
-import { failureReports } from "@/lib/failure-report-catalog";
+import { failureReportIncidentNotes, failureReports } from "@/lib/failure-report-catalog";
+import { incidentNoteForCase, type FailureReportIncidentNote } from "@/lib/failure-report-incident-notes";
 import { failureReportsForRecord } from "@/lib/failure-reports";
 import { foiaForRecord } from "@/lib/foia-read";
 import { isStableRecordId } from "@/lib/public-cache";
@@ -85,6 +86,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
     record.case_or_report_id,
     foia.map((document) => document.id),
   );
+  const incidentNote =
+    record.record_type === "enforcement" ? incidentNoteForCase(failureReportIncidentNotes, record.case_or_report_id) : null;
   const penalty = civilPenaltyView(
     record,
     doj ? { civil_penalty: doj.civil_penalty, case_numbers: doj.case_numbers, cpfs: doj.cpfs } : null,
@@ -209,7 +212,13 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}
 
         {record.record_type === "enforcement" ? (
-          <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
+          <RelatedIncidents
+            reports={relatedReports}
+            incidents={relatedIncidents}
+            nrcNumbers={relatedNrc}
+            present={nrcPresent}
+            incidentNote={incidentNote}
+          />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
 
@@ -300,43 +309,55 @@ function RelatedIncidents({
   incidents,
   nrcNumbers,
   present,
+  incidentNote,
 }: {
   reports: RelatedIncidentReport[];
   incidents: (PhmsaRecord | null)[];
   nrcNumbers: string[][];
   present: Set<string>;
+  incidentNote: FailureReportIncidentNote | null;
 }) {
-  if (reports.length === 0) return null;
+  if (reports.length === 0 && !incidentNote) return null;
   return (
     <section className="documents" aria-labelledby="related-incidents">
       <h2 id="related-incidents">Related incident reports</h2>
-      <ul className="doc-list">
-        {reports.map((report, index) => {
-          const incident = incidents[index];
-          const numbers = nrcNumbers[index] ?? [];
-          return (
-            <li key={report.report_id}>
-              {incident ? (
-                <Link href={`/records/${encodeURIComponent(incident.case_or_report_id)}`}>
-                  {report.report_id}
-                  {incident.date ? ` · ${formatDate(incident.date)}` : ""} · {incident.title}
-                </Link>
-              ) : (
-                <span>
-                  {report.system_label} {report.report_number}
-                  <span className="note"> · Not in the loaded incident archive</span>
-                </span>
-              )}
-              <NrcNumberList numbers={numbers} present={present} />
-              {report.pdf_url ? (
-                <SiteLink href={report.pdf_url}>
-                  30-day report PDF ↗
-                </SiteLink>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      {reports.length > 0 ? (
+        <ul className="doc-list">
+          {reports.map((report, index) => {
+            const incident = incidents[index];
+            const numbers = nrcNumbers[index] ?? [];
+            return (
+              <li key={report.report_id}>
+                {incident ? (
+                  <Link href={`/records/${encodeURIComponent(incident.case_or_report_id)}`}>
+                    {report.report_id}
+                    {incident.date ? ` · ${formatDate(incident.date)}` : ""} · {incident.title}
+                  </Link>
+                ) : (
+                  <span>
+                    {report.system_label} {report.report_number}
+                    <span className="note"> · Not in the loaded incident archive</span>
+                  </span>
+                )}
+                <NrcNumberList numbers={numbers} present={present} />
+                {report.pdf_url ? (
+                  <SiteLink href={report.pdf_url}>
+                    30-day report PDF ↗
+                  </SiteLink>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {incidentNote ? (
+        <p className="note incident-note">
+          {incidentNote.note}{" "}
+          <Link href={`/records/${encodeURIComponent(incidentNote.verifiedIncidentId)}`}>
+            {incidentNote.verifiedIncidentId}
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 }

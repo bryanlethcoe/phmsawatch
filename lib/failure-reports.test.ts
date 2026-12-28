@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { failureReports } from "@/lib/failure-report-catalog";
+import { failureReportIncidentNotes, failureReports } from "@/lib/failure-report-catalog";
+import { incidentNoteForCase } from "@/lib/failure-report-incident-notes";
 import {
   FAILURE_REPORT_LISTING_URL,
   FAILURE_REPORT_PAGE_SIZE,
@@ -112,6 +113,29 @@ test("rechecked enforcement documents add two case links and leave leak-history 
   );
   assert.deepEqual(failureReportsForRecord(failureReports, "320155003H"), []);
   assert.equal(CATALOG.includes("320155003H"), false);
+});
+
+test("mismatched PHMSA incident links keep a note and a same-tab link to the verified incident", () => {
+  const notes = readFileSync("data/failure-report-incident-notes.json", "utf8");
+  const shell = incidentNoteForCase(failureReportIncidentNotes, "420105017H");
+  const tennessee = incidentNoteForCase(failureReportIncidentNotes, "420121005");
+  assert.equal(failureReportIncidentNotes.length, 2);
+  assert.equal(shell?.listedIncidentId, "HL-20100274");
+  assert.equal(shell?.verifiedIncidentId, "HL-20100287");
+  assert.match(shell?.note ?? "", /Carson, California/);
+  assert.match(shell?.note ?? "", /Vinton, Louisiana/);
+  assert.match(shell?.note ?? "", /960033/);
+  assert.equal(tennessee?.listedIncidentId, "GT-20100058");
+  assert.equal(tennessee?.verifiedIncidentId, "GT-20110002");
+  assert.match(tennessee?.note ?? "", /July 26, 2010/);
+  assert.match(tennessee?.note ?? "", /East Bernard, Texas/);
+  assert.match(tennessee?.note ?? "", /961743/);
+  assert.equal(incidentNoteForCase(failureReportIncidentNotes, "32022074CAO"), null);
+  assert.match(RECORD, /incidentNoteForCase/);
+  assert.match(RECORD, /incidentNote\.verifiedIncidentId/);
+  assert.match(RECORD, /<Link href=\{`\/records\/\$\{encodeURIComponent\(incidentNote\.verifiedIncidentId\)\}`\}>/);
+  assert.equal(RECORD.includes("enforcement-incident-links"), false);
+  assert.equal(/preview/i.test(notes), false);
 });
 
 test("published catalog text has no contact details or blocked PHMSA paths", () => {
