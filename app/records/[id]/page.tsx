@@ -15,9 +15,14 @@ import { cachedEnforcementDocuments } from "@/lib/enforcement-docs";
 import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safeDecode } from "@/lib/format";
 import { dojForCpf } from "@/lib/doj";
 import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
+import { nrcMismatchNotesForIncident, type IncidentNrcMismatchNote } from "@/lib/incident-nrc-mismatch-notes";
 import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
+import {
+  verifiedMissingLinksForCase,
+  type VerifiedMissingIncidentLink,
+} from "@/lib/verified-missing-incident-links";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
 import { foiaForRecord } from "@/lib/foia-read";
@@ -64,16 +69,26 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
 
   const documents = record.record_type === "enforcement" ? await cachedEnforcementDocuments(record.case_or_report_id) : null;
   const nrcNumbers = displayedNrcNumbers(record);
+  const nrcMismatchNotes = record.record_type === "incident" ? nrcMismatchNotesForIncident(record.case_or_report_id) : [];
   const relatedReports =
     record.record_type === "enforcement"
       ? await enrichIncidentReports(record.case_or_report_id, reportsForEnforcement(record))
       : [];
   const relatedIncidents = await Promise.all(relatedReports.map((report) => getRecord(report.report_id)));
   const relatedCases = record.record_type === "incident" ? await enforcementCasesForIncident(record.case_or_report_id) : [];
+  const verifiedLinks = record.record_type === "enforcement" ? verifiedMissingLinksForCase(record.case_or_report_id) : null;
+  const verifiedIncidentIds = verifiedLinks
+    ? [...verifiedLinks.incident_ids, ...(verifiedLinks.historical_incident_ids ?? [])]
+    : [];
+  const verifiedIncidents = await Promise.all(verifiedIncidentIds.map((id) => getRecord(id)));
   const relatedNrc = relatedReports.map((report, index) =>
     relatedIncidents[index] ? displayedNrcNumbers(relatedIncidents[index]) : exampleNrcNumbers(report.report_id),
   );
-  const nrcPresent = await nrcSeqnosPresent([...nrcNumbers, ...relatedNrc.flat()]);
+  const nrcPresent = await nrcSeqnosPresent([
+    ...nrcNumbers,
+    ...relatedNrc.flat(),
+    ...nrcMismatchNotes.map((note) => note.verified_nrc),
+  ]);
   const company = await companyForOpid(record.opid);
   const doj = record.record_type === "enforcement" ? await dojForCpf(record.case_or_report_id) : null;
   const foia = await foiaForRecord(record.record_type === "enforcement" ? "case" : "incident", record.case_or_report_id);
@@ -112,9 +127,10 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               <span className="mono">{record.case_or_report_id}</span>
             )}
           </Fact>
-          {record.record_type === "incident" ? (
+          {record.record_type === "incident" && (nrcNumbers.length > 0 || nrcMismatchNotes.length > 0) ? (
             <Fact term={nrcNumbers.length > 1 ? "Initial NRC reports" : "Initial NRC report"}>
               <NrcNumberList numbers={nrcNumbers} present={nrcPresent} />
+              <NrcMismatchNotes notes={nrcMismatchNotes} />
             </Fact>
           ) : null}
           <Fact term="Date">
@@ -202,6 +218,9 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         {record.record_type === "enforcement" ? (
           <RelatedIncidents reports={relatedReports} incidents={relatedIncidents} nrcNumbers={relatedNrc} present={nrcPresent} />
         ) : null}
+        {record.record_type === "enforcement" ? (
+          <VerifiedIncidentLinks entry={verifiedLinks} incidents={verifiedIncidents} />
+        ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
 
         <NewsletterPrompt context={record.record_type === "incident" ? "incident" : "enforcement"} />
@@ -279,6 +298,115 @@ function NrcNumberList({ numbers, present }: { numbers: string[]; present: Set<s
         return (
           <li key={number}>
             {present.has(number) ? <Link href={nrcHref(number)}>{text}</Link> : <span>{text}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function NrcMismatchNotes({ notes }: { notes: IncidentNrcMismatchNote[] }) {
+  if (notes.length === 0) return null;
+  return (
+    <div className="nrc-mismatch-notes">
+      {notes.map((note) => (
+        <p className="note" key={`${note.incident_id}-${note.listed_nrc}-${note.verified_nrc}`}>
+          {note.note} <Link href={nrcHref(note.verified_nrc)}>{note.verified_nrc}</Link>.
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function VerifiedIncidentLinks({
+  entry,
+  incidents,
+}: {
+  entry: VerifiedMissingIncidentLink | null;
+  incidents: (PhmsaRecord | null)[];
+}) {
+  if (!entry) return null;
+  const ids = [...entry.incident_ids, ...(entry.historical_incident_ids ?? [])];
+  const byId = new Map(ids.map((id, index) => [id, incidents[index] ?? null]));
+  const compact = entry.incident_ids.length > 8;
+  const previewIds = compact ? entry.incident_ids.slice(0, 8) : entry.incident_ids;
+  const remainingIds = compact ? entry.incident_ids.slice(8) : [];
+  return (
+    <section className="documents" aria-labelledby="verified-incident-links">
+      <h2 id="verified-incident-links">Verified incident links</h2>
+      <p className="note">{entry.note}</p>
+      {compact ? (
+        <>
+          <IncidentIdChips ids={previewIds} incidents={byId} summaries={entry.incident_summaries} />
+          {remainingIds.length > 0 ? (
+            <details className="verified-incident-more">
+              <summary>
+                Show {remainingIds.length} more verified incidents
+              </summary>
+              <IncidentIdChips ids={remainingIds} incidents={byId} summaries={entry.incident_summaries} />
+            </details>
+          ) : null}
+        </>
+      ) : (
+        <ul className="doc-list">
+          {entry.incident_ids.map((id) => {
+            const incident = byId.get(id) ?? null;
+            const summary = entry.incident_summaries?.[id];
+            return (
+              <li key={id}>
+                <Link href={`/records/${encodeURIComponent(id)}`}>
+                  {id}
+                  {incident?.date ? ` · ${formatDate(incident.date)}` : ""}
+                  {incident ? ` · ${incident.title}` : ""}
+                </Link>
+                {summary ? <p className="note">{summary}</p> : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {(entry.historical_incident_ids ?? []).length > 0 ? (
+        <>
+          {entry.historical_note ? <p className="note">{entry.historical_note}</p> : null}
+          <ul className="doc-list">
+            {(entry.historical_incident_ids ?? []).map((id) => {
+              const incident = byId.get(id) ?? null;
+              return (
+                <li key={id}>
+                  <Link href={`/records/${encodeURIComponent(id)}`}>
+                    {id}
+                    {incident?.date ? ` · ${formatDate(incident.date)}` : ""}
+                    {incident ? ` · ${incident.title}` : ""}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function IncidentIdChips({
+  ids,
+  incidents,
+  summaries,
+}: {
+  ids: string[];
+  incidents: Map<string, PhmsaRecord | null>;
+  summaries?: Record<string, string>;
+}) {
+  return (
+    <ul className="chips">
+      {ids.map((id) => {
+        const incident = incidents.get(id);
+        const summary = summaries?.[id];
+        return (
+          <li key={id}>
+            <Link href={`/records/${encodeURIComponent(id)}`} title={summary ?? incident?.title ?? id}>
+              {id}
+            </Link>
           </li>
         );
       })}

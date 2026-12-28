@@ -805,6 +805,31 @@ main {
   margin-top: 0.2rem;
 }
 
+.nrc-mismatch-notes {
+  margin-top: 0.45rem;
+}
+
+.nrc-mismatch-notes .note + .note {
+  margin-top: 0.35rem;
+}
+
+.nrc-mismatch-notes a {
+  color: var(--color-tide);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.verified-incident-more {
+  margin-top: 0.55rem;
+}
+
+.verified-incident-more summary {
+  cursor: pointer;
+  color: var(--color-tide);
+  font-weight: 600;
+}
+
 .materials {
   width: 100%;
   border-collapse: collapse;

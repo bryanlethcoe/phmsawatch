@@ -85,10 +85,18 @@ function assembleThousands(bits: string[], start: number): { digits: string; nex
   return { digits, next: index };
 }
 
-/** Split a digit run into NRC report numbers. A 6- or 7-digit value in range is one number. */
+/**
+ * Split a digit run into NRC report numbers. A 6- or 7-digit value in range is one number.
+ * An 8-digit token such as 14774171 is not a SEQNOS and must not be truncated to 1477417.
+ * Longer runs are accepted only when every digit belongs to a 6- or 7-digit SEQNOS.
+ */
 function splitDigits(digits: string): string[] {
   if (!digits) return [];
-  return partitionSeqnos(digits) ?? [];
+  const partitioned = partitionSeqnos(digits);
+  if (!partitioned) return [];
+  if (partitioned.some((piece) => piece.length !== 6 && piece.length !== 7)) return [];
+  if (partitioned.join("") !== digits) return [];
+  return partitioned;
 }
 
 const MIN_SEQNOS = 100_000;

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
+import { verifiedMissingLinksForCase } from "@/lib/verified-missing-incident-links";
 
 export interface EnforcementLinkFile {
   meta: {
@@ -59,7 +60,9 @@ export function recordParticipatesInLink(
   },
   citedIncidentIds: Set<string>,
 ): boolean {
-  if (record.record_type === "enforcement") return displayedRelatedReports(record).length > 0;
+  if (record.record_type === "enforcement") {
+    return displayedRelatedReports(record).length > 0 || verifiedMissingLinksForCase(record.case_or_report_id) != null;
+  }
   if (record.record_type === "incident") return citedIncidentIds.has(record.case_or_report_id);
   return false;
 }

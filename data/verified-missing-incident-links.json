@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "note": "Verified enforcement-to-incident links that PHMSA's structured table does not list. Each link was checked against the case documents.",
+    "cases": 5
+  },
+  "cases": {
+    "32024081NOPSO": {
+      "operator": "Boardwalk Petrochemical Pipeline, LLC",
+      "note": "PHMSA's structured table does not list an incident link for this case. The June 2024 Evangeline 16-inch ethylene pipeline leak was verified from the case documents.",
+      "incident_ids": [
+        "HL-20240163"
+      ],
+      "incident_summaries": {
+        "HL-20240163": "June 2024 Evangeline 16-inch ethylene pipeline leak, NRC 1402039"
+      },
+      "historical_incident_ids": [
+        "HL-20130305"
+      ],
+      "historical_note": "The notice also references historical release HL-20130305."
+    },
+    "42024016CAO": {
+      "operator": "Crescent Midstream, LLC",
+      "note": "PHMSA's structured table does not list an incident link for this case. The July 27, 2024 crude oil overflow at Raceland, LA was verified from the case documents.",
+      "incident_ids": [
+        "HL-20240200"
+      ],
+      "incident_summaries": {
+        "HL-20240200": "July 27, 2024 crude oil overflow at Raceland, LA, NRC 1406083, 1406243, 1406258"
+      }
+    },
+    "520156007W": {
+      "operator": "Wyoming Pipeline Company",
+      "note": "PHMSA's structured table does not list an incident link for this case. The August 24, 2015 crude oil release near Newcastle, WY was verified from the case documents.",
+      "incident_ids": [
+        "HL-20150302"
+      ],
+      "incident_summaries": {
+        "HL-20150302": "August 24, 2015 crude oil release near Newcastle, WY"
+      }
+    },
+    "42023056NOPSO": {
+      "operator": "Energy Transfer Company",
+      "note": "PHMSA's structured table does not list incident links for this case. The notice lists 32 Mid-Valley Pipeline failure-history incidents from 2014 through 2023, verified from the case documents.",
+      "incident_ids": [
+        "HL-20140099",
+        "HL-20140109",
+        "HL-20140113",
+        "HL-20140152",
+        "HL-20140154",
+        "HL-20140188",
+        "HL-20140394",
+        "HL-20150035",
+        "HL-20160023",
+        "HL-20160052",
+        "HL-20160204",
+        "HL-20160282",
+        "HL-20170018",
+        "HL-20170041",
+        "HL-20170078",
+        "HL-20190119",
+        "HL-20190132",
+        "HL-20190208",
+        "HL-20210016",
+        "HL-20210089",
+        "HL-20210114",
+        "HL-20210195",
+        "HL-20210295",
+        "HL-20210347",
+        "HL-20220015",
+        "HL-20220138",
+        "HL-20220162",
+        "HL-20230014",
+        "HL-20230041",
+        "HL-20230178",
+        "HL-20230182",
+        "HL-20230185"
+      ]
+    },
+    "420131018": {
+      "operator": "Enable Gas Transmission, LLC",
+      "note": "PHMSA's structured table does not list an incident link for this case. The January 11, 2011 Line NT-1 release in DeBerry, TX was verified from the case documents.",
+      "incident_ids": [
+        "GT-20110015"
+      ],
+      "incident_summaries": {
+        "GT-20110015": "January 11, 2011 Line NT-1 release in DeBerry, TX"
+      }
+    }
+  }
+}

@@ -46,6 +46,7 @@ import { browseFiltersCacheable, filterCacheKey, isStableRecordId, PUBLIC_CACHE_
 import { loadSeed } from "@/lib/seed";
 import { mergeDocketPage, pageDated, type DatedDocketItem, type DocketRecord } from "@/lib/docket";
 import { bundledCaseIds, bundledIncidentIds, recordParticipatesInLink } from "@/lib/enforcement-link-data";
+import { verifiedMissingCaseIds, verifiedMissingIncidentIds } from "@/lib/verified-missing-incident-links";
 import {
   countAllNrc,
   countNrcForBrowse,
@@ -1138,9 +1139,10 @@ function buildDocketWhere(filters: SearchFilters, scope: DocketScope): { where: 
       (record_type = 'enforcement' AND (
         (related_incident_reports IS NOT NULL AND jsonb_typeof(related_incident_reports) = 'array' AND jsonb_array_length(related_incident_reports) > 0)
         OR (related_incident_reports IS NULL AND case_or_report_id = ANY(${add(bundledCaseIds())}::text[]))
+        OR case_or_report_id = ANY(${add(verifiedMissingCaseIds())}::text[])
       ))
       OR (record_type = 'incident' AND (
-        case_or_report_id = ANY(${add(bundledIncidentIds())}::text[])
+        case_or_report_id = ANY(${add([...bundledIncidentIds(), ...verifiedMissingIncidentIds()])}::text[])
         OR EXISTS (
           SELECT 1
           FROM entries linked_case
@@ -1181,7 +1183,7 @@ function seedHome(filters: SearchFilters, page: number, opids: string[] | null, 
   const records = loadSeed().records;
   const scoped = recordsInOpids(records, opids);
   const nrcRecords = loadNrcSeed().records;
-  const cited = new Set(bundledIncidentIds());
+  const cited = new Set([...bundledIncidentIds(), ...verifiedMissingIncidentIds()]);
   const phmsaFiltered = (filters.recordType === "nrc" ? [] : filterRecords(scoped, filters)).filter((record) =>
     filters.linked ? recordParticipatesInLink(record, cited) : true,
   );

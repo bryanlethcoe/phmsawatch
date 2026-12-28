@@ -1,0 +1,279 @@
+{
+  "meta": {
+    "note": "Verified incident-to-NRC mismatches. PHMSA's listed NRC numbers stay visible on the incident page. Ambiguous and legitimate multi-release cases are omitted.",
+    "mismatches": 45,
+    "incidents": 43
+  },
+  "notes": [
+    {
+      "incident_id": "GD-20110065",
+      "listed_nrc": "974055",
+      "verified_nrc": "971055",
+      "note": "PHMSA lists NRC 974055, an unrelated April 26, 2011 ConocoPhillips SO2 release in Old Ocean, TX. The verified NRC report for this March 24, 2011 St. Paul mechanical end-cap release is"
+    },
+    {
+      "incident_id": "GD-20120006",
+      "listed_nrc": "100015",
+      "verified_nrc": "1000150",
+      "note": "PHMSA lists NRC 100015, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20120022",
+      "listed_nrc": "100291",
+      "verified_nrc": "1002911",
+      "note": "PHMSA lists NRC 100291, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20120025",
+      "listed_nrc": "100333",
+      "verified_nrc": "1003333",
+      "note": "PHMSA lists NRC 100333, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20120054",
+      "listed_nrc": "101463",
+      "verified_nrc": "1014673",
+      "note": "PHMSA lists NRC 101463, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20130004",
+      "listed_nrc": "1933841",
+      "verified_nrc": "1033841",
+      "note": "PHMSA lists NRC 1933841, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20140044",
+      "listed_nrc": "1081328",
+      "verified_nrc": "1081378",
+      "note": "PHMSA lists NRC 1081328, an unrelated Phillips 66 benzene spill in Roxana, IL. The verified NRC report for this National Grid Queens, NY release is"
+    },
+    {
+      "incident_id": "GD-20150014",
+      "listed_nrc": "110822",
+      "verified_nrc": "1108222",
+      "note": "PHMSA lists NRC 110822, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20150049",
+      "listed_nrc": "113602",
+      "verified_nrc": "1113602",
+      "note": "PHMSA lists NRC 113602, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20150097",
+      "listed_nrc": "129242",
+      "verified_nrc": "1129242",
+      "note": "PHMSA lists NRC 129242, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20160097",
+      "listed_nrc": "115559",
+      "verified_nrc": "1157559",
+      "note": "PHMSA lists NRC 115559, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20200085",
+      "listed_nrc": "128439",
+      "verified_nrc": "1284393",
+      "note": "PHMSA lists NRC 128439, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20240006",
+      "listed_nrc": "1385719",
+      "verified_nrc": "1387519",
+      "note": "PHMSA lists NRC 1385719, which appears to transpose digits and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20240055",
+      "listed_nrc": "141585",
+      "verified_nrc": "1411585",
+      "note": "PHMSA lists NRC 141585, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20250059",
+      "listed_nrc": "1444433",
+      "verified_nrc": "1444333",
+      "note": "PHMSA lists NRC 1444433, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20260039",
+      "listed_nrc": "146032",
+      "verified_nrc": "1460321",
+      "note": "PHMSA lists NRC 146032, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GD-20260046",
+      "listed_nrc": "1463667",
+      "verified_nrc": "1463677",
+      "note": "PHMSA lists NRC 1463667, an unrelated Seal Beach, CA cabin cruiser report. The verified NRC report for this Atmos Energy Dallas update is"
+    },
+    {
+      "incident_id": "GD-20260071",
+      "listed_nrc": "1477417",
+      "verified_nrc": "1473950",
+      "note": "PHMSA's raw data lists additional NRC number 14774171, which PHMSA Watch truncated to 1477417, an unrelated October 30, 2026 offshore Louisiana report. The verified NRC report, already listed on this incident, is"
+    },
+    {
+      "incident_id": "GT-20100038",
+      "listed_nrc": "935981",
+      "verified_nrc": "939119",
+      "note": "PHMSA lists NRC 935981, an unrelated April 2, 2010 New Braunfels, TX leak. The verified NRC report for this May 4, 2010 Enterprise Matagorda underwater gathering-line leak is"
+    },
+    {
+      "incident_id": "GT-20120045",
+      "listed_nrc": "100781",
+      "verified_nrc": "1007814",
+      "note": "PHMSA lists NRC 100781, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GT-20120098",
+      "listed_nrc": "102241",
+      "verified_nrc": "1022419",
+      "note": "PHMSA lists NRC 102241, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GT-20210031",
+      "listed_nrc": "1299506",
+      "verified_nrc": "1299523",
+      "note": "PHMSA lists NRC 1299506, an unrelated Beacon West rig hydraulic oil discharge in Ventura County, CA, alongside the verified NRC report already listed on this incident,"
+    },
+    {
+      "incident_id": "GT-20210110",
+      "listed_nrc": "1321930",
+      "verified_nrc": "1321904",
+      "note": "PHMSA lists NRC 1321930, an unrelated Northern Natural Gas Beaver County, OK update, alongside the verified NRC report already listed on this incident,"
+    },
+    {
+      "incident_id": "GT-20220122",
+      "listed_nrc": "1360890",
+      "verified_nrc": "1350890",
+      "note": "PHMSA lists NRC 1360890, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GT-20250022",
+      "listed_nrc": "142241",
+      "verified_nrc": "1422421",
+      "note": "PHMSA lists NRC 142241, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "GT-20260009",
+      "listed_nrc": "1457921",
+      "verified_nrc": "1451921",
+      "note": "PHMSA lists NRC 1457921, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20120036",
+      "listed_nrc": "100020",
+      "verified_nrc": "1000205",
+      "note": "PHMSA lists NRC 100020, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20120080",
+      "listed_nrc": "100359",
+      "verified_nrc": "1003592",
+      "note": "PHMSA lists NRC 100359, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20130263",
+      "listed_nrc": "105628",
+      "verified_nrc": "1052628",
+      "note": "PHMSA lists NRC 105628, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20130371",
+      "listed_nrc": "1063824",
+      "verified_nrc": "1063842",
+      "note": "PHMSA lists NRC 1063824, an unrelated Valero Three Rivers, TX refinery update. The verified NRC report for this Shell Pipeline Port Arthur, TX pig-trap tubing failure is"
+    },
+    {
+      "incident_id": "HL-20140161",
+      "listed_nrc": "107852",
+      "verified_nrc": "1078520",
+      "note": "PHMSA lists NRC 107852, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20140193",
+      "listed_nrc": "108003",
+      "verified_nrc": "1080033",
+      "note": "PHMSA lists NRC 108003, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20140221",
+      "listed_nrc": "108225",
+      "verified_nrc": "1082225",
+      "note": "PHMSA lists NRC 108225, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20140337",
+      "listed_nrc": "1893906",
+      "verified_nrc": "1093906",
+      "note": "PHMSA lists NRC 1893906, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20150460",
+      "listed_nrc": "1131751",
+      "verified_nrc": "1133751",
+      "note": "PHMSA lists NRC 1131751, an unrelated October 26, 2015 Wynnewood, OK refinery emissions report. The verified NRC report for this November 18, 2015 Sunoco Alvord, TX crude oil release is"
+    },
+    {
+      "incident_id": "HL-20180355",
+      "listed_nrc": "122749",
+      "verified_nrc": "1227491",
+      "note": "PHMSA lists NRC 122749, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20190358",
+      "listed_nrc": "126866",
+      "verified_nrc": "1262866",
+      "note": "PHMSA lists NRC 126866, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20230017",
+      "listed_nrc": "135587",
+      "verified_nrc": "1355877",
+      "note": "PHMSA lists NRC 135587, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20240267",
+      "listed_nrc": "141400",
+      "verified_nrc": "1414000",
+      "note": "PHMSA lists NRC 141400, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20250042",
+      "listed_nrc": "142615",
+      "verified_nrc": "1421615",
+      "note": "PHMSA lists NRC 142615, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20250042",
+      "listed_nrc": "142618",
+      "verified_nrc": "1421618",
+      "note": "PHMSA lists NRC 142618, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20250042",
+      "listed_nrc": "142621",
+      "verified_nrc": "1421621",
+      "note": "PHMSA lists NRC 142621, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20250043",
+      "listed_nrc": "1422014",
+      "verified_nrc": "1422012",
+      "note": "PHMSA lists NRC 1422014, which appears to be a typo and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20250257",
+      "listed_nrc": "144972",
+      "verified_nrc": "1444972",
+      "note": "PHMSA lists NRC 144972, which appears truncated and is not an NRC report in this archive. The verified NRC report is"
+    },
+    {
+      "incident_id": "HL-20260128",
+      "listed_nrc": "1460921",
+      "verified_nrc": "1460291",
+      "note": "PHMSA lists NRC 1460921, which appears to transpose digits and is not an NRC report in this archive. The verified NRC report is"
+    }
+  ]
+}
