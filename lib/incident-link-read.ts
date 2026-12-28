@@ -4,6 +4,7 @@ import { canQueryDatabase, ensureSchemaOnce, markDatabaseDown, query } from "@/l
 import { remember } from "@/lib/public-cache";
 import { displayedRelatedReports, loadEnforcementLinks } from "@/lib/enforcement-link-data";
 import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
+import { verifiedCasesForIncident, verifiedMissingIncidentIds } from "@/lib/verified-missing-incident-links";
 import type { PhmsaRecord } from "@/lib/types";
 
 /** Enforcement cases that officially cite this incident id. */
@@ -12,7 +13,8 @@ export async function enforcementCasesForIncident(reportId: string): Promise<Phm
   for (const [cpf, refs] of Object.entries(loadEnforcementLinks().links)) {
     if (refs.some((ref) => ref.report_id === reportId)) fromBundle.add(cpf);
   }
-  const ids = new Set<string>(fromBundle);
+  const verified = verifiedCasesForIncident(reportId);
+  const ids = new Set<string>([...fromBundle, ...verified]);
   if (canQueryDatabase()) {
     try {
       await ensureSchemaOnce();
@@ -37,6 +39,7 @@ export async function enforcementCasesForIncident(reportId: string): Promise<Phm
           ids.add(row.case_or_report_id);
         }
       }
+      for (const cpf of verified) ids.add(cpf);
     } catch (error) {
       markDatabaseDown();
       console.error("[phmsawatch] enforcement link lookup failed", error instanceof Error ? error.message : error);
@@ -53,14 +56,14 @@ export function reportsForEnforcement(record: PhmsaRecord): RelatedIncidentRepor
 }
 
 export const linkedIncidentIdSet = cache(async (): Promise<Set<string>> => {
-  if (!canQueryDatabase()) return new Set(bundleIncidentIds(new Set()));
+  if (!canQueryDatabase()) return new Set([...bundleIncidentIds(new Set()), ...verifiedMissingIncidentIds()]);
   try {
-    const ids = await remember(["linked-incident-ids-v1"], loadLinkedIncidentIds);
+    const ids = await remember(["linked-incident-ids-v2"], loadLinkedIncidentIds);
     return new Set(ids);
   } catch (error) {
     markDatabaseDown();
     console.error("[phmsawatch] linked incident index failed", error instanceof Error ? error.message : error);
-    return new Set(bundleIncidentIds(new Set()));
+    return new Set([...bundleIncidentIds(new Set()), ...verifiedMissingIncidentIds()]);
   }
 });
 
@@ -80,6 +83,7 @@ async function loadLinkedIncidentIds(): Promise<string[]> {
     }
   }
   for (const id of bundleIncidentIds(stored)) ids.add(id);
+  for (const id of verifiedMissingIncidentIds()) ids.add(id);
   return [...ids];
 }
 
