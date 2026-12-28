@@ -1,8 +1,17 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { browserStore, markNewsletterSubscribed } from "@/lib/timed-signup";
 
-export function NewsletterForm({ compact = false, inline = false }: { compact?: boolean; inline?: boolean }) {
+export function NewsletterForm({
+  compact = false,
+  inline = false,
+  onSuccess,
+}: {
+  compact?: boolean;
+  inline?: boolean;
+  onSuccess?: () => void;
+}) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -30,6 +39,8 @@ export function NewsletterForm({ compact = false, inline = false }: { compact?: 
       setStatus("success");
       setMessage(body?.already ? "You’re already on the Tuesday & Friday list." : "You’re on the Tuesday & Friday list.");
       setEmail("");
+      markNewsletterSubscribed(browserStore());
+      onSuccess?.();
     } catch {
       setStatus("error");
       setMessage("Could not reach the signup service.");

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Newsreader, Public_Sans } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { PageviewBeacon } from "@/components/pageview-beacon";
+import { TimedSignupPopupGate } from "@/components/timed-signup-popup";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteQuote } from "@/components/site-quote";
@@ -77,6 +78,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         <Suspense fallback={null}>
           <PageviewBeacon />
+        </Suspense>
+        <Suspense fallback={null}>
+          <TimedSignupPopupGate />
         </Suspense>
         <SiteQuote />
         <SponsorBar sponsor={sponsor} />
