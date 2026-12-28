@@ -46,7 +46,7 @@ export default async function NrcTimelinePage({ params }: { params: Promise<{ se
         <h1 className="page-title">NRC {decoded}</h1>
         <p className="lede">
           A PHMSA incident is included only when that filing stores this NRC report number. Company name and date are not used
-          to attach a filing.
+          to attach a filing. The chain stays open while any citing case is still open.
         </p>
         {loaded.events.map((event) => (
           <TimelineChain key={event.id} event={event} heading={loaded.events.length > 1 ? event.id : undefined} />
