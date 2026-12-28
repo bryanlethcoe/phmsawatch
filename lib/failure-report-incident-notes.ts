@@ -1,9 +1,13 @@
-import { catalogRecord, catalogRequireString } from "@/lib/catalog";
+import { catalogRecord, catalogRequireString, catalogStringList } from "@/lib/catalog";
+
+export type FailureReportIncidentNoteKind = "mismatch" | "omitted";
 
 export type FailureReportIncidentNote = {
   caseId: string;
   listedIncidentId: string;
-  verifiedIncidentId: string;
+  kind: FailureReportIncidentNoteKind;
+  /** Verified incidents that exist in PHMSA Watch. Empty when no record page is available. */
+  verifiedIncidentIds: string[];
   note: string;
 };
 
@@ -17,10 +21,15 @@ export function loadFailureReportIncidentNotes(value: unknown): FailureReportInc
     const caseId = catalogRequireString(row, "caseId", LABEL, index);
     if (seen.has(caseId)) throw new Error(`Duplicate failure report incident note ${caseId}.`);
     seen.add(caseId);
+    const kind = catalogRequireString(row, "kind", LABEL, index);
+    if (kind !== "mismatch" && kind !== "omitted") {
+      throw new Error(`${LABEL} ${index} has an unknown kind.`);
+    }
     return {
       caseId,
       listedIncidentId: catalogRequireString(row, "listedIncidentId", LABEL, index),
-      verifiedIncidentId: catalogRequireString(row, "verifiedIncidentId", LABEL, index),
+      kind,
+      verifiedIncidentIds: catalogStringList(row, "verifiedIncidentIds", LABEL, index),
       note: catalogRequireString(row, "note", LABEL, index),
     };
   });

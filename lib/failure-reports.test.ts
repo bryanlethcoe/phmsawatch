@@ -115,27 +115,79 @@ test("rechecked enforcement documents add two case links and leave leak-history 
   assert.equal(CATALOG.includes("320155003H"), false);
 });
 
-test("mismatched PHMSA incident links keep a note and a same-tab link to the verified incident", () => {
+test("verified wrong links and omitted incidents keep PHMSA's listed incident and only link records that exist", () => {
   const notes = readFileSync("data/failure-report-incident-notes.json", "utf8");
-  const shell = incidentNoteForCase(failureReportIncidentNotes, "420105017H");
+  const mismatches = failureReportIncidentNotes.filter((item) => item.kind === "mismatch");
+  const omitted = failureReportIncidentNotes.filter((item) => item.kind === "omitted");
+  assert.equal(failureReportIncidentNotes.length, 19);
+  assert.equal(mismatches.length, 14);
+  assert.equal(omitted.length, 5);
+  assert.deepEqual(
+    mismatches.map((item) => item.caseId).sort(),
+    [
+      "120081008W",
+      "120105001",
+      "120105002M",
+      "220030001",
+      "320035019H",
+      "320115010H",
+      "320125018",
+      "420091001",
+      "420105017H",
+      "420125035M",
+      "420175011",
+      "420185021S",
+      "520055020H",
+      "520070014W",
+    ],
+  );
+  assert.deepEqual(
+    omitted.map((item) => [item.caseId, item.verifiedIncidentIds]),
+    [
+      ["320115006H", ["HL-20110208"]],
+      ["420115012", ["HL-20100103", "HL-20100278"]],
+      ["420121005", ["GT-20110002"]],
+      ["42026010CAO", ["HL-20260213", "HL-20260229"]],
+      ["42026027NOPV", ["HL-20230037"]],
+    ],
+  );
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "420105017H")?.verifiedIncidentIds, ["HL-20100287"]);
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "320115010H")?.verifiedIncidentIds, ["HL-20110335"]);
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "420175011")?.verifiedIncidentIds, ["HL-20170302"]);
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "420185021S")?.verifiedIncidentIds, ["HL-20170302"]);
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "420091001")?.verifiedIncidentIds, []);
+  assert.match(incidentNoteForCase(failureReportIncidentNotes, "420091001")?.note ?? "", /20080008/);
+  assert.deepEqual(incidentNoteForCase(failureReportIncidentNotes, "420125035M")?.verifiedIncidentIds, []);
   const tennessee = incidentNoteForCase(failureReportIncidentNotes, "420121005");
-  assert.equal(failureReportIncidentNotes.length, 2);
-  assert.equal(shell?.listedIncidentId, "HL-20100274");
-  assert.equal(shell?.verifiedIncidentId, "HL-20100287");
-  assert.match(shell?.note ?? "", /Carson, California/);
-  assert.match(shell?.note ?? "", /Vinton, Louisiana/);
-  assert.match(shell?.note ?? "", /960033/);
-  assert.equal(tennessee?.listedIncidentId, "GT-20100058");
-  assert.equal(tennessee?.verifiedIncidentId, "GT-20110002");
-  assert.match(tennessee?.note ?? "", /July 26, 2010/);
+  assert.equal(tennessee?.kind, "omitted");
+  assert.match(tennessee?.note ?? "", /listed incident is cited/);
   assert.match(tennessee?.note ?? "", /East Bernard, Texas/);
-  assert.match(tennessee?.note ?? "", /961743/);
+  assert.equal(tennessee?.note.includes("mismatch"), false);
+  for (const caseId of [
+    "120020001M",
+    "120020005",
+    "120040005M",
+    "120091007",
+    "320031012",
+    "320041010W",
+    "320205019",
+    "420045005W",
+    "420175018M",
+    "420185001",
+    "42022042WL",
+    "520025019W",
+    "520055022W",
+    "520145003S",
+  ]) {
+    assert.equal(incidentNoteForCase(failureReportIncidentNotes, caseId), null, caseId);
+  }
   assert.equal(incidentNoteForCase(failureReportIncidentNotes, "32022074CAO"), null);
   assert.match(RECORD, /incidentNoteForCase/);
-  assert.match(RECORD, /incidentNote\.verifiedIncidentId/);
-  assert.match(RECORD, /<Link href=\{`\/records\/\$\{encodeURIComponent\(incidentNote\.verifiedIncidentId\)\}`\}>/);
+  assert.match(RECORD, /incidentNote\.verifiedIncidentIds\.map/);
+  assert.match(RECORD, /<Link href=\{`\/records\/\$\{encodeURIComponent\(id\)\}`\}>\{id\}<\/Link>/);
   assert.equal(RECORD.includes("enforcement-incident-links"), false);
   assert.equal(/preview/i.test(notes), false);
+  assert.equal(notes.includes("GT-20080008"), false);
 });
 
 test("published catalog text has no contact details or blocked PHMSA paths", () => {

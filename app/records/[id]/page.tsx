@@ -352,10 +352,18 @@ function RelatedIncidents({
       ) : null}
       {incidentNote ? (
         <p className="note incident-note">
-          {incidentNote.note}{" "}
-          <Link href={`/records/${encodeURIComponent(incidentNote.verifiedIncidentId)}`}>
-            {incidentNote.verifiedIncidentId}
-          </Link>
+          {incidentNote.note}
+          {incidentNote.verifiedIncidentIds.length > 0 ? (
+            <>
+              {" "}
+              {incidentNote.verifiedIncidentIds.map((id, index) => (
+                <span key={id}>
+                  {index > 0 ? " · " : null}
+                  <Link href={`/records/${encodeURIComponent(id)}`}>{id}</Link>
+                </span>
+              ))}
+            </>
+          ) : null}
         </p>
       ) : null}
     </section>
