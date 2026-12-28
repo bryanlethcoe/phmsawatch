@@ -50,7 +50,9 @@ export default async function TimelinesPage({
           additional case-to-incident links are verified from the case documents when the structured table omits them. These
           timelines follow those stored and verified links only. Operator name, date, and location are not used to invent a
           connection. A missing step stays visible as a gap. When PHMSA lists an NRC number that does not match the incident,
-          the listed number stays visible and the verified NRC report is named.
+          the listed number stays visible and the verified NRC report is named. A chain is complete only when every citing
+          case is closed. An open citing case, including a Safety Order or Corrective Action Order still being executed under a
+          signed Consent Order or Final Order, is shown as open enforcement.
         </p>
         <p className="note">
           Independent public-data tracker, not affiliated with PHMSA. NRC rows are unverified initial notifications.
@@ -64,7 +66,14 @@ export default async function TimelinesPage({
             <dt>Complete chains</dt>
             <dd>
               {formatNumber(coverage.completeChains)}
-              <span className="metric-qual">NRC report loaded, incident loaded, citing case stored</span>
+              <span className="metric-qual">NRC report loaded, incident loaded, every citing case closed</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Open enforcement</dt>
+            <dd>
+              {formatNumber(coverage.openEnforcement)}
+              <span className="metric-qual">Stored links in place, and at least one citing case still open</span>
             </dd>
           </div>
           <div>

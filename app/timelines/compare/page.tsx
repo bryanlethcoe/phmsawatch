@@ -72,6 +72,7 @@ export default async function CompareTimelinesPage({
               </thead>
               <tbody>
                 <CompareRow label="Complete chains" left={formatNumber(left.stats.completeChains)} right={formatNumber(right.stats.completeChains)} />
+                <CompareRow label="Open enforcement" left={formatNumber(left.stats.openEnforcement)} right={formatNumber(right.stats.openEnforcement)} />
                 <CompareRow label="Partial chains" left={formatNumber(left.stats.partialChains)} right={formatNumber(right.stats.partialChains)} />
                 <CompareRow label="Citing enforcement cases" left={formatNumber(left.stats.linkedCases)} right={formatNumber(right.stats.linkedCases)} />
                 <CompareRow

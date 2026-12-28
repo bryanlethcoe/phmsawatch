@@ -1,4 +1,4 @@
-import { daysBetween } from "@/lib/outcomes";
+import { daysBetween, isClosedCase } from "@/lib/outcomes";
 import { civilPenaltyView, type DojResolution } from "@/lib/penalty";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
@@ -7,6 +7,7 @@ export type TimelineKind = "nrc" | "incident" | "enforcement" | "outcome" | "doj
 
 export type EnforcementChainStatus =
   | "complete"
+  | "open_enforcement"
   | "incident_missing"
   | "nrc_number_missing"
   | "nrc_report_missing";
@@ -41,6 +42,10 @@ export interface TimelineCase {
   case_or_report_id: string;
   date: string | null;
   closed_date: string | null;
+  latest_order_type: string | null;
+  latest_order_date: string | null;
+  resolution_type: string | null;
+  resolution_date: string | null;
   opid: string;
   operator_name: string;
   case_type: string | null;
@@ -81,6 +86,7 @@ export interface TimelineCoverage {
   linkedCases: number;
   citedIncidents: number;
   completeChains: number;
+  openEnforcement: number;
   partialChains: number;
   incidentMissing: number;
   nrcNumberMissing: number;
@@ -96,6 +102,7 @@ export interface OperatorTimelineStats {
   linkedCases: number;
   citedIncidents: number;
   completeChains: number;
+  openEnforcement: number;
   partialChains: number;
   nrcIncidentWithoutEnforcement: number;
   medianDaysNrcToIncident: number | null;
@@ -138,10 +145,12 @@ export function classifyEnforcementChain(input: {
   incidentLoaded: boolean;
   nrcNumbers: string[];
   loadedNrcCount: number;
+  cases?: Array<Pick<TimelineCase, "closed_date" | "status">>;
 }): EnforcementChainStatus {
   if (!input.incidentLoaded) return "incident_missing";
   if (input.nrcNumbers.length === 0) return "nrc_number_missing";
   if (input.loadedNrcCount === 0) return "nrc_report_missing";
+  if ((input.cases ?? []).some((item) => !isClosedCase(item))) return "open_enforcement";
   return "complete";
 }
 
@@ -149,6 +158,8 @@ export function chainStatusLabel(status: TimelineEvent["status"]): string {
   switch (status) {
     case "complete":
       return "Complete chain";
+    case "open_enforcement":
+      return "Open enforcement";
     case "incident_missing":
       return "Incident report not in the loaded archive";
     case "nrc_number_missing":
@@ -162,6 +173,11 @@ export function chainStatusLabel(status: TimelineEvent["status"]): string {
     case "case_only":
       return "Enforcement case with no stored incident link";
   }
+}
+
+/** Outcome steps use the stored closure date, then the order or resolution date, then the notice date. */
+export function outcomeStepDate(item: Pick<TimelineCase, "closed_date" | "resolution_date" | "latest_order_date" | "date">): string | null {
+  return item.closed_date ?? item.resolution_date ?? item.latest_order_date ?? item.date;
 }
 
 export function buildIncidentEvent(input: {
@@ -207,6 +223,7 @@ export function buildIncidentEvent(input: {
           incidentLoaded: incident.loaded,
           nrcNumbers: input.nrcNumbers,
           loadedNrcCount,
+          cases,
         });
   const steps = sortSteps([
     ...nrc.map((item, index) => nrcTimelineStep(item, index === 0, mismatchedListed.has(item.seqnos), mismatchNotes.some((note) => note.verified_nrc === item.seqnos && !input.nrcNumbers.includes(item.seqnos)))),
@@ -295,7 +312,8 @@ export function coverageFromEvents(
     linkedCases: linkedCaseIds.size,
     citedIncidents: linked.length,
     completeChains: linked.filter((event) => event.status === "complete").length,
-    partialChains: linked.filter((event) => event.status !== "complete").length,
+    openEnforcement: linked.filter((event) => event.status === "open_enforcement").length,
+    partialChains: linked.filter((event) => event.status !== "complete" && event.status !== "open_enforcement").length,
     incidentMissing: linked.filter((event) => event.status === "incident_missing").length,
     nrcNumberMissing: linked.filter((event) => event.status === "nrc_number_missing").length,
     nrcReportMissing: linked.filter((event) => event.status === "nrc_report_missing").length,
@@ -345,7 +363,8 @@ export function operatorStats(opid: string, operatorName: string, events: Timeli
     linkedCases: seenCases.size,
     citedIncidents: enforcementLinked.length,
     completeChains: enforcementLinked.filter((event) => event.status === "complete").length,
-    partialChains: enforcementLinked.filter((event) => event.status !== "complete").length,
+    openEnforcement: enforcementLinked.filter((event) => event.status === "open_enforcement").length,
+    partialChains: enforcementLinked.filter((event) => event.status !== "complete" && event.status !== "open_enforcement").length,
     nrcIncidentWithoutEnforcement: nrcOnly.length,
     medianDaysNrcToIncident: median(nrcDays),
     nrcToIncidentCount: nrcDays.length,
@@ -418,6 +437,10 @@ function caseStep(record: PhmsaRecord, doj: DojResolution | null, linkSource: "r
     case_or_report_id: record.case_or_report_id,
     date: record.date,
     closed_date: record.closed_date,
+    latest_order_type: record.latest_order_type,
+    latest_order_date: record.latest_order_date,
+    resolution_type: record.resolution_type ?? null,
+    resolution_date: record.resolution_date ?? null,
     opid: record.opid,
     operator_name: record.operator_name,
     case_type: record.case_type,
@@ -519,12 +542,13 @@ function caseTimelineSteps(item: TimelineCase): TimelineStep[] {
     },
   ];
   if (item.penalty_line) {
+    const closed = isClosedCase(item);
     steps.push({
       kind: "outcome",
-      date: item.closed_date ?? item.date,
+      date: outcomeStepDate(item),
       sort: STAGE.outcome,
-      label: item.closed_date ? "Enforcement outcome, closed" : "Enforcement outcome",
-      detail: item.penalty_line,
+      label: `${closed ? "Enforcement outcome, closed" : "Enforcement outcome"} · ${item.case_or_report_id}`,
+      detail: [item.case_type, item.status, item.penalty_line].filter(Boolean).join(" · "),
       href: `/records/${encodeURIComponent(item.case_or_report_id)}`,
     });
   }

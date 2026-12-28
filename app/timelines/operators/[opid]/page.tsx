@@ -61,6 +61,10 @@ export default async function OperatorTimelinePage({ params }: { params: Promise
             <dd>{formatNumber(stats.completeChains)}</dd>
           </div>
           <div>
+            <dt>Open enforcement</dt>
+            <dd>{formatNumber(stats.openEnforcement)}</dd>
+          </div>
+          <div>
             <dt>Partial chains</dt>
             <dd>{formatNumber(stats.partialChains)}</dd>
           </div>

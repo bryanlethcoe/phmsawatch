@@ -4,9 +4,11 @@ import {
   buildCaseOnlyEvent,
   buildIncidentEvent,
   buildNrcOnlyEvent,
+  chainStatusLabel,
   classifyEnforcementChain,
   coverageFromEvents,
   operatorStats,
+  outcomeStepDate,
   timelineHref,
 } from "@/lib/timelines";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
@@ -112,11 +114,34 @@ function nrc(seqnos: string, received: string): NrcReport {
   };
 }
 
-test("a complete chain needs a loaded incident, a stored NRC number, a loaded NRC report, and a citing case", () => {
+test("a complete chain needs a loaded incident, a stored NRC number, a loaded NRC report, and every citing case closed", () => {
   assert.equal(classifyEnforcementChain({ incidentLoaded: true, nrcNumbers: ["1473931"], loadedNrcCount: 1 }), "complete");
+  assert.equal(
+    classifyEnforcementChain({
+      incidentLoaded: true,
+      nrcNumbers: ["1473931"],
+      loadedNrcCount: 1,
+      cases: [{ status: "Closed", closed_date: "2026-09-30" }],
+    }),
+    "complete",
+  );
+  assert.equal(
+    classifyEnforcementChain({
+      incidentLoaded: true,
+      nrcNumbers: ["1473931"],
+      loadedNrcCount: 1,
+      cases: [
+        { status: "Closed", closed_date: "2025-09-11" },
+        { status: "Open", closed_date: null },
+      ],
+    }),
+    "open_enforcement",
+  );
   assert.equal(classifyEnforcementChain({ incidentLoaded: false, nrcNumbers: ["1473931"], loadedNrcCount: 1 }), "incident_missing");
   assert.equal(classifyEnforcementChain({ incidentLoaded: true, nrcNumbers: [], loadedNrcCount: 0 }), "nrc_number_missing");
   assert.equal(classifyEnforcementChain({ incidentLoaded: true, nrcNumbers: ["1000001"], loadedNrcCount: 0 }), "nrc_report_missing");
+  assert.equal(chainStatusLabel("open_enforcement"), "Open enforcement");
+  assert.equal(chainStatusLabel("complete"), "Complete chain");
 });
 
 test("event steps stay on stored links and show each gap", () => {
@@ -125,7 +150,7 @@ test("event steps stay on stored links and show each gap", () => {
     incident: incident({ case_or_report_id: "HL-20260243", nrc_report_numbers: ["1473931", "1474066"] }),
     nrcNumbers: ["1473931", "1474066"],
     nrcReports: new Map([["1473931", nrc("1473931", "2026-09-18")]]),
-    cases: [enforcement({ case_or_report_id: "42026025CAO" })],
+    cases: [enforcement({ case_or_report_id: "42026025CAO", status: "Closed", closed_date: "2026-09-30" })],
     dojByCpf: new Map(),
   });
   assert.equal(event.status, "complete");
@@ -134,7 +159,8 @@ test("event steps stay on stored links and show each gap", () => {
   assert.equal(event.steps.some((step) => step.kind === "nrc" && step.href === "/nrc/1473931"), true);
   assert.equal(event.steps.some((step) => step.kind === "incident" && step.href === "/records/HL-20260243"), true);
   assert.equal(event.steps.some((step) => step.kind === "enforcement" && step.href === "/records/42026025CAO"), true);
-  assert.equal(event.steps.filter((step) => step.date).map((step) => step.date).join(","), "2026-09-18,2026-09-18,2026-09-21,2026-09-21");
+  assert.equal(event.steps.filter((step) => step.date).map((step) => step.date).join(","), "2026-09-18,2026-09-18,2026-09-21,2026-09-30");
+  assert.match(event.steps.find((step) => step.kind === "outcome")?.label ?? "", /42026025CAO/);
 });
 
 test("missing incident filings and missing NRC numbers stay visible as gaps", () => {
@@ -177,8 +203,13 @@ test("coverage counts complete and partial cited incidents, and unique linked ca
     nrcNumbers: ["1473931"],
     nrcReports: new Map([["1473931", nrc("1473931", "2026-09-18")]]),
     cases: [
-      enforcement({ case_or_report_id: "42026025CAO" }),
-      enforcement({ case_or_report_id: "42026025M", case_type: "Notice of Proposed Safety Order" }),
+      enforcement({ case_or_report_id: "42026025CAO", status: "Closed", closed_date: "2026-09-30" }),
+      enforcement({
+        case_or_report_id: "42026025M",
+        case_type: "Notice of Proposed Safety Order",
+        status: "Closed",
+        closed_date: "2026-10-02",
+      }),
     ],
     dojByCpf: new Map(),
   });
@@ -192,6 +223,7 @@ test("coverage counts complete and partial cited incidents, and unique linked ca
   });
   const coverage = coverageFromEvents([complete, partial], { enforcementCases: 10, nrcIncidentWithoutEnforcement: 4 });
   assert.equal(coverage.completeChains, 1);
+  assert.equal(coverage.openEnforcement, 0);
   assert.equal(coverage.partialChains, 1);
   assert.equal(coverage.citedIncidents, 2);
   assert.equal(coverage.linkedCases, 3);
@@ -204,13 +236,23 @@ test("operator comparison keeps assessed penalties and incident property damage 
     incident: incident({ case_or_report_id: "HL-20260243", property_damage: 780784 }),
     nrcNumbers: ["1473931"],
     nrcReports: new Map([["1473931", nrc("1473931", "2026-09-18")]]),
-    cases: [enforcement({ case_or_report_id: "32026011NOPV", assessed_penalty: 532030, proposed_penalty: 532030, case_type: "Notice of Probable Violation" })],
+    cases: [
+      enforcement({
+        case_or_report_id: "32026011NOPV",
+        assessed_penalty: 532030,
+        proposed_penalty: 532030,
+        case_type: "Notice of Probable Violation",
+        status: "Closed",
+        closed_date: "2026-10-01",
+      }),
+    ],
     dojByCpf: new Map(),
   });
   const stats = operatorStats("32099", "ENERGY TRANSFER COMPANY", [event], []);
   assert.equal(stats.assessed, 532030);
   assert.equal(stats.propertyDamage, 780784);
   assert.equal(stats.completeChains, 1);
+  assert.equal(stats.openEnforcement, 0);
   assert.equal(stats.medianDaysNrcToIncident, 0);
   assert.equal(stats.medianDaysIncidentToCase, 3);
 });
@@ -238,7 +280,14 @@ test("a mismatched listed NRC stays visible and the verified NRC is named", () =
       ["974055", nrc("974055", "2011-04-26")],
       ["971055", nrc("971055", "2011-03-24")],
     ]),
-    cases: [enforcement({ case_or_report_id: "12011001", related_incident_reports: [{ report_id: "GD-20110065", system_label: "Gas Distribution", report_number: "20110065" }] })],
+    cases: [
+      enforcement({
+        case_or_report_id: "12011001",
+        status: "Closed",
+        closed_date: "2012-01-15",
+        related_incident_reports: [{ report_id: "GD-20110065", system_label: "Gas Distribution", report_number: "20110065" }],
+      }),
+    ],
     mismatchNotes: [
       {
         listed_nrc: "974055",
@@ -252,6 +301,130 @@ test("a mismatched listed NRC stays visible and the verified NRC is named", () =
   assert.equal(event.steps.some((step) => step.label === "Listed NRC notification" && (step.detail ?? "").includes("974055")), true);
   assert.equal(event.steps.some((step) => step.label === "Verified NRC notification" && (step.detail ?? "").includes("971055")), true);
   assert.match(event.gaps.join(" "), /verified NRC report/);
+});
+
+test("a closed Warning Letter does not close a timeline that still has an open Safety Order", () => {
+  const event = buildIncidentEvent({
+    reportId: "HL-20250051",
+    incident: incident({
+      case_or_report_id: "HL-20250051",
+      opid: "18718",
+      operator_name: "SUNOCO PIPELINE L.P.",
+      date: "2025-01-31",
+      nrc_report_numbers: ["1422422", "1422562"],
+      city: "UPPER MAKEFIELD TWP.",
+      state: "PA",
+    }),
+    nrcNumbers: ["1422422", "1422562"],
+    nrcReports: new Map([
+      ["1422422", nrc("1422422", "2025-01-31")],
+      ["1422562", nrc("1422562", "2025-02-02")],
+    ]),
+    cases: [
+      enforcement({
+        case_or_report_id: "42025054NOPSO",
+        opid: "18718",
+        operator_name: "SUNOCO PIPELINE L.P.",
+        case_type: "Safety Order",
+        date: "2025-02-13",
+        status: "Open",
+        closed_date: null,
+        latest_order_type: "Consent Order",
+        latest_order_date: "2025-05-02",
+        related_incident_reports: [{ report_id: "HL-20250051", system_label: "Hazardous Liquid", report_number: "20250051" }],
+      }),
+      enforcement({
+        case_or_report_id: "42025042WL",
+        opid: "18718",
+        operator_name: "SUNOCO PIPELINE L.P.",
+        case_type: "Warning Letter",
+        date: "2025-09-11",
+        status: "Closed",
+        closed_date: "2025-09-11",
+        related_incident_reports: [{ report_id: "HL-20250051", system_label: "Hazardous Liquid", report_number: "20250051" }],
+      }),
+    ],
+    dojByCpf: new Map(),
+  });
+  assert.equal(event.status, "open_enforcement");
+  assert.equal(event.complete, false);
+  assert.equal(chainStatusLabel(event.status), "Open enforcement");
+
+  const safetyOutcome = event.steps.find((step) => step.kind === "outcome" && (step.label ?? "").includes("42025054NOPSO"));
+  const warningOutcome = event.steps.find((step) => step.kind === "outcome" && (step.label ?? "").includes("42025042WL"));
+  assert.equal(safetyOutcome?.date, "2025-05-02");
+  assert.equal(safetyOutcome?.label, "Enforcement outcome · 42025054NOPSO");
+  assert.match(safetyOutcome?.detail ?? "", /Safety Order/);
+  assert.match(safetyOutcome?.detail ?? "", /Open/);
+  assert.match(safetyOutcome?.detail ?? "", /Consent Order, May 2, 2025/);
+  assert.equal(warningOutcome?.date, "2025-09-11");
+  assert.equal(warningOutcome?.label, "Enforcement outcome, closed · 42025042WL");
+  assert.match(warningOutcome?.detail ?? "", /Warning Letter/);
+  assert.match(warningOutcome?.detail ?? "", /Closed/);
+
+  const dated = event.steps.filter((step) => step.date).map((step) => `${step.date}:${step.label}`);
+  assert.deepEqual(dated, [
+    "2025-01-31:NRC initial notification",
+    "2025-01-31:PHMSA incident report",
+    "2025-02-02:Additional NRC notification",
+    "2025-02-13:Safety Order",
+    "2025-05-02:Enforcement outcome · 42025054NOPSO",
+    "2025-09-11:Warning Letter",
+    "2025-09-11:Enforcement outcome, closed · 42025042WL",
+  ]);
+
+  const coverage = coverageFromEvents([event], { enforcementCases: 2, nrcIncidentWithoutEnforcement: 0 });
+  assert.equal(coverage.completeChains, 0);
+  assert.equal(coverage.openEnforcement, 1);
+  assert.equal(coverage.partialChains, 0);
+  const stats = operatorStats("18718", "SUNOCO PIPELINE L.P.", [event], []);
+  assert.equal(stats.completeChains, 0);
+  assert.equal(stats.openEnforcement, 1);
+});
+
+test("a timeline is complete only when every citing case is closed, and stays open when every citing case is open", () => {
+  const closed = buildIncidentEvent({
+    reportId: "HL-20250051",
+    incident: incident({ case_or_report_id: "HL-20250051", nrc_report_numbers: ["1422422"] }),
+    nrcNumbers: ["1422422"],
+    nrcReports: new Map([["1422422", nrc("1422422", "2025-01-31")]]),
+    cases: [
+      enforcement({ case_or_report_id: "42025054NOPSO", case_type: "Safety Order", status: "Closed", closed_date: "2026-01-15" }),
+      enforcement({ case_or_report_id: "42025042WL", case_type: "Warning Letter", status: "Closed", closed_date: "2025-09-11" }),
+    ],
+    dojByCpf: new Map(),
+  });
+  assert.equal(closed.status, "complete");
+  assert.equal(closed.complete, true);
+
+  const open = buildIncidentEvent({
+    reportId: "HL-20250051",
+    incident: incident({ case_or_report_id: "HL-20250051", nrc_report_numbers: ["1422422"] }),
+    nrcNumbers: ["1422422"],
+    nrcReports: new Map([["1422422", nrc("1422422", "2025-01-31")]]),
+    cases: [
+      enforcement({
+        case_or_report_id: "42025054NOPSO",
+        case_type: "Safety Order",
+        status: "Open",
+        latest_order_type: "Consent Order",
+        latest_order_date: "2025-05-02",
+      }),
+      enforcement({ case_or_report_id: "42025099CAO", case_type: "Corrective Action Order", status: "Open" }),
+    ],
+    dojByCpf: new Map(),
+  });
+  assert.equal(open.status, "open_enforcement");
+  assert.equal(open.complete, false);
+  assert.equal(open.steps.filter((step) => step.kind === "outcome").every((step) => !(step.label ?? "").includes("closed")), true);
+});
+
+test("outcome step dates prefer closure, then the order date, then the notice date", () => {
+  assert.equal(outcomeStepDate({ closed_date: "2025-09-11", resolution_date: "2025-05-02", latest_order_date: "2025-04-01", date: "2025-02-13" }), "2025-09-11");
+  assert.equal(outcomeStepDate({ closed_date: null, resolution_date: "2025-05-02", latest_order_date: "2025-04-01", date: "2025-02-13" }), "2025-05-02");
+  assert.equal(outcomeStepDate({ closed_date: null, resolution_date: null, latest_order_date: "2025-05-02", date: "2025-02-13" }), "2025-05-02");
+  assert.equal(outcomeStepDate({ closed_date: null, resolution_date: null, latest_order_date: null, date: "2025-02-13" }), "2025-02-13");
+  assert.equal(outcomeStepDate({ closed_date: null, resolution_date: null, latest_order_date: null, date: null }), null);
 });
 
 test("withdrawn cases keep PHMSA wording and a case with no Report_Number stays unlinked", () => {
