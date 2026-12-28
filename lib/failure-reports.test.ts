@@ -38,8 +38,8 @@ test("the catalog keeps verified listing reports and omits held source links", (
   assert.equal(failureReports.length, 103);
   assert.equal(new Set(failureReports.map((report) => report.id)).size, 103);
   assert.equal(new Set(failureReports.map((report) => report.pdfUrl)).size, 103);
-  assert.equal(failureReports.filter((report) => report.enforcementIds.length > 0).length, 35);
-  assert.equal(new Set(failureReports.flatMap((report) => report.enforcementIds)).size, 42);
+  assert.equal(failureReports.filter((report) => report.enforcementIds.length > 0).length, 37);
+  assert.equal(new Set(failureReports.flatMap((report) => report.enforcementIds)).size, 44);
   assert.equal(failureReports.filter((report) => report.incidentIds.length > 0).length, 70);
   assert.equal(new Set(failureReports.flatMap((report) => report.incidentIds)).size, 71);
   assert.equal(
@@ -92,6 +92,28 @@ test("FOIA reading-room copies stay identified and are not attached as review ca
   assert.deepEqual(failureReportsForRecord(failureReports, "HL-20110390"), []);
 });
 
+test("rechecked enforcement documents add two case links and leave leak-history mentions unlinked", () => {
+  const shell = failureReports.find((report) => report.id === "fir-089");
+  const tennessee = failureReports.find((report) => report.id === "fir-102");
+  const magellan = failureReports.find((report) => report.id === "fir-075");
+  assert.deepEqual(shell?.enforcementIds, ["420105017H"]);
+  assert.deepEqual(shell?.incidentIds, ["HL-20100287"]);
+  assert.deepEqual(tennessee?.enforcementIds, ["420121005"]);
+  assert.deepEqual(tennessee?.incidentIds, ["GT-20110002"]);
+  assert.deepEqual(magellan?.enforcementIds, []);
+  assert.deepEqual(magellan?.incidentIds, ["HL-20110412"]);
+  assert.deepEqual(
+    failureReportsForRecord(failureReports, "420105017H").map((report) => report.id),
+    ["fir-089"],
+  );
+  assert.deepEqual(
+    failureReportsForRecord(failureReports, "420121005").map((report) => report.id),
+    ["fir-102"],
+  );
+  assert.deepEqual(failureReportsForRecord(failureReports, "320155003H"), []);
+  assert.equal(CATALOG.includes("320155003H"), false);
+});
+
 test("published catalog text has no contact details or blocked PHMSA paths", () => {
   for (const value of catalogStrings(JSON.parse(CATALOG))) {
     assert.equal(EMAIL.test(value), false, value);
@@ -110,7 +132,7 @@ test("filters, sorting, and paging cover the catalog", () => {
   const oldest = filterFailureReports(failureReports, { sort: "oldest" });
   assert.equal(newest[0]?.failureDate, "2023-02-12");
   assert.equal(oldest[0]?.failureDate, "2003-11-04");
-  assert.equal(filterFailureReports(failureReports, { match: "enforcement" }).length, 35);
+  assert.equal(filterFailureReports(failureReports, { match: "enforcement" }).length, 37);
   assert.equal(filterFailureReports(failureReports, { match: "incident" }).length, 70);
   assert.equal(filterFailureReports(failureReports, { match: "unmatched" }).length, 26);
   assert.equal(filterFailureReports(failureReports, { q: "32022074CAO" })[0]?.id, "fir-001");

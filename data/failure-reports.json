@@ -1221,7 +1221,9 @@
     "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_Shell_Pipeline_111610.pdf",
     "pdfFileName": "FIR_Shell_Pipeline_111610.pdf",
     "pdfSize": "4.86 MB",
-    "enforcementIds": [],
+    "enforcementIds": [
+      "420105017H"
+    ],
     "incidentIds": [
       "HL-20100287"
     ],
@@ -1661,7 +1663,9 @@
     "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/TGP_GT_TX_20101208.pdf",
     "pdfFileName": "TGP_GT_TX_20101208.pdf",
     "pdfSize": "1.1 MB",
-    "enforcementIds": [],
+    "enforcementIds": [
+      "420121005"
+    ],
     "incidentIds": [
       "GT-20110002"
     ],
