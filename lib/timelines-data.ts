@@ -14,6 +14,10 @@ import { allNrcMismatchNotes } from "@/lib/incident-nrc-mismatch-notes";
 import { nrcStored } from "@/lib/nrc-read";
 import { loadNrcSeed } from "@/lib/nrc-seed";
 import { NRC_LIST_COLUMNS, rowToNrc } from "@/lib/nrc-store";
+import { familySearchNames, listFamilies } from "@/lib/company-read";
+import { redactNarrative } from "@/lib/redact";
+import { timelineSearchDoc, type TimelineSearchDoc } from "@/lib/timeline-search";
+import type { CompanyFamily } from "@/lib/company-families";
 import { isUndefinedColumn } from "@/lib/pageview";
 import { remember } from "@/lib/public-cache";
 import { loadSeed } from "@/lib/seed";
@@ -48,6 +52,7 @@ const TIMELINE_SELECT = `
   latest_order_date::text AS latest_order_date,
   title,
   summary,
+  narrative,
   violation_categories,
   cfr_sections,
   notice_actions,
@@ -91,6 +96,7 @@ const TIMELINE_SELECT_BASE = `
   latest_order_date::text AS latest_order_date,
   title,
   summary,
+  narrative,
   violation_categories,
   cfr_sections,
   notice_actions,
@@ -118,6 +124,9 @@ export interface TimelineCatalog {
   events: TimelineEvent[];
   coverage: TimelineCoverage;
   operators: { opid: string; operator_name: string; linkedCases: number }[];
+  searchDocs: Map<string, TimelineSearchDoc>;
+  aliasesByOpid: Map<string, string[]>;
+  companyNamesByOpid: Map<string, string[]>;
 }
 
 export interface OperatorTimelineLoad {
@@ -141,16 +150,21 @@ interface CatalogPayload {
 export const loadTimelineCatalog = cache(async (): Promise<TimelineCatalog> => {
   const payload = await loadCatalogPayload();
   const doj = dojMap(await listDojCases().then((result) => result.cases));
-  const events = buildLinkedEvents(payload, doj);
+  const events = sortEvents(buildLinkedEvents(payload, doj));
   const coverage = coverageFromEvents(events, {
     enforcementCases: payload.enforcementCases,
     nrcIncidentWithoutEnforcement: payload.nrcIncidentWithoutEnforcement,
   });
+  const aliasesByOpid = aliasesFromRecords([...payload.cases, ...payload.incidents]);
+  const companyNamesByOpid = companyNamesFromFamilies(await listFamilies());
   return {
     source: payload.source,
-    events: sortEvents(events),
+    events,
     coverage,
     operators: operatorChoices(events),
+    searchDocs: buildSearchDocs(payload, events, aliasesByOpid, companyNamesByOpid),
+    aliasesByOpid,
+    companyNamesByOpid,
   };
 });
 
@@ -561,8 +575,11 @@ async function loadNrcReports(seqnos: string[]): Promise<NrcReport[]> {
   if (wanted.length === 0) return [];
   const stored = await nrcStored();
   if (stored) {
-    const rows = await query<Record<string, unknown>>(`SELECT ${NRC_LIST_COLUMNS} FROM nrc_reports WHERE seqnos = ANY($1::text[])`, [wanted]);
-    return rows.map((row) => rowToNrc(row, false)).filter((record): record is NrcReport => record != null);
+    const rows = await query<Record<string, unknown>>(
+      `SELECT ${NRC_LIST_COLUMNS}, description FROM nrc_reports WHERE seqnos = ANY($1::text[])`,
+      [wanted],
+    );
+    return rows.map((row) => rowToNrc(row, true)).filter((record): record is NrcReport => record != null);
   }
   const known = new Map(loadNrcSeed().records.map((record) => [record.seqnos, record]));
   return wanted.map((id) => known.get(id)).filter((record): record is NrcReport => record != null);
@@ -645,4 +662,64 @@ function operatorChoices(events: TimelineEvent[]): { opid: string; operator_name
   return [...map.values()]
     .map((item) => ({ opid: item.opid, operator_name: item.operator_name, linkedCases: item.cases.size }))
     .sort((a, b) => b.linkedCases - a.linkedCases || a.operator_name.localeCompare(b.operator_name));
+}
+
+function aliasesFromRecords(records: PhmsaRecord[]): Map<string, string[]> {
+  const names = new Map<string, Set<string>>();
+  for (const record of records) {
+    const current = names.get(record.opid) ?? new Set<string>();
+    if (record.operator_name.trim()) current.add(record.operator_name.trim());
+    names.set(record.opid, current);
+  }
+  return new Map([...names.entries()].map(([opid, values]) => [opid, [...values].sort((a, b) => a.localeCompare(b))]));
+}
+
+function companyNamesFromFamilies(families: CompanyFamily[]): Map<string, string[]> {
+  const names = new Map<string, string[]>();
+  for (const family of families) {
+    const searchNames = familySearchNames(family).filter((name): name is string => Boolean(name && name.trim()));
+    for (const member of family.members) {
+      if (member.excluded) continue;
+      names.set(member.opid, searchNames);
+    }
+  }
+  return names;
+}
+
+function buildSearchDocs(
+  payload: CatalogPayload,
+  events: TimelineEvent[],
+  aliasesByOpid: Map<string, string[]>,
+  companyNamesByOpid: Map<string, string[]>,
+): Map<string, TimelineSearchDoc> {
+  const incidents = new Map(payload.incidents.map((record) => [record.case_or_report_id, record]));
+  const cases = new Map(payload.cases.map((record) => [record.case_or_report_id, record]));
+  const nrcReports = new Map(payload.nrc.map((record) => [record.seqnos, record]));
+  const docs = new Map<string, TimelineSearchDoc>();
+  for (const event of events) {
+    const opids = new Set<string>();
+    if (event.opid) opids.add(event.opid);
+    for (const item of event.cases) opids.add(item.opid);
+    const aliases = [...opids].flatMap((opid) => aliasesByOpid.get(opid) ?? []);
+    const companyNames = [...opids].flatMap((opid) => companyNamesByOpid.get(opid) ?? []);
+    const incident = incidents.get(event.id) ?? null;
+    docs.set(
+      event.id,
+      timelineSearchDoc({
+        event,
+        incident: incident
+          ? { ...incident, narrative: redactNarrative(incident.narrative) }
+          : null,
+        cases: event.cases
+          .map((item) => cases.get(item.case_or_report_id))
+          .filter((record): record is PhmsaRecord => record != null),
+        nrcReports: event.nrc
+          .map((item) => nrcReports.get(item.seqnos))
+          .filter((record): record is NrcReport => record != null),
+        aliases,
+        companyNames,
+      }),
+    );
+  }
+  return docs;
 }
