@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool, types, type PoolClient, type QueryResultRow } from "pg";
 import { normalizeCfrSections } from "@/lib/cfr";
+import { standardizePdfDisplayLabel } from "@/lib/enforcement-pdf-labels";
+import { normalizeViolationCategories } from "@/lib/violation-categories";
 import { parseRelatedIncidentReports, type RelatedIncidentReport } from "@/lib/incident-links";
 import { SCHEMA_ADVISORY_LOCK, schemaMigrationStatements, schemaRevisionHash } from "@/lib/schema-sql";
 import { loadSeed } from "@/lib/seed";
@@ -280,7 +282,7 @@ function entryParams(record: PhmsaRecord): unknown[] {
     record.title,
     record.summary,
     record.narrative ?? null,
-    JSON.stringify(record.violation_categories),
+    storedViolationCategories(record.violation_categories),
     storedCfrSections(record.cfr_sections),
     record.notice_actions,
     record.cause,
@@ -311,6 +313,15 @@ function entryParams(record: PhmsaRecord): unknown[] {
 
 function storedCfrSections(values: readonly unknown[] | null | undefined): string {
   return JSON.stringify(normalizeCfrSections(values ?? []));
+}
+
+function storedViolationCategories(values: readonly unknown[] | null | undefined): string {
+  return JSON.stringify(normalizeViolationCategories(values ?? []));
+}
+
+export function writtenViolationCategories(record: PhmsaRecord): { singleRow: unknown; batch: string | null } {
+  const index = ENTRY_COLUMNS.indexOf("violation_categories");
+  return { singleRow: entryParams(record)[index], batch: columnText(record, "violation_categories") };
 }
 
 function pgTextArray(values: string[]): string {
@@ -469,7 +480,7 @@ const BATCH_UPSERT = batchUpsertSql();
 function columnText(record: PhmsaRecord, column: (typeof ENTRY_COLUMNS)[number]): string | null {
   switch (column) {
     case "violation_categories":
-      return JSON.stringify(record.violation_categories ?? []);
+      return storedViolationCategories(record.violation_categories);
     case "cfr_sections":
       return storedCfrSections(record.cfr_sections);
     case "event_date":
@@ -614,7 +625,7 @@ export function rowToRecord(row: EntryRow): PhmsaRecord | null {
     title: row.title,
     summary: row.summary ?? "",
     narrative: row.narrative ?? null,
-    violation_categories: row.violation_categories ?? [],
+    violation_categories: normalizeViolationCategories(row.violation_categories ?? []),
     cfr_sections: normalizeCfrSections(row.cfr_sections ?? []),
     notice_actions: row.notice_actions,
     cause: row.cause,
@@ -714,7 +725,7 @@ function pdfDocumentsFromJson(value: unknown): { label: string; url: string }[] 
   const documents: { label: string; url: string }[] = [];
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
-    const label = "label" in item && typeof item.label === "string" ? item.label.trim() : "";
+    const label = "label" in item && typeof item.label === "string" ? standardizePdfDisplayLabel(item.label) : "";
     const url = "url" in item && typeof item.url === "string" ? item.url.trim() : "";
     if (!label || !url) continue;
     documents.push({ label, url });

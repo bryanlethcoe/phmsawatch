@@ -1,5 +1,6 @@
 import { ensureSchema, getPool, query } from "@/lib/db";
 import { sealNrcReport } from "@/lib/nrc-hash";
+import { normalizeNrcStructuredRecord } from "@/lib/nrc-text";
 import type { NrcMaterial, NrcReport } from "@/lib/types";
 
 const NRC_COLUMNS = [
@@ -161,7 +162,7 @@ export const NRC_LIST_COLUMNS = NRC_COLUMNS.filter((column) => column !== "descr
 export function rowToNrc(row: Record<string, unknown>, includeDescription = true): NrcReport | null {
   const seqnos = typeof row.seqnos === "string" ? row.seqnos : null;
   if (!seqnos) return null;
-  return {
+  return normalizeNrcStructuredRecord({
     seqnos,
     received_at: asText(row.received_at),
     received_on: asText(row.received_on)?.slice(0, 10) ?? null,
@@ -204,11 +205,11 @@ export function rowToNrc(row: Record<string, unknown>, includeDescription = true
     source_url: asText(row.source_url),
     data_as_of: asText(row.data_as_of),
     content_hash: asText(row.content_hash) ?? "",
-  };
+  });
 }
 
 export function nrcRowsForWrite(records: NrcReport[]): NrcReport[] {
-  return dedupe(records.map(sealNrcReport));
+  return dedupe(records.map((record) => sealNrcReport(normalizeNrcStructuredRecord(record))));
 }
 
 function dedupe(records: NrcReport[]): NrcReport[] {

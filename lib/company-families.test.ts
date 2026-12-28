@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { deriveCompanyFamilies, type SafetyProgramRow } from "@/lib/company-families";
+import { deriveCompanyFamilies, unpivotSafetyProgramRow, type SafetyProgramRow } from "@/lib/company-families";
+import { collapseNameSpaces } from "@/lib/text-normalize";
 import { familySearchNames } from "@/lib/company-read";
 
 test("three shared programs join a family and two do not", () => {
@@ -14,6 +15,33 @@ test("three shared programs join a family and two do not", () => {
   const families = deriveCompanyFamilies(rows);
   assert.equal(families.length, 1);
   assert.deepEqual(families[0]?.members.map((member) => member.opid).sort(), ["1", "2"]);
+});
+
+test("safety-program names collapse repeated spaces and keep historical spelling", () => {
+  assert.equal(collapseNameSpaces("MOBIL  PIPE  LINE COMPANY"), "MOBIL PIPE LINE COMPANY");
+  assert.equal(collapseNameSpaces("HAWAI`IGAS"), "HAWAI`IGAS");
+  assert.equal(
+    collapseNameSpaces("ENTEX, A NORAM ENERGY COMPANY (FORM. DIV OF ARKLA"),
+    "ENTEX, A NORAM ENERGY COMPANY (FORM. DIV OF ARKLA",
+  );
+  const links = unpivotSafetyProgramRow(
+    row("6243", "HAWAI`IGAS", { "D&A": "6243", OME: "6243", IM: "6243" }),
+  );
+  assert.equal(links[0]?.submitting_name, "HAWAI`IGAS");
+  const doubled = unpivotSafetyProgramRow({
+    ...row("99", "MOBIL  PIPE  LINE COMPANY", { "D&A": "99" }),
+    programs: {
+      "D&A": {
+        primary_opid: "99",
+        primary_name: "MOBIL  PIPE  LINE COMPANY",
+        status: "Current",
+        enter_date: null,
+        exit_date: null,
+      },
+    },
+  });
+  assert.equal(doubled[0]?.submitting_name, "MOBIL PIPE LINE COMPANY");
+  assert.equal(doubled[0]?.primary_label, "MOBIL PIPE LINE COMPANY");
 });
 
 test("an excluded primary does not form a family", () => {

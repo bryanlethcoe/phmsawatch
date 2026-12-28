@@ -10,6 +10,7 @@ import {
 } from "@/lib/company-families";
 import { companyKey } from "@/lib/company-name";
 import { ensureSchema, getPool, query } from "@/lib/db";
+import { collapseNameSpaces } from "@/lib/text-normalize";
 
 const LINK_BATCH = 400;
 
@@ -27,7 +28,7 @@ export async function storeSafetyProgramRows(
     if (options.replace) await client.query("DELETE FROM safety_program_link");
     for (const row of rows) {
       const opid = normalizeOpid(row.submitting_opid);
-      const name = row.submitting_name?.trim();
+      const name = collapseNameSpaces(row.submitting_name);
       if (!opid || !name) continue;
       await client.query(
         `INSERT INTO operator (opid, current_name, company_key, status)
@@ -126,7 +127,7 @@ async function rebuildFamilies(snapshotId: string): Promise<{ families: number; 
     const programNames = new Map<string, { name: string; status: string | null; systems: Set<string> }>();
     for (const row of grouped.values()) {
       const opid = normalizeOpid(row.submitting_opid);
-      const name = row.submitting_name?.trim();
+      const name = collapseNameSpaces(row.submitting_name);
       if (!opid || !name) continue;
       const current = programNames.get(opid) ?? { name, status: row.submitting_status, systems: new Set<string>() };
       if (row.system_type) current.systems.add(row.system_type);
@@ -134,8 +135,9 @@ async function rebuildFamilies(snapshotId: string): Promise<{ families: number; 
     }
     for (const family of families) {
       for (const member of family.members) {
-        if (!programNames.has(member.opid) && member.name) {
-          programNames.set(member.opid, { name: member.name, status: null, systems: new Set() });
+        const memberName = collapseNameSpaces(member.name);
+        if (!programNames.has(member.opid) && memberName) {
+          programNames.set(member.opid, { name: memberName, status: null, systems: new Set() });
         }
       }
     }

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { normalizeNrcStructuredRecord } from "@/lib/nrc-text";
 import type { NrcReport } from "@/lib/types";
 
 export interface NrcSeedFile {
@@ -26,6 +27,7 @@ export function loadNrcSeed(): NrcSeedFile {
     cached = { meta: {}, records: [] };
     return cached;
   }
-  cached = JSON.parse(readFileSync(filePath, "utf8")) as NrcSeedFile;
+  const parsed = JSON.parse(readFileSync(filePath, "utf8")) as NrcSeedFile;
+  cached = { ...parsed, records: parsed.records.map((record) => normalizeNrcStructuredRecord(record)) };
   return cached;
 }

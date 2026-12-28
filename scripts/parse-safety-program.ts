@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { deriveCompanyFamilies, SAFETY_PROGRAMS, type CompanyOverrides, type SafetyProgram, type SafetyProgramRow } from "../lib/company-families";
 import { readWorkbookSheet } from "../lib/nrc-xlsx";
+import { collapseNameSpaces } from "../lib/text-normalize";
 
 const MAX_CHUNK = 1_000;
 
@@ -34,7 +35,7 @@ for (const row of sheet.rows.slice(headerIndex + 1)) {
     if (!primary) continue;
     programs[program as SafetyProgram] = {
       primary_opid: primary,
-      primary_name: cell(row, `${program}_PRIMARY_NAME`) || null,
+      primary_name: collapseNameSpaces(cell(row, `${program}_PRIMARY_NAME`)),
       status: cell(row, `${program}_STATUS`) || null,
       enter_date: excelDate(cell(row, `${program}_ENTER_DATE`)),
       exit_date: excelDate(cell(row, `${program}_EXIT_DATE`)),
@@ -42,7 +43,7 @@ for (const row of sheet.rows.slice(headerIndex + 1)) {
   }
   rows.push({
     submitting_opid: submitting,
-    submitting_name: cell(row, "SUBMITTING_OPID_NAME") || null,
+    submitting_name: collapseNameSpaces(cell(row, "SUBMITTING_OPID_NAME")),
     submitting_status: cell(row, "SUBMITTING_OPID_STATUS") || null,
     system_type: cell(row, "SYSTEM_TYPE") || null,
     record_source: cell(row, "RECORD_SOURCE") || null,

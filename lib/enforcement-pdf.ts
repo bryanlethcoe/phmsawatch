@@ -1,4 +1,6 @@
 import { canQueryDatabase, ensureSchemaOnce, logError, query } from "@/lib/db";
+import { standardizePdfDisplayLabel } from "@/lib/enforcement-pdf-labels";
+import { stripZeroWidth } from "@/lib/text-normalize";
 import type { EnforcementDocument } from "@/lib/types";
 
 const PHMSA_ORIGIN = "https://primis.phmsa.dot.gov";
@@ -41,9 +43,11 @@ const NOPV_DOCUMENT_LABELS: Record<string, string> = {
 
 /** NOPV notice titles. Other documents, including responses and later orders, return null. */
 export function nopvDocumentLabel(kindOrLabel: string): string | null {
-  const key = kindOrLabel.toLowerCase().replace(/\s+/g, " ").trim();
+  const key = stripZeroWidth(kindOrLabel).toLowerCase().replace(/\s+/g, " ").trim();
   return NOPV_DOCUMENT_LABELS[key] ?? null;
 }
+
+export { standardizePdfDisplayLabel } from "@/lib/enforcement-pdf-labels";
 
 const ORDER_OR_NOTICE =
   /final order|consent order|consent agreement|corrective action|safety order|warning letter|\bwarning\b|notice of|closure letter|civil penalty|compliance order|\bnotice\b|\border\b|\bnopv\b|\bnoa\b|\bnopso\b|\bcao\b|\bpco\b|\bpcp\b/i;
@@ -189,10 +193,16 @@ function labelForPdf(url: string, cpf: string): { label: string; kind: string; s
     const year = Number(dated[4]);
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) stamp = Date.UTC(year, month - 1, day);
   }
-  kind = kind.replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  kind = stripZeroWidth(kind).replace(/_/g, " ").replace(/\s+/g, " ").trim();
   const aliased = LABEL_ALIASES[kind.toLowerCase()] ?? (kind || "Document");
-  const label = /nopv$/i.test(cpf) ? (nopvDocumentLabel(kind) ?? aliased) : aliased;
+  const named = /nopv$/i.test(cpf) ? (nopvDocumentLabel(kind) ?? aliased) : aliased;
+  const label = standardizePdfDisplayLabel(named);
   return { label, kind, stamp };
+}
+
+export function presentPdfDocumentLabel(cpf: string, label: string): string {
+  const named = /nopv$/i.test(cpf) ? (nopvDocumentLabel(label) ?? label) : label;
+  return standardizePdfDisplayLabel(named);
 }
 
 function decodePath(pathname: string): string {
@@ -222,7 +232,7 @@ async function readPdfCache(cpf: string): Promise<CacheHit | null> {
     if (!row) return { exists: false, refresh: true, pdfUrl: null, documents: [] };
     const documents = documentsFromCache(row.pdf_documents).map((document) => ({
       ...document,
-      label: /nopv$/i.test(cpf) ? (nopvDocumentLabel(document.label) ?? document.label) : document.label,
+      label: presentPdfDocumentLabel(cpf, document.label),
     }));
     const pdfUrl = isPhmsaPdfUrl(row.pdf_url) ? row.pdf_url : null;
     return { exists: true, refresh: needsRefresh(pdfUrl, row.pdf_checked_at), pdfUrl, documents };
@@ -244,7 +254,7 @@ function documentsFromCache(value: unknown): EnforcementDocument[] {
   const documents: EnforcementDocument[] = [];
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
-    const label = "label" in item && typeof item.label === "string" ? item.label.trim() : "";
+    const label = "label" in item && typeof item.label === "string" ? standardizePdfDisplayLabel(item.label) : "";
     const url = "url" in item && typeof item.url === "string" ? item.url.trim() : "";
     if (!label || !isPhmsaPdfUrl(url) || isTextPdf(url)) continue;
     documents.push({ label, url });

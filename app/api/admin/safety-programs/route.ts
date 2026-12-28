@@ -2,6 +2,7 @@ import { adminGuard, asRecord, json, readJson, requireDatabase, withErrors } fro
 import { SAFETY_PROGRAMS, type SafetyProgram, type SafetyProgramCell, type SafetyProgramRow } from "@/lib/company-families";
 import { storeSafetyProgramRows } from "@/lib/company-store";
 import { refreshPublicData } from "@/lib/public-cache";
+import { collapseNameSpaces } from "@/lib/text-normalize";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -58,7 +59,7 @@ function parseRow(entry: unknown): SafetyProgramRow | null {
   }
   return {
     submitting_opid: submitting,
-    submitting_name: text(raw.submitting_name),
+    submitting_name: collapseNameSpaces(text(raw.submitting_name)),
     submitting_status: text(raw.submitting_status),
     system_type: text(raw.system_type),
     record_source: text(raw.record_source),
@@ -75,7 +76,7 @@ function parseCell(value: unknown): SafetyProgramCell | null {
   if (!primary) return null;
   return {
     primary_opid: primary,
-    primary_name: text(raw.primary_name),
+    primary_name: collapseNameSpaces(text(raw.primary_name)),
     status: text(raw.status),
     enter_date: text(raw.enter_date),
     exit_date: text(raw.exit_date),
