@@ -951,6 +951,18 @@ main {
   color: var(--color-muted);
 }
 
+.incident-note {
+  margin: 0.7rem 0 0;
+  max-width: 68ch;
+}
+
+.incident-note a {
+  color: var(--color-tide);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .success {
   background: #e5f0e4;
   border: 1px solid #1e4d32;

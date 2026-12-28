@@ -16,6 +16,8 @@ const SAFETY_PROGRAMS =
   "https://www.phmsa.dot.gov/data-and-statistics/pipeline/safety-program-data-pipeline-and-lng-operators";
 const DOJ_CASES = "https://primis.phmsa.dot.gov/enforcement-data/civil-penalties/doj-cases";
 const READING_ROOM = "https://www.phmsa.dot.gov/foia/phmsa-electronic-reading-room";
+const FAILURE_REPORTS =
+  "https://www.phmsa.dot.gov/safety-reports/pipeline-failure-investigation-reports";
 
 type SourceLink = { href: string; label: string; external?: boolean };
 
@@ -117,6 +119,19 @@ const SOURCES: Source[] = [
       "Publicly released pipeline safety documents from Category 4 of the reading room, including inspection and accident files and correspondence. They are listed on the FOIA page and linked to matching cases, incidents, and operators.",
     agency: "Updated periodically by PHMSA.",
     watch: "PHMSA Watch refreshes this set periodically as new documents are posted and reviewed.",
+  },
+  {
+    id: "failure-reports",
+    short: "Failure reports",
+    title: "PHMSA Pipeline Failure Investigation Reports",
+    official: [{ href: FAILURE_REPORTS, label: "Pipeline failure investigation reports", external: true }],
+    here: [{ href: "/failure-reports", label: "Failure investigation reports" }],
+    summary:
+      "Investigation reports PHMSA posts for selected pipeline failures. Each report links to PHMSA's original PDF and report page. Reports with a verified match appear on the related enforcement case and incident pages. Reports already shown from the FOIA reading room stay in that section and are not repeated. Older reports without a matching filing remain on the failure-report index.",
+    coverage: ["103 reports, failures from November 4, 2003 through February 12, 2023"],
+    agency: "PHMSA posts these reports as investigations are completed. The listing was last updated October 25, 2024.",
+    watch:
+      "This catalog is a static file. It is not loaded from the database. PHMSA Watch updates it when the listing changes.",
   },
   {
     id: "bulletins",

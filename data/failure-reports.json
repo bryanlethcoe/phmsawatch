@@ -1,0 +1,2375 @@
+[
+  {
+    "id": "fir-001",
+    "operator": "TC Oil Pipeline Operations, Inc.",
+    "operatorId": "32334",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "External Stress",
+    "state": "KS",
+    "failureDate": "2022-12-07",
+    "postedDate": "2024-10-25",
+    "title": "Failure Investigation Report — TC Oil Pipeline Operations, Inc. — 2022-12-07",
+    "reportPageUrl": "https://www.phmsa.dot.gov/incident-reporting/failure-investigation-report-tc-oil-pipeline-operations-inc-october-25-2024",
+    "reportPageTitle": "Failure Investigation Report TC Oil Pipeline Operations, Inc. October 25, 2024",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2024-10/20221207_TC%20Oil%20Pipeline%20Operations_Washington_KS.pdf",
+    "pdfFileName": "20221207_TC Oil Pipeline Operations_Washington_KS.pdf",
+    "pdfSize": "2.3 MB",
+    "enforcementIds": [
+      "32022074CAO"
+    ],
+    "incidentIds": [
+      "HL-20230004"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-003",
+    "operator": "Gulf South Pipeline Company, LLC.",
+    "operatorId": "31728",
+    "systemType": "Natural Gas",
+    "apparentCause": "Rupture – Natural Force Damage – Earth Movement",
+    "state": "MS",
+    "failureDate": "2023-02-12",
+    "postedDate": "2024-06-13",
+    "title": "Failure Investigation Report — Gulf South Pipeline Company, LLC. — 2023-02-12",
+    "reportPageUrl": "https://www.phmsa.dot.gov/incident-reporting/failure-investigation-report-gulf-south-pipeline-company-llc-feb-21-2024",
+    "reportPageTitle": "Failure Investigation Report Gulf South Pipeline Company, LLC. Feb 21, 2024",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2024-06/20230212-Gulf-South-Jackson-MS-Final2-May-2024.pdf",
+    "pdfFileName": "20230212-Gulf-South-Jackson-MS-Final2-May-2024.pdf",
+    "pdfSize": "29.27 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20230026"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-002",
+    "operator": "Marathon Pipe Line, LLC.",
+    "operatorId": "32147",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Leak – Material Failure of a Girth Weld – Original Construction Related",
+    "state": "IN",
+    "failureDate": "2022-09-24",
+    "postedDate": "2024-06-13",
+    "title": "Failure Investigation Report — Marathon Pipe Line, LLC. — 2022-09-24",
+    "reportPageUrl": "https://www.phmsa.dot.gov/incident-reporting/failure-investigation-report-marathon-pipe-line-llc-feb-28-2024",
+    "reportPageTitle": "Failure Investigation Report Marathon Pipe Line, LLC. Feb 28, 2024",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2024-06/20220925-Marathon-Pipe-Line-Fillmore-IN-Final.pdf",
+    "pdfFileName": "20220925-Marathon-Pipe-Line-Fillmore-IN-Final.pdf",
+    "pdfSize": "23.85 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20220239"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The listing labels this Gas Transmission; the PDF describes a natural gasoline release on the RIO products pipeline. The incident record is dated September 25, 2022, when the leak was reported."
+    ]
+  },
+  {
+    "id": "fir-004",
+    "operator": "Denbury Gulf Coast Pipelines, LLC",
+    "operatorId": "32545",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Natural Force Damage",
+    "state": "MS",
+    "failureDate": "2020-02-22",
+    "postedDate": "2022-05-26",
+    "title": "Failure Investigation Report — Denbury Gulf Coast Pipelines, LLC — 2020-02-22",
+    "reportPageUrl": "https://www.phmsa.dot.gov/incident-reporting/phmsa-failure-investigation-report-denbury-gulf-coast-pipelines-llc-feb-22-2020",
+    "reportPageTitle": "PHMSA Failure Investigation Report Denbury Gulf Coast Pipelines, LLC Feb 22, 2020",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2024-06/Failure-Investigation-Report-Denbury-Gulf-Coast-Pipeline.pdf",
+    "pdfFileName": "Failure-Investigation-Report-Denbury-Gulf-Coast-Pipeline.pdf",
+    "pdfSize": "25.36 MB",
+    "enforcementIds": [
+      "42022017NOPV"
+    ],
+    "incidentIds": [
+      "HL-20200087"
+    ],
+    "foiaDocumentId": "c4-14",
+    "notes": []
+  },
+  {
+    "id": "fir-005",
+    "operator": "Rhode Island Outage",
+    "operatorId": null,
+    "systemType": "Gas Transmission/ LNG",
+    "apparentCause": "Incorrect Operation/ Equipment Failure",
+    "state": "RI",
+    "failureDate": "2019-01-21",
+    "postedDate": "2019-10-30",
+    "title": "Failure Investigation Report — Rhode Island Outage — 2019-01-21",
+    "reportPageUrl": "https://www.phmsa.dot.gov/pipeline/accident-investigation-division/investigation-report-agtnational-grid-lng",
+    "reportPageTitle": "Investigation Report - AGT/National Grid LNG",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/regulatory-compliance/pipeline/accident-investigation-division/72801/rhode-island-natural-gas-outages-summary-report-web.pdf",
+    "pdfFileName": "rhode-island-natural-gas-outages-summary-report-web.pdf",
+    "pdfSize": "1.54 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-098",
+    "operator": "TC Oil Pipeline Operations, Inc.",
+    "operatorId": "32334",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure",
+    "state": "SD",
+    "failureDate": "2017-11-16",
+    "postedDate": "2018-12-20",
+    "title": "Failure Investigation Report — TC Oil Pipeline Operations, Inc. — 2017-11-16",
+    "reportPageUrl": "https://www.phmsa.dot.gov/pipeline/accident-investigation-division/failure-investigation-report-trans-canada-11162017",
+    "reportPageTitle": "Failure Investigation Report - Trans Canada 11162017",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/regulatory-compliance/pipeline/accident-investigation-division/70261/failure-investigation-report-tc-oil-nd-11162017.pdf",
+    "pdfFileName": "failure-investigation-report-tc-oil-nd-11162017.pdf",
+    "pdfSize": "4.91 MB",
+    "enforcementIds": [
+      "320175008H"
+    ],
+    "incidentIds": [
+      "HL-20170417"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-006",
+    "operator": "Natural Gas Pipeline Co of America",
+    "operatorId": "13120",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Third-Party Damage",
+    "state": "IL",
+    "failureDate": "2017-12-05",
+    "postedDate": "2018-07-09",
+    "title": "Failure Investigation Report — Natural Gas Pipeline Co of America — 2017-12-05",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-natural-gas-pipeline-co-america-12052017-pdf",
+    "reportPageTitle": "Failure Report - Natural Gas Pipeline Co of America 12/05/2017 pdf",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/safety-reports/58361/natural-gas-pipeline-co-america-dixon-il-12-5-2017-final-internet.pdf",
+    "pdfFileName": "natural-gas-pipeline-co-america-dixon-il-12-5-2017-final-internet.pdf",
+    "pdfSize": "4.37 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20180005"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-065",
+    "operator": "Gulf South Pipeline Company, LP",
+    "operatorId": "31728",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Other Incident Cause",
+    "state": "LA",
+    "failureDate": "2015-08-26",
+    "postedDate": "2017-07-07",
+    "title": "Failure Investigation Report — Gulf South Pipeline Company, LP — 2015-08-26",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/gulf-south-pipeline-company-lp-82615-0",
+    "reportPageTitle": "Gulf South Pipeline Company, LP.-8/26/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17911/gulfsouth-pipeline-company-lp20150826-final-internet.pdf",
+    "pdfFileName": "gulfsouth-pipeline-company-lp20150826-final-internet.pdf",
+    "pdfSize": "15.98 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20150114"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "Rows 65 and 66 are separate listing pages for the same Gulf South failure; both PDFs describe the same event."
+    ]
+  },
+  {
+    "id": "fir-066",
+    "operator": "Gulf South Pipeline Company, LP",
+    "operatorId": "31728",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Other Incident Cause",
+    "state": "LA",
+    "failureDate": "2015-08-26",
+    "postedDate": "2017-06-29",
+    "title": "Failure Investigation Report — Gulf South Pipeline Company, LP — 2015-08-26",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/gulf-south-pipeline-company-lp-82615",
+    "reportPageTitle": "Gulf South Pipeline Company, LP.-8/26/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17871/gulfsouthpipelinecompanylp20150826.pdf",
+    "pdfFileName": "gulfsouthpipelinecompanylp20150826.pdf",
+    "pdfSize": "15.98 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20150114"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "Rows 65 and 66 are separate listing pages for the same Gulf South failure; both PDFs describe the same event."
+    ]
+  },
+  {
+    "id": "fir-108",
+    "operator": "Texas Gas Transmission LLC",
+    "operatorId": "19270",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure of Pipe or Weld",
+    "state": "LA",
+    "failureDate": "2015-09-09",
+    "postedDate": "2017-06-22",
+    "title": "Failure Investigation Report — Texas Gas Transmission LLC — 2015-09-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/texas-gas-transmission-llc-9915",
+    "reportPageTitle": "Texas Gas Transmission, LLC-9/9/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17886/texasgastransmissionllc20150909.pdf",
+    "pdfFileName": "texasgastransmissionllc20150909.pdf",
+    "pdfSize": "2.2 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20150120"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-039",
+    "operator": "Denbury Gulf Coast Pipelines",
+    "operatorId": "32545",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Pipe/ Weld",
+    "state": "LA",
+    "failureDate": "2011-02-14",
+    "postedDate": "2017-06-22",
+    "title": "Failure Investigation Report — Denbury Gulf Coast Pipelines — 2011-02-14",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/denbury-gulf-coast-pipelines-llc-2142011",
+    "reportPageTitle": "Denbury Gulf Coast Pipelines, LLC-2/14/2011",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17851/firdenburygulfcoastpipelines12202010and02142011final.pdf",
+    "pdfFileName": "firdenburygulfcoastpipelines12202010and02142011final.pdf",
+    "pdfSize": "18.37 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20110106",
+      "HL-20110021"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The PDF covers two leaks: December 20, 2010 in Louisiana and February 14, 2011 in Texas."
+    ]
+  },
+  {
+    "id": "fir-078",
+    "operator": "Magellan Pipeline Company, LP",
+    "operatorId": "26610",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "External Corrosion",
+    "state": "KS",
+    "failureDate": "2012-11-25",
+    "postedDate": "2017-06-08",
+    "title": "Failure Investigation Report — Magellan Pipeline Company, LP — 2012-11-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/magellan-pipeline-company-lp-112512",
+    "reportPageTitle": "Magellan Pipeline Company, LP-11/25/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17876/147517magellan20121125.pdf",
+    "pdfFileName": "147517magellan20121125.pdf",
+    "pdfSize": "2.48 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20120366"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-018",
+    "operator": "Buckeye Partners, LP",
+    "operatorId": "1845",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Internal Corrosion",
+    "state": "NJ",
+    "failureDate": "2014-08-20",
+    "postedDate": "2017-06-06",
+    "title": "Failure Investigation Report — Buckeye Partners, LP — 2014-08-20",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/buckeye-partners-lp-82014",
+    "reportPageTitle": "Buckeye Partners, LP-8/20/14",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17841/147585buckeyelindenfailureinvestigationreport20140820.pdf",
+    "pdfFileName": "147585buckeyelindenfailureinvestigationreport20140820.pdf",
+    "pdfSize": "2.53 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20140333"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-079",
+    "operator": "Marathon Pipe Line, LLC.",
+    "operatorId": "32147",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Rupture",
+    "state": "IL",
+    "failureDate": "2008-09-03",
+    "postedDate": "2017-06-06",
+    "title": "Failure Investigation Report — Marathon Pipe Line, LLC. — 2008-09-03",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/marathon-pipe-line-llc-9308",
+    "reportPageTitle": "Marathon Pipe Line LLC-9/3/08",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17881/122652marathonashmoreil20080903.pdf",
+    "pdfFileName": "122652marathonashmoreil20080903.pdf",
+    "pdfSize": "8.24 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-061",
+    "operator": "Enterprise Crude Pipeline",
+    "operatorId": "30829",
+    "systemType": "Hazardous Liquid Apparent",
+    "apparentCause": "Tank Line Failure Due to Internal Corrosion",
+    "state": "OK",
+    "failureDate": "2015-12-01",
+    "postedDate": "2017-04-19",
+    "title": "Failure Investigation Report — Enterprise Crude Pipeline — 2015-12-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/enterprise-crude-pipeline-12115-0",
+    "reportPageTitle": "Enterprise Crude Pipeline-12/1/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17861/enterprisecrudepipelinellccushingwestterminal20151201redacted.pdf",
+    "pdfFileName": "enterprisecrudepipelinellccushingwestterminal20151201redacted.pdf",
+    "pdfSize": "3.18 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20150464"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-008",
+    "operator": "Belle Fourche Ppeline Company",
+    "operatorId": "1248",
+    "systemType": "Hazardous Liquid Apparent",
+    "apparentCause": "Operator Error",
+    "state": "WY",
+    "failureDate": "2011-11-13",
+    "postedDate": "2017-04-19",
+    "title": "Failure Investigation Report — Belle Fourche Ppeline Company — 2011-11-13",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/belle-fourche-pipeline-company-111113",
+    "reportPageTitle": "Belle Fourche Pipeline Company-11/11/13",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17831/bellefourchewrightwy20111113redacted.pdf",
+    "pdfFileName": "bellefourchewrightwy20111113redacted.pdf",
+    "pdfSize": "3.37 MB",
+    "enforcementIds": [
+      "520145001M",
+      "520145002W"
+    ],
+    "incidentIds": [
+      "HL-20110449"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-060",
+    "operator": "Enterprise Products Operating, LLC",
+    "operatorId": "31618",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Pipe or Weld",
+    "state": "WV",
+    "failureDate": "2015-01-26",
+    "postedDate": "2017-04-14",
+    "title": "Failure Investigation Report — Enterprise Products Operating, LLC — 2015-01-26",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/enterprise-products-operating-llc-12615",
+    "reportPageTitle": "Enterprise Products Operating, LLC-1/26/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17866/149469enterpriseproductsoperatingllcfir2015126reportandappendices.pdf",
+    "pdfFileName": "149469enterpriseproductsoperatingllcfir2015126reportandappendices.pdf",
+    "pdfSize": "3.59 MB",
+    "enforcementIds": [
+      "120155002H"
+    ],
+    "incidentIds": [
+      "HL-20150071"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-033",
+    "operator": "Columbia Gas Transmission Company",
+    "operatorId": "2620",
+    "systemType": "Natural Gas",
+    "apparentCause": "Natural Force Damage",
+    "state": "KY",
+    "failureDate": "2014-02-13",
+    "postedDate": "2017-03-28",
+    "title": "Failure Investigation Report — Columbia Gas Transmission Company — 2014-02-13",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-21314",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 2/13/14",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Columbia_Gulf_Transmission_Company_Knifley_KY_2014_02_13_FINAL.pdf",
+    "pdfFileName": "Columbia_Gulf_Transmission_Company_Knifley_KY_2014_02_13_FINAL.pdf",
+    "pdfSize": "3.07 MB",
+    "enforcementIds": [
+      "220141001H"
+    ],
+    "incidentIds": [
+      "GT-20140027"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-104",
+    "operator": "Tennessee Gas Pipeline Company",
+    "operatorId": "19160",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure",
+    "state": "OH",
+    "failureDate": "2011-03-01",
+    "postedDate": "2017-01-11",
+    "title": "Failure Investigation Report — Tennessee Gas Pipeline Company — 2011-03-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-tennessee-gas-pipeline-company-3111",
+    "reportPageTitle": "Failure Report- Tennessee Gas Pipeline Company 3/1/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/133678_FIR_TGP_Cumberland_OH_2011_03_01_Final.pdf",
+    "pdfFileName": "133678_FIR_TGP_Cumberland_OH_2011_03_01_Final.pdf",
+    "pdfSize": "2.13 MB",
+    "enforcementIds": [
+      "320111001S"
+    ],
+    "incidentIds": [
+      "GT-20110036"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-085",
+    "operator": "Northern Natural Gas Co.",
+    "operatorId": "13750",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Other Outside Force Damage",
+    "state": "IA",
+    "failureDate": "2010-08-06",
+    "postedDate": "2017-01-11",
+    "title": "Failure Investigation Report — Northern Natural Gas Co. — 2010-08-06",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-northern-natural-gas-co-8610",
+    "reportPageTitle": "Failure Report- Northern Natural Gas Co. 8/6/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/130748_Northern_Natural_Gas_2016_08_10_Final_Redacted.pdf",
+    "pdfFileName": "130748_Northern_Natural_Gas_2016_08_10_Final_Redacted.pdf",
+    "pdfSize": "1.34 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20100052"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-105",
+    "operator": "Tennessee Gas Pipeline Company",
+    "operatorId": "19160",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "TX",
+    "failureDate": "2015-08-03",
+    "postedDate": "2017-01-04",
+    "title": "Failure Investigation Report — Tennessee Gas Pipeline Company — 2015-08-03",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-tennessee-gas-pipeline-company-8315",
+    "reportPageTitle": "Failure Report- Tennessee Gas Pipeline Company 8/3/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/TGP_151027_Falfurrias_TX_2015_08_03_Final_Redacted.pdf",
+    "pdfFileName": "TGP_151027_Falfurrias_TX_2015_08_03_Final_Redacted.pdf",
+    "pdfSize": "3.32 MB",
+    "enforcementIds": [
+      "420151009H"
+    ],
+    "incidentIds": [
+      "GT-20150110"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-072",
+    "operator": "Lion Oil Trading & Transportation, Inc.",
+    "operatorId": "11551",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion Internal",
+    "state": "AR",
+    "failureDate": "2013-03-09",
+    "postedDate": "2017-01-04",
+    "title": "Failure Investigation Report — Lion Oil Trading & Transportation, Inc. — 2013-03-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-lion-oil-trading-transportation-inc-3913",
+    "reportPageTitle": "Failure Report-Lion Oil Trading & Transportation, Inc. 3/9/13",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Failure_Investigation_Report_Lion_Oil_Magnolia_Tank_03092013.pdf",
+    "pdfFileName": "Failure_Investigation_Report_Lion_Oil_Magnolia_Tank_03092013.pdf",
+    "pdfSize": "2.68 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20130130"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-050",
+    "operator": "Enbridge Energy, LP",
+    "operatorId": "11169",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Equipment Failure",
+    "state": "MN",
+    "failureDate": "2010-07-28",
+    "postedDate": "2017-01-04",
+    "title": "Failure Investigation Report — Enbridge Energy, LP — 2010-07-28",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-energy-limited-partnership-72810",
+    "reportPageTitle": "Failure Report- Enbridge Energy, Limited Partnership 7/28/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/130804_Enbridge_Cass_Lake_MN_2010_07_28_Final.pdf",
+    "pdfFileName": "130804_Enbridge_Cass_Lake_MN_2010_07_28_Final.pdf",
+    "pdfSize": "1.87 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100184"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "Enbridge case 320105008H opened on the same day, but it refers to HL-20100181, the July 25, 2010 Marshall, Michigan incident; it is not linked here."
+    ]
+  },
+  {
+    "id": "fir-037",
+    "operator": "Columbia Gas Transmission, LLC",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment Failure",
+    "state": "PA",
+    "failureDate": "2015-08-09",
+    "postedDate": "2016-09-22",
+    "title": "Failure Investigation Report — Columbia Gas Transmission, LLC — 2015-08-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-8915",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 8/9/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Columbia_Gas_Transmission_Eagle_Compressor_Station_Engine_Fire_2015_08_09.pdf",
+    "pdfFileName": "Columbia_Gas_Transmission_Eagle_Compressor_Station_Engine_Fire_2015_08_09.pdf",
+    "pdfSize": "1.1 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20150111"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-082",
+    "operator": "Mobil Pipe Line Company",
+    "operatorId": "12628",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure - Pipe",
+    "state": "AR",
+    "failureDate": "2013-03-29",
+    "postedDate": "2016-06-22",
+    "title": "Failure Investigation Report — Mobil Pipe Line Company — 2013-03-29",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-mobil-pipe-line-company-32913",
+    "reportPageTitle": "Failure Report-Mobil Pipe Line Company 3/29/13",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_redacts_marked_2016_06_16_Redacts_applied_0.pdf",
+    "pdfFileName": "FIR_redacts_marked_2016_06_16_Redacts_applied_0.pdf",
+    "pdfSize": "36.05 MB",
+    "enforcementIds": [
+      "420135006H",
+      "420135027"
+    ],
+    "incidentIds": [
+      "HL-20130151"
+    ],
+    "foiaDocumentId": "c4-17",
+    "notes": [
+      "The PDF is titled as the ExxonMobil Pegasus report; it covers the same Mayflower, AR failure on March 29, 2013, and PHMSA Watch records the incident and cases under Mobil Pipe Line Company."
+    ]
+  },
+  {
+    "id": "fir-071",
+    "operator": "Kiantone Pipeline Company",
+    "operatorId": "10250",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Natural Force Damage",
+    "state": "PA",
+    "failureDate": "2015-08-25",
+    "postedDate": "2016-06-09",
+    "title": "Failure Investigation Report — Kiantone Pipeline Company — 2015-08-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-kiantone-pipeline-company-82515",
+    "reportPageTitle": "Failure Report- Kiantone Pipeline Company 8/25/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/151195_Kiantone_West_Seneca_NY_Aug_25_2015.pdf",
+    "pdfFileName": "151195_Kiantone_West_Seneca_NY_Aug_25_2015.pdf",
+    "pdfSize": "10.52 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20150331"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The listing gives PA; the PDF and incident record place the failure in West Seneca, NY."
+    ]
+  },
+  {
+    "id": "fir-110",
+    "operator": "Transcontinental Gas Pipeline Company",
+    "operatorId": "19570",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure - Cracking",
+    "state": "PA",
+    "failureDate": "2015-06-09",
+    "postedDate": "2016-06-09",
+    "title": "Failure Investigation Report — Transcontinental Gas Pipeline Company — 2015-06-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-transcontinental-gas-pipeline-company-6915",
+    "reportPageTitle": "Failure Report- Transcontinental Gas Pipeline Company 6/9/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/150663_Transcontinental_Unityville_PA_June_9_2015.pdf",
+    "pdfFileName": "150663_Transcontinental_Unityville_PA_June_9_2015.pdf",
+    "pdfSize": "5.05 MB",
+    "enforcementIds": [
+      "120151013H"
+    ],
+    "incidentIds": [
+      "GT-20150091"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-077",
+    "operator": "Magellan Pipeline Company, LP",
+    "operatorId": "26610",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Other Incident Cause",
+    "state": "IA",
+    "failureDate": "2012-11-22",
+    "postedDate": "2016-06-09",
+    "title": "Failure Investigation Report — Magellan Pipeline Company, LP — 2012-11-22",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-magellan-pipeline-company-lp-112212",
+    "reportPageTitle": "Failure Report- Magellan Pipeline Company, LP 11/22/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2021-12/144161-Magellan-Pipeline-Company-FIR-Redacted-for-Internet.pdf",
+    "pdfFileName": "144161-Magellan-Pipeline-Company-FIR-Redacted-for-Internet.pdf",
+    "pdfSize": "971.06 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20120364"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-087",
+    "operator": "Plains Pipeline, LP",
+    "operatorId": "300",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion External",
+    "state": "CA",
+    "failureDate": "2015-05-19",
+    "postedDate": "2016-06-01",
+    "title": "Failure Investigation Report — Plains Pipeline, LP — 2015-05-19",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-plains-pipeline-lp-51915",
+    "reportPageTitle": "Failure Report- Plains Pipeline, LP 5/19/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/PHMSA_Failure_Investigation_Report_Plains_Pipeline_LP_Line_901_Public_0.pdf",
+    "pdfFileName": "PHMSA_Failure_Investigation_Report_Plains_Pipeline_LP_Line_901_Public_0.pdf",
+    "pdfSize": "22.07 MB",
+    "enforcementIds": [
+      "520155011H"
+    ],
+    "incidentIds": [
+      "HL-20150224"
+    ],
+    "foiaDocumentId": "c4-53",
+    "notes": []
+  },
+  {
+    "id": "fir-114",
+    "operator": "Williams Partners Operating LLC",
+    "operatorId": "39054",
+    "systemType": "Natural Gas",
+    "apparentCause": "Incorrect Operation",
+    "state": "WA",
+    "failureDate": "2014-03-31",
+    "postedDate": "2016-04-29",
+    "title": "Failure Investigation Report — Williams Partners Operating LLC — 2014-03-31",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-williams-partners-operating-llc-33114",
+    "reportPageTitle": "Failure Report- Williams Partners Operating LLC 3/31/14",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_and_APPENDICES_PHMSA_WUTC_Williams_Plymouth_2016_04_28_REDACTED.pdf",
+    "pdfFileName": "FIR_and_APPENDICES_PHMSA_WUTC_Williams_Plymouth_2016_04_28_REDACTED.pdf",
+    "pdfSize": "4.54 MB",
+    "enforcementIds": [
+      "520183001"
+    ],
+    "incidentIds": [
+      "LNG-20140002"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-056",
+    "operator": "Enterprise Products Operating LLC",
+    "operatorId": "31618",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Weld Failure",
+    "state": "TX",
+    "failureDate": "2011-12-27",
+    "postedDate": "2016-04-08",
+    "title": "Failure Investigation Report — Enterprise Products Operating LLC — 2011-12-27",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-products-operating-llc-122711",
+    "reportPageTitle": "Failure Report- Enterprise Products Operating LLC 12/27/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Failure_Investigation_Report_Enterprise_Rio_Grande_Final.pdf",
+    "pdfFileName": "Failure_Investigation_Report_Enterprise_Rio_Grande_Final.pdf",
+    "pdfSize": "3.48 MB",
+    "enforcementIds": [
+      "420135018"
+    ],
+    "incidentIds": [
+      "HL-20120023",
+      "HL-20120070"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The PDF includes two related incident reports: the December 27, 2011 girth weld failure and the December 28, 2011 flash fire."
+    ]
+  },
+  {
+    "id": "fir-084",
+    "operator": "Northern Natural Gas Co",
+    "operatorId": "13750",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Natural Forces Damage",
+    "state": "MN",
+    "failureDate": "2008-05-23",
+    "postedDate": "2016-04-08",
+    "title": "Failure Investigation Report — Northern Natural Gas Co — 2008-05-23",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-northern-natural-gas-co-52308",
+    "reportPageTitle": "Failure Report- Northern Natural Gas Co 5/23/08",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Final_NNG_Reserve_Mining_2008_%5BRedacted_for_Internet%5D.pdf",
+    "pdfFileName": "Final_NNG_Reserve_Mining_2008_[Redacted_for_Internet].pdf",
+    "pdfSize": "6.01 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-019",
+    "operator": "Buckeye Partners, LP",
+    "operatorId": "1845",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Outside Force Damage",
+    "state": "NJ",
+    "failureDate": "2012-12-10",
+    "postedDate": "2016-03-28",
+    "title": "Failure Investigation Report — Buckeye Partners, LP — 2012-12-10",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-buckeye-partners-121012",
+    "reportPageTitle": "Failure Report-Buckeye Partners 12/10/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_Summary_Buckeye_Hillsborough_12-10-12_%5BFinal_to_be_posted_to_Internet%5D_0.pdf",
+    "pdfFileName": "FIR_Summary_Buckeye_Hillsborough_12-10-12_[Final_to_be_posted_to_Internet]_0.pdf",
+    "pdfSize": "1.55 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20130004"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-113",
+    "operator": "Williams Gas Pipeline-Transco",
+    "operatorId": "19570",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "NJ",
+    "failureDate": "2012-04-02",
+    "postedDate": "2016-03-22",
+    "title": "Failure Investigation Report — Williams Gas Pipeline-Transco — 2012-04-02",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-williams-gas-pipeline-transco-4212",
+    "reportPageTitle": "Failure Report- Williams Gas Pipeline-Transco 4/2/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/139107_Williams_Gas_Pipeline_North_Bergen_NJ_2012%5BRedacted_for_Internet%5D.pdf",
+    "pdfFileName": "139107_Williams_Gas_Pipeline_North_Bergen_NJ_2012[Redacted_for_Internet].pdf",
+    "pdfSize": "924.57 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20120040"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-038",
+    "operator": "Columbia Gulf Transmission",
+    "operatorId": "2620",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Natural Forces Damage",
+    "state": "KY",
+    "failureDate": "2012-02-01",
+    "postedDate": "2016-03-22",
+    "title": "Failure Investigation Report — Columbia Gulf Transmission — 2012-02-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-2112",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 2/1/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT_Estill_Co_KY_%5BRedacted_for_Internet%5D.pdf",
+    "pdfFileName": "CGT_Estill_Co_KY_[Redacted_for_Internet].pdf",
+    "pdfSize": "1.22 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20120011"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The listing gives February 1, 2012; the attached PDF and incident GT-20120011 give January 2, 2012."
+    ]
+  },
+  {
+    "id": "fir-020",
+    "operator": "CCPS Transportation, LLC",
+    "operatorId": "32080",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Equipment Failure",
+    "state": "OK",
+    "failureDate": "2012-12-14",
+    "postedDate": "2015-12-21",
+    "title": "Failure Investigation Report — CCPS Transportation, LLC — 2012-12-14",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-ccps-transportation-llc-121412",
+    "reportPageTitle": "Failure Report-CCPS Transportation, LLC 12/14/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Failure_Investigation_Report_Enbridge_Pipeline_Persia_Pump_Station_12102015.pdf",
+    "pdfFileName": "Failure_Investigation_Report_Enbridge_Pipeline_Persia_Pump_Station_12102015.pdf",
+    "pdfSize": "1.86 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20130007"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The PDF filename refers to Enbridge; the PDF itself identifies CCPS Transportation, LLC (Enbridge), operator 32080, on December 14, 2012."
+    ]
+  },
+  {
+    "id": "fir-016",
+    "operator": "Buckeye Partners, LP",
+    "operatorId": "1845",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion Failure",
+    "state": "PA",
+    "failureDate": "2012-07-13",
+    "postedDate": "2015-11-23",
+    "title": "Failure Investigation Report — Buckeye Partners, LP — 2012-07-13",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-buckeye-partners-71312",
+    "reportPageTitle": "Failure Report-Buckeye Partners 7/13/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/140298_Buckeye_1845_Failure_Investigation_Report_w_appendices_Final.pdf",
+    "pdfFileName": "140298_Buckeye_1845_Failure_Investigation_Report_w_appendices_Final.pdf",
+    "pdfSize": "564.87 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20120232"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-022",
+    "operator": "Centurion",
+    "operatorId": "31888",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Equipment Failure",
+    "state": "TX",
+    "failureDate": "2015-08-02",
+    "postedDate": "2015-06-06",
+    "title": "Failure Investigation Report — Centurion — 2015-08-02",
+    "reportPageUrl": "https://www.phmsa.dot.gov/inspections-and-investigations/centurion-pipeline-lp-8215",
+    "reportPageTitle": "Centurion Pipeline L.P.-8/2/15",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/inspections-and-investigations/17846/centurionpipelinelptankmixer20150802.pdf",
+    "pdfFileName": "centurionpipelinelptankmixer20150802.pdf",
+    "pdfSize": "1 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20150313"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The listed posting date (June 6, 2015) precedes the listed failure date (August 2, 2015); preserved as published."
+    ]
+  },
+  {
+    "id": "fir-106",
+    "operator": "Texas Eastern Transmission L.P.'s",
+    "operatorId": "19235",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment failure - Start Air Valve Malfunction",
+    "state": "PA",
+    "failureDate": "2012-04-13",
+    "postedDate": "2015-03-10",
+    "title": "Failure Investigation Report — Texas Eastern Transmission L.P.'s — 2012-04-13",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-texas-eastern-transmission-lps-41312",
+    "reportPageTitle": "Failure Report- Texas Eastern Transmission L.P.'s 4/13/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Texas_Eastern_FIR_Summary_Report_4_13_12.pdf",
+    "pdfFileName": "Texas_Eastern_FIR_Summary_Report_4_13_12.pdf",
+    "pdfSize": "3.16 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20120048"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-052",
+    "operator": "Enbridge Pipelines, LLC",
+    "operatorId": "31947",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Internal Corrosion",
+    "state": "OK",
+    "failureDate": "2013-05-17",
+    "postedDate": "2014-02-24",
+    "title": "Failure Investigation Report — Enbridge Pipelines, LLC — 2013-05-17",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-pipelines-51713",
+    "reportPageTitle": "Failure Report- Enbridge Pipelines 5/17/13",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/safety-reports/17981/enbridge2013-05-17-final-internet.pdf",
+    "pdfFileName": "enbridge2013-05-17-final-internet.pdf",
+    "pdfSize": "965.05 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20130208"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-054",
+    "operator": "Enterprise Crude Pipeline, LLC",
+    "operatorId": "30829",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Internal Corrosion",
+    "state": "OK",
+    "failureDate": "2012-04-08",
+    "postedDate": "2014-02-03",
+    "title": "Failure Investigation Report — Enterprise Crude Pipeline, LLC — 2012-04-08",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-crude-pipeline-llc-4812",
+    "reportPageTitle": "Failure Report-Enterprise Crude Pipeline, LLC 4/8/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enterprise_West_Tank_Farm_Cushing_OK_04082012_%5BRedacted_for_Internet%5D.pdf",
+    "pdfFileName": "Enterprise_West_Tank_Farm_Cushing_OK_04082012_[Redacted_for_Internet].pdf",
+    "pdfSize": "13.23 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20120141"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-064",
+    "operator": "Gulf South Pipeline Company, LP",
+    "operatorId": "31728",
+    "systemType": "Natural Gas",
+    "apparentCause": "Material Failure",
+    "state": "TX",
+    "failureDate": "2011-02-14",
+    "postedDate": "2013-11-18",
+    "title": "Failure Investigation Report — Gulf South Pipeline Company, LP — 2011-02-14",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-gulf-south-pipeline-company-lp-21411",
+    "reportPageTitle": "Failure Report- Gulf South Pipeline Company, LP 2/14/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Gulf_South_Carthage_TX_03012013_Redacted_0.pdf",
+    "pdfFileName": "Gulf_South_Carthage_TX_03012013_Redacted_0.pdf",
+    "pdfSize": "426.72 KB",
+    "enforcementIds": [
+      "420131013"
+    ],
+    "incidentIds": [
+      "GT-20110029"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-059",
+    "operator": "Enterprise Products Operating, LLC",
+    "operatorId": "31618",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Pipe",
+    "state": "IL",
+    "failureDate": "2013-08-12",
+    "postedDate": "2013-08-12",
+    "title": "Failure Investigation Report — Enterprise Products Operating, LLC — 2013-08-12",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-products-operating-llc-81213",
+    "reportPageTitle": "Failure Report- Enterprise Products Operating, LLC 8/12/13",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/144352%20FIR%20Enterprise%20Erie_IL_2013_08_13%20%5BRedacted%20for%20Internet%5D.pdf",
+    "pdfFileName": "144352 FIR Enterprise Erie_IL_2013_08_13 [Redacted for Internet].pdf",
+    "pdfSize": "5.01 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20130307"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-043",
+    "operator": "El Paso Natural Gas Company",
+    "operatorId": "4280",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment Failure",
+    "state": "CA",
+    "failureDate": "2012-05-02",
+    "postedDate": "2013-07-23",
+    "title": "Failure Investigation Report — El Paso Natural Gas Company — 2012-05-02",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-el-paso-natural-gas-5212",
+    "reportPageTitle": "Failure Report-El Paso Natural Gas 5/2/12",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/El%20Paso-Mojave%20GT%202012-5-2%20Redacted.pdf",
+    "pdfFileName": "El Paso-Mojave GT 2012-5-2 Redacted.pdf",
+    "pdfSize": "2.61 MB",
+    "enforcementIds": [
+      "520121008S"
+    ],
+    "incidentIds": [
+      "GT-20120058"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-035",
+    "operator": "Columbia Gas Transmission Corp.",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Weld Leak",
+    "state": "NY",
+    "failureDate": "2011-01-11",
+    "postedDate": "2013-02-28",
+    "title": "Failure Investigation Report — Columbia Gas Transmission Corp. — 2011-01-11",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-11111-0",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 1/11/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/cgt2616_westny_red.pdf",
+    "pdfFileName": "cgt2616_westny_red.pdf",
+    "pdfSize": "2.4 MB",
+    "enforcementIds": [
+      "120111013S"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Rows 35 and 36 link to the same PHMSA report page and PDF."
+    ]
+  },
+  {
+    "id": "fir-075",
+    "operator": "Magellan Pipeline Company, LP",
+    "operatorId": "22610",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Third Party Excavation",
+    "state": "KS",
+    "failureDate": "2011-10-06",
+    "postedDate": "2013-02-26",
+    "title": "Failure Investigation Report — Magellan Pipeline Company, LP — 2011-10-06",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-magellan-pipeline-company-lp-10611",
+    "reportPageTitle": "Failure Report- Magellan Pipeline Company, LP 10/6/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Magellan_Lawrence_10062011_red.pdf",
+    "pdfFileName": "Magellan_Lawrence_10062011_red.pdf",
+    "pdfSize": "2.39 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20110412"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-109",
+    "operator": "TransCanada Northern Border Inc.",
+    "operatorId": "32487",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Construction Damage",
+    "state": "WY",
+    "failureDate": "2011-07-20",
+    "postedDate": "2013-02-26",
+    "title": "Failure Investigation Report — TransCanada Northern Border Inc. — 2011-07-20",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-transcanada-northern-border-inc-72011",
+    "reportPageTitle": "Failure Report- TransCanada Northern Border Inc. 7/20/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/GT_WY072011_red.pdf",
+    "pdfFileName": "GT_WY072011_red.pdf",
+    "pdfSize": "1.51 MB",
+    "enforcementIds": [
+      "520111004H"
+    ],
+    "incidentIds": [
+      "GT-20110294"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-021",
+    "operator": "Central Florida Pipeline Corporation",
+    "operatorId": "2190",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "3rd Party Excavation",
+    "state": "FL",
+    "failureDate": "2011-07-22",
+    "postedDate": "2013-02-20",
+    "title": "Failure Investigation Report — Central Florida Pipeline Corporation — 2011-07-22",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-central-florida-pipeline-corporation-72211",
+    "reportPageTitle": "Failure Report- Central Florida Pipeline Corporation 7/22/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/cntrl_FL_red_appD.pdf",
+    "pdfFileName": "cntrl_FL_red_appD.pdf",
+    "pdfSize": "2.63 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20110303"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-007",
+    "operator": "Amoco Oil Company",
+    "operatorId": "395",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Equipment Failure",
+    "state": "IN",
+    "failureDate": "2005-08-18",
+    "postedDate": "2013-02-20",
+    "title": "Failure Investigation Report — Amoco Oil Company — 2005-08-18",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-amoco-oil-company-81805",
+    "reportPageTitle": "Failure Report- Amoco Oil Company 8/18/05",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/AmocoBPflange_red_app_d.pdf",
+    "pdfFileName": "AmocoBPflange_red_app_d.pdf",
+    "pdfSize": "2.1 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-074",
+    "operator": "Magellan Pipeline Company",
+    "operatorId": "22610",
+    "systemType": "HL",
+    "apparentCause": "Incorrect Operations",
+    "state": "TX",
+    "failureDate": "2011-12-01",
+    "postedDate": "2013-02-11",
+    "title": "Failure Investigation Report — Magellan Pipeline Company — 2011-12-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-magellan-pipeline-company-12111",
+    "reportPageTitle": "Failure Report- Magellan Pipeline Company 12/1/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Magellan_120111_CDE.pdf",
+    "pdfFileName": "Magellan_120111_CDE.pdf",
+    "pdfSize": "11.19 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20110460"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-047",
+    "operator": "Enbridge Energy LP",
+    "operatorId": "11169",
+    "systemType": "HL",
+    "apparentCause": "Weld Seam Failure",
+    "state": "WI",
+    "failureDate": "2007-01-01",
+    "postedDate": "2013-02-11",
+    "title": "Failure Investigation Report — Enbridge Energy LP — 2007-01-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-energy-lp-1107-0",
+    "reportPageTitle": "Failure Report-Enbridge Energy LP 1/1/07",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enbridge_WI_D_0.pdf",
+    "pdfFileName": "Enbridge_WI_D_0.pdf",
+    "pdfSize": "2.88 MB",
+    "enforcementIds": [
+      "320095006"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-053",
+    "operator": "Enterprise Crude Pipeline LLC",
+    "operatorId": "30829",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "OK",
+    "failureDate": "2011-02-21",
+    "postedDate": "2012-12-26",
+    "title": "Failure Investigation Report — Enterprise Crude Pipeline LLC — 2011-02-21",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-crude-pipeline-llc-22111",
+    "reportPageTitle": "Failure Report- Enterprise Crude Pipeline LLC 2/21/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enterprise_Crude_Pipeline_022111_Cushing_Terminal_OK.pdf",
+    "pdfFileName": "Enterprise_Crude_Pipeline_022111_Cushing_Terminal_OK.pdf",
+    "pdfSize": "8.72 MB",
+    "enforcementIds": [
+      "420115012",
+      "420125023"
+    ],
+    "incidentIds": [
+      "HL-20110206"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-089",
+    "operator": "Shell Pipeline Company, LP",
+    "operatorId": "31174",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Pipe",
+    "state": "LA",
+    "failureDate": "2010-11-16",
+    "postedDate": "2012-12-26",
+    "title": "Failure Investigation Report — Shell Pipeline Company, LP — 2010-11-16",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-shell-pipeline-company-lp-111610",
+    "reportPageTitle": "Failure Report- Shell Pipeline Company, LP 11/16/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_Shell_Pipeline_111610.pdf",
+    "pdfFileName": "FIR_Shell_Pipeline_111610.pdf",
+    "pdfSize": "4.86 MB",
+    "enforcementIds": [
+      "420105017H"
+    ],
+    "incidentIds": [
+      "HL-20100287"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-068",
+    "operator": "Harbor Pipeline Co",
+    "operatorId": "7063",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "NJ",
+    "failureDate": "2010-10-11",
+    "postedDate": "2012-12-26",
+    "title": "Failure Investigation Report — Harbor Pipeline Co — 2010-10-11",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-harbor-pipeline-co-101110",
+    "reportPageTitle": "Failure Report- Harbor Pipeline Co 10/11/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/FIR_Harbor_Pipeline_101110_fr_0.pdf",
+    "pdfFileName": "FIR_Harbor_Pipeline_101110_fr_0.pdf",
+    "pdfSize": "1.58 MB",
+    "enforcementIds": [
+      "120125013",
+      "120125012M"
+    ],
+    "incidentIds": [
+      "HL-20100241"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-094",
+    "operator": "Southern Star Central Gas Pipeline, Inc.",
+    "operatorId": "31711",
+    "systemType": "Natural Gas",
+    "apparentCause": "Incorrect Operation",
+    "state": "KS",
+    "failureDate": "2005-06-30",
+    "postedDate": "2012-12-26",
+    "title": "Failure Investigation Report — Southern Star Central Gas Pipeline, Inc. — 2005-06-30",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-southern-star-central-gas-pipeline-inc-63005",
+    "reportPageTitle": "Failure Report- Southern Star Central Gas Pipeline, Inc. 6/30/05",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Southern_Star_Central_063012.pdf",
+    "pdfFileName": "Southern_Star_Central_063012.pdf",
+    "pdfSize": "2.99 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-009",
+    "operator": "BP Pipeline Co",
+    "operatorId": "18386",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion External",
+    "state": "OH",
+    "failureDate": "2004-02-25",
+    "postedDate": "2012-12-26",
+    "title": "Failure Investigation Report — BP Pipeline Co — 2004-02-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-bp-pipeline-co-22504",
+    "reportPageTitle": "Failure Report--BP Pipeline Co 2/25/04",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/BP_Oil_Cincinnati_Ohio_022504.pdf",
+    "pdfFileName": "BP_Oil_Cincinnati_Ohio_022504.pdf",
+    "pdfSize": "1.24 MB",
+    "enforcementIds": [
+      "320045005H"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-024",
+    "operator": "Chevron Pipe Line Company",
+    "operatorId": "18124",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Excavation Damage",
+    "state": "LA",
+    "failureDate": "2011-01-26",
+    "postedDate": "2012-07-10",
+    "title": "Failure Investigation Report — Chevron Pipe Line Company — 2011-01-26",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-chevron-pipe-line-company-12611",
+    "reportPageTitle": "Failure Report-Chevron Pipe Line Company 1/26/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Chevron_Cypress_GrandBay_LA_053012.pdf",
+    "pdfFileName": "Chevron_Cypress_GrandBay_LA_053012.pdf",
+    "pdfSize": "11.95 MB",
+    "enforcementIds": [
+      "420117003"
+    ],
+    "incidentIds": [
+      "HL-20110050"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-023",
+    "operator": "Chevron Pipe Line Company",
+    "operatorId": "2731",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure - Weld",
+    "state": "TX",
+    "failureDate": "2011-09-08",
+    "postedDate": "2012-06-12",
+    "title": "Failure Investigation Report — Chevron Pipe Line Company — 2011-09-08",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-chevron-pipe-line-company-982011",
+    "reportPageTitle": "Failure Report-Chevron Pipe Line Company 9/8/2011",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2021-12/Chevron-HL-TX-2011-09-08-508.pdf",
+    "pdfFileName": "Chevron-HL-TX-2011-09-08-508.pdf",
+    "pdfSize": "1.17 MB",
+    "enforcementIds": [
+      "420125013"
+    ],
+    "incidentIds": [
+      "HL-20110380"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-076",
+    "operator": "Magellan Pipeline Company, LP",
+    "operatorId": "22610",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Excavation Damage 3rd Party",
+    "state": "MN",
+    "failureDate": "2003-11-04",
+    "postedDate": "2012-06-12",
+    "title": "Failure Investigation Report — Magellan Pipeline Company, LP — 2003-11-04",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-magellan-pipeline-company-lp-11403",
+    "reportPageTitle": "Failure Report- Magellan Pipeline Company, LP 11/4/03",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Magellan-HL-MN-2003-11-04.pdf",
+    "pdfFileName": "Magellan-HL-MN-2003-11-04.pdf",
+    "pdfSize": "906.1 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-095",
+    "operator": "Suncor Energy (USA) Pipeline Company",
+    "operatorId": "31822",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "WY",
+    "failureDate": "2010-06-14",
+    "postedDate": "2012-05-17",
+    "title": "Failure Investigation Report — Suncor Energy (USA) Pipeline Company — 2010-06-14",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-suncor-energy-usa-pipeline-company-61410",
+    "reportPageTitle": "Failure Report- Suncor Energy (USA) Pipeline Company 6/14/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Suncor%20HL%20WY%202010-6-14.pdf",
+    "pdfFileName": "Suncor HL WY 2010-6-14.pdf",
+    "pdfSize": "1.22 MB",
+    "enforcementIds": [
+      "520125001W"
+    ],
+    "incidentIds": [
+      "HL-20100147"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-034",
+    "operator": "Columbia Gas Transmission Corp",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion Internal",
+    "state": "PA",
+    "failureDate": "2011-11-03",
+    "postedDate": "2012-04-24",
+    "title": "Failure Investigation Report — Columbia Gas Transmission Corp — 2011-11-03",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-11311",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 11/3/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT%20GT%20PA%202011-11-03%20508.pdf",
+    "pdfFileName": "CGT GT PA 2011-11-03 508.pdf",
+    "pdfSize": "2.56 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20110389"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-093",
+    "operator": "Southern Star Central Gas Pipeline",
+    "operatorId": "31711",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure Weld",
+    "state": "KS",
+    "failureDate": "2010-03-02",
+    "postedDate": "2012-02-15",
+    "title": "Failure Investigation Report — Southern Star Central Gas Pipeline — 2010-03-02",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-southern-star-central-gas-pipeline-3210-0",
+    "reportPageTitle": "Failure Report- Southern Star Central Gas Pipeline 3/2/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/SSCGP%20GT%20KS%202010-03-02%20508_0.pdf",
+    "pdfFileName": "SSCGP GT KS 2010-03-02 508_0.pdf",
+    "pdfSize": "793.97 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20100006"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-099",
+    "operator": "TE Products Pipeline Co",
+    "operatorId": "19237",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "OH",
+    "failureDate": "2005-09-18",
+    "postedDate": "2012-02-14",
+    "title": "Failure Investigation Report — TE Products Pipeline Co — 2005-09-18",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-te-products-pipeline-co-91805",
+    "reportPageTitle": "Failure Report- TE Products Pipeline Co 9/18/05",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/TEPPCO%20HL%20OH%202005-09-18%20508.pdf",
+    "pdfFileName": "TEPPCO HL OH 2005-09-18 508.pdf",
+    "pdfSize": "404.9 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-070",
+    "operator": "KM Interstate Gas Transmission Co",
+    "operatorId": "1007",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure Pipe",
+    "state": "NE",
+    "failureDate": "2010-03-09",
+    "postedDate": "2012-01-17",
+    "title": "Failure Investigation Report — KM Interstate Gas Transmission Co — 2010-03-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-km-interstate-gas-transmission-co-3910",
+    "reportPageTitle": "Failure Report- KM Interstate Gas Transmission Co 3/9/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/KMIGT%202010-03-09%20508.pdf",
+    "pdfFileName": "KMIGT 2010-03-09 508.pdf",
+    "pdfSize": "732.2 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20100012"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-101",
+    "operator": "Tennesse Gas Pipeline Co",
+    "operatorId": "19160",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure Pipe",
+    "state": "LA",
+    "failureDate": "2010-11-30",
+    "postedDate": "2012-01-13",
+    "title": "Failure Investigation Report — Tennesse Gas Pipeline Co — 2010-11-30",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-tennesse-gas-pipeline-co-113010",
+    "reportPageTitle": "Failure Report- Tennesse Gas Pipeline Co 11/30/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Tennesse%20Gas%20Pipeline%20GT%20LA%202010-11-30%20508.pdf",
+    "pdfFileName": "Tennesse Gas Pipeline GT LA 2010-11-30 508.pdf",
+    "pdfSize": "525.23 KB",
+    "enforcementIds": [
+      "420101007H"
+    ],
+    "incidentIds": [
+      "GT-20100106"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-058",
+    "operator": "Enterprise Products Operating LLC",
+    "operatorId": "31618",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure Pipe",
+    "state": "NY",
+    "failureDate": "2010-08-27",
+    "postedDate": "2012-01-13",
+    "title": "Failure Investigation Report — Enterprise Products Operating LLC — 2010-08-27",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-products-operating-llc-82710",
+    "reportPageTitle": "Failure Report- Enterprise Products Operating LLC 8/27/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enterprise%20HL%20NY%202010-08-27%20508.pdf",
+    "pdfFileName": "Enterprise HL NY 2010-08-27 508.pdf",
+    "pdfSize": "4.18 MB",
+    "enforcementIds": [
+      "120105008H",
+      "120125001",
+      "120115012M"
+    ],
+    "incidentIds": [
+      "HL-20100220"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-057",
+    "operator": "Enterprise Products Operating LLC",
+    "operatorId": "31618",
+    "systemType": "Gas Gathering",
+    "apparentCause": "Incorrect Operation",
+    "state": "OCS",
+    "failureDate": "2009-08-04",
+    "postedDate": "2012-01-13",
+    "title": "Failure Investigation Report — Enterprise Products Operating LLC — 2009-08-04",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-products-operating-llc-8409",
+    "reportPageTitle": "Failure Report- Enterprise Products Operating LLC 8/4/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enterprise%20OCS%20GG%202009-08-04%20508.pdf",
+    "pdfFileName": "Enterprise OCS GG 2009-08-04 508.pdf",
+    "pdfSize": "10.87 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-042",
+    "operator": "El Paso Natural Gas",
+    "operatorId": "4280",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Unknown, Miscellaneous",
+    "state": "TX",
+    "failureDate": "2009-11-05",
+    "postedDate": "2011-11-18",
+    "title": "Failure Investigation Report — El Paso Natural Gas — 2009-11-05",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-el-paso-natural-gas-11509",
+    "reportPageTitle": "Failure Report-El Paso Natural Gas 11/5/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/El%20Paso%20GT%20TX%202009-11-05%20508.pdf",
+    "pdfFileName": "El Paso GT TX 2009-11-05 508.pdf",
+    "pdfSize": "1.37 MB",
+    "enforcementIds": [
+      "420091021H",
+      "420101005"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-069",
+    "operator": "Jayhawk Pipeline",
+    "operatorId": "9175",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion Internal",
+    "state": "KS",
+    "failureDate": "2005-04-12",
+    "postedDate": "2011-10-13",
+    "title": "Failure Investigation Report — Jayhawk Pipeline — 2005-04-12",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-jayhawk-pipeline-41205",
+    "reportPageTitle": "Failure Report- Jayhawk Pipeline 4/12/05",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Jayhawk_HL_KS_2005_04_12.pdf",
+    "pdfFileName": "Jayhawk_HL_KS_2005_04_12.pdf",
+    "pdfSize": "2.28 MB",
+    "enforcementIds": [
+      "320055020H"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-040",
+    "operator": "Dixie Pipeline Company",
+    "operatorId": "3445",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Excavation Damage 3rd Party",
+    "state": "GA",
+    "failureDate": "2010-07-05",
+    "postedDate": "2011-09-30",
+    "title": "Failure Investigation Report — Dixie Pipeline Company — 2010-07-05",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-dixie-pipeline-company-7510",
+    "reportPageTitle": "Failure Report-Dixie Pipeline Company 7/5/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Dixie_HL_GA_20100705.pdf",
+    "pdfFileName": "Dixie_HL_GA_20100705.pdf",
+    "pdfSize": "2.29 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100163"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-011",
+    "operator": "Buckeye Partners",
+    "operatorId": "1845",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion External",
+    "state": "PA",
+    "failureDate": "2011-03-20",
+    "postedDate": "2011-09-20",
+    "title": "Failure Investigation Report — Buckeye Partners — 2011-03-20",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-buckeye-partners-92011",
+    "reportPageTitle": "Failure Report-Buckeye Partners 9/20/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Buckeye_HL_PA_20110320.pdf",
+    "pdfFileName": "Buckeye_HL_PA_20110320.pdf",
+    "pdfSize": "1.73 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20110120"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-102",
+    "operator": "Tennessee Gas Pipeline",
+    "operatorId": "19160",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion Internal",
+    "state": "TX",
+    "failureDate": "2010-12-08",
+    "postedDate": "2011-09-20",
+    "title": "Failure Investigation Report — Tennessee Gas Pipeline — 2010-12-08",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-tennessee-gas-pipeline-12810",
+    "reportPageTitle": "Failure Report- Tennessee Gas Pipeline 12/8/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/TGP_GT_TX_20101208.pdf",
+    "pdfFileName": "TGP_GT_TX_20101208.pdf",
+    "pdfSize": "1.1 MB",
+    "enforcementIds": [
+      "420121005"
+    ],
+    "incidentIds": [
+      "GT-20110002"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-031",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure - Valve",
+    "state": "WV",
+    "failureDate": "2009-11-16",
+    "postedDate": "2011-09-20",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2009-11-16",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-111609",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 11/16/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT_GT_WV_20091116.pdf",
+    "pdfFileName": "CGT_GT_WV_20091116.pdf",
+    "pdfSize": "5.79 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-028",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion Internal",
+    "state": "WV",
+    "failureDate": "2009-01-04",
+    "postedDate": "2011-09-20",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2009-01-04",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-1409",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 1/4/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT_GT_WV_20090104.pdf",
+    "pdfFileName": "CGT_GT_WV_20090104.pdf",
+    "pdfSize": "1.14 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-010",
+    "operator": "Bridger Lake, LLC",
+    "operatorId": "32483",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "WY",
+    "failureDate": "2010-04-02",
+    "postedDate": "2011-08-24",
+    "title": "Failure Investigation Report — Bridger Lake, LLC — 2010-04-02",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-bridger-lake-llc-4210",
+    "reportPageTitle": "Failure Report-Bridger Lake, LLC 4/2/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Bridger%20Lake%20HL%20WY%202010-04-02%20508.pdf",
+    "pdfFileName": "Bridger Lake HL WY 2010-04-02 508.pdf",
+    "pdfSize": "939.64 KB",
+    "enforcementIds": [
+      "520105012H"
+    ],
+    "incidentIds": [
+      "HL-20110155"
+    ],
+    "foiaDocumentId": null,
+    "notes": [
+      "The incident record is dated April 5, 2010, when the release was found; the report says the release began April 2, 2010."
+    ]
+  },
+  {
+    "id": "fir-111",
+    "operator": "Whitecap Pipe Line Company",
+    "operatorId": "31563",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Other Outside Force Damage",
+    "state": "OCS",
+    "failureDate": "2010-03-25",
+    "postedDate": "2011-08-24",
+    "title": "Failure Investigation Report — Whitecap Pipe Line Company — 2010-03-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-whitecap-pipe-line-company-32510",
+    "reportPageTitle": "Failure Report- Whitecap Pipe Line Company 3/25/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Whitecap%20OCS%20HL%202010-03-25%20508.pdf",
+    "pdfFileName": "Whitecap OCS HL 2010-03-25 508.pdf",
+    "pdfSize": "1.01 MB",
+    "enforcementIds": [
+      "420105012W"
+    ],
+    "incidentIds": [
+      "HL-20100045"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-073",
+    "operator": "Magellan Ammonia Pipeline",
+    "operatorId": "12105",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure - Pipe",
+    "state": "NE",
+    "failureDate": "2010-07-23",
+    "postedDate": "2011-08-10",
+    "title": "Failure Investigation Report — Magellan Ammonia Pipeline — 2010-07-23",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-magellan-ammonia-pipeline-72310",
+    "reportPageTitle": "Failure Report- Magellan Ammonia Pipeline 7/23/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Magellan%20Ammonia%20HL%20NE%202010-07-23%20508.pdf",
+    "pdfFileName": "Magellan Ammonia HL NE 2010-07-23 508.pdf",
+    "pdfSize": "763.53 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100179"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-081",
+    "operator": "Mid-Valley Pipeline Co",
+    "operatorId": "12470",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion Internal",
+    "state": "TX",
+    "failureDate": "2010-03-01",
+    "postedDate": "2011-08-10",
+    "title": "Failure Investigation Report — Mid-Valley Pipeline Co — 2010-03-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-mid-valley-pipeline-co-3110",
+    "reportPageTitle": "Failure Report- Mid-Valley Pipeline Co 3/1/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Mid-Valley%20Pipeline%20HL%20TX%202010-03-01%20508.pdf",
+    "pdfFileName": "Mid-Valley Pipeline HL TX 2010-03-01 508.pdf",
+    "pdfSize": "1.47 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100014"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-090",
+    "operator": "Southern Natural Gas",
+    "operatorId": "18516",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "MS",
+    "failureDate": "2010-01-06",
+    "postedDate": "2011-08-10",
+    "title": "Failure Investigation Report — Southern Natural Gas — 2010-01-06",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-southern-natural-gas-1610",
+    "reportPageTitle": "Failure Report- Southern Natural Gas 1/6/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/SNG%20GT%20MS%202010-01-06%20508.pdf",
+    "pdfFileName": "SNG GT MS 2010-01-06 508.pdf",
+    "pdfSize": "1.28 MB",
+    "enforcementIds": [
+      "220101002H"
+    ],
+    "incidentIds": [
+      "GT-20100002"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-026",
+    "operator": "Chevron Pipe Line Company",
+    "operatorId": "2731",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Incorrect Operation",
+    "state": "UT",
+    "failureDate": "2010-12-01",
+    "postedDate": "2011-07-07",
+    "title": "Failure Investigation Report — Chevron Pipe Line Company — 2010-12-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-chevron-pipe-line-company-12110",
+    "reportPageTitle": "Failure Report-Chevron Pipe Line Company 12/1/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Chevron%20HL%20UT%202010-12-01.pdf",
+    "pdfFileName": "Chevron HL UT 2010-12-01.pdf",
+    "pdfSize": "587.49 KB",
+    "enforcementIds": [
+      "520105032H"
+    ],
+    "incidentIds": [
+      "HL-20100317"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-025",
+    "operator": "Chevron Pipe Line Company",
+    "operatorId": "2731",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Outside Force Damage",
+    "state": "UT",
+    "failureDate": "2010-06-11",
+    "postedDate": "2011-06-09",
+    "title": "Failure Investigation Report — Chevron Pipe Line Company — 2010-06-11",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-chevron-pipe-line-company-61110",
+    "reportPageTitle": "Failure Report-Chevron Pipe Line Company 6/11/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Chevron%20HL%20UT%202010-06-11%20508.pdf",
+    "pdfFileName": "Chevron HL UT 2010-06-11 508.pdf",
+    "pdfSize": "1.16 MB",
+    "enforcementIds": [
+      "520105028"
+    ],
+    "incidentIds": [
+      "HL-20100146"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-096",
+    "operator": "Sunoco Inc R&M",
+    "operatorId": "18779",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Equipment Failure",
+    "state": "PA",
+    "failureDate": "2010-03-25",
+    "postedDate": "2011-06-09",
+    "title": "Failure Investigation Report — Sunoco Inc R&M — 2010-03-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-sunoco-inc-rm-32510",
+    "reportPageTitle": "Failure Report- Sunoco Inc R&M 3/25/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Sunoco%20RM%20HL%20PA%202010-03-25.pdf",
+    "pdfFileName": "Sunoco RM HL PA 2010-03-25.pdf",
+    "pdfSize": "697.18 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100054"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-044",
+    "operator": "El Paso Natural Gas Company",
+    "operatorId": "4280",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure Pipe",
+    "state": "AZ",
+    "failureDate": "2010-03-01",
+    "postedDate": "2011-06-09",
+    "title": "Failure Investigation Report — El Paso Natural Gas Company — 2010-03-01",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-el-paso-natural-gas-3110",
+    "reportPageTitle": "Failure Report-El Paso Natural Gas 3/1/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/El%20Paso%20GT%20AZ%202010-03-01.pdf",
+    "pdfFileName": "El Paso GT AZ 2010-03-01.pdf",
+    "pdfSize": "235.17 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20100008"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-091",
+    "operator": "Southern Natural Gas",
+    "operatorId": "18516",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure Pipe",
+    "state": "AL",
+    "failureDate": "2009-12-31",
+    "postedDate": "2011-06-09",
+    "title": "Failure Investigation Report — Southern Natural Gas — 2009-12-31",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-southern-natural-gas-123109",
+    "reportPageTitle": "Failure Report- Southern Natural Gas 12/31/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Southern%20Natural%20GT%20AL%202009-12-31.pdf",
+    "pdfFileName": "Southern Natural GT AL 2009-12-31.pdf",
+    "pdfSize": "1.93 MB",
+    "enforcementIds": [
+      "220101001H"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-107",
+    "operator": "Texas Gas Transmission LLC",
+    "operatorId": "19270",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion Internal",
+    "state": "TX",
+    "failureDate": "2009-08-04",
+    "postedDate": "2011-06-09",
+    "title": "Failure Investigation Report — Texas Gas Transmission LLC — 2009-08-04",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-texas-gas-transmission-llc-8409",
+    "reportPageTitle": "Failure Report- Texas Gas Transmission LLC 8/4/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Texas%20Gas%20Transmission%20GT%20LA%202009-08-04.pdf",
+    "pdfFileName": "Texas Gas Transmission GT LA 2009-08-04.pdf",
+    "pdfSize": "675.97 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "The listing gives TX; the PDF filename gives LA. The PDF describes events on August 4, 2009 and November 4, 2009.",
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-112",
+    "operator": "Williams Gas Pipeline - Transco",
+    "operatorId": "19570",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "TX",
+    "failureDate": "2010-04-26",
+    "postedDate": "2011-04-20",
+    "title": "Failure Investigation Report — Williams Gas Pipeline - Transco — 2010-04-26",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-williams-gas-pipeline-transco-42610",
+    "reportPageTitle": "Failure Report- Williams Gas Pipeline Transco 4/26/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Transco%20GT%20TX%202010-04-26%20508_1.pdf",
+    "pdfFileName": "Transco GT TX 2010-04-26 508_1.pdf",
+    "pdfSize": "2.07 MB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "GT-20100023"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-088",
+    "operator": "SFPP LP",
+    "operatorId": "18092",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion Internal",
+    "state": "CA",
+    "failureDate": "2010-03-16",
+    "postedDate": "2011-04-20",
+    "title": "Failure Investigation Report — SFPP LP — 2010-03-16",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-sfpp-lp-31610",
+    "reportPageTitle": "Failure Report- SFPP LP 3/16/10",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/SFPP%20HL%20CA%202010-03-16.pdf",
+    "pdfFileName": "SFPP HL CA 2010-03-16.pdf",
+    "pdfSize": "688.41 KB",
+    "enforcementIds": [],
+    "incidentIds": [
+      "HL-20100042"
+    ],
+    "foiaDocumentId": null,
+    "notes": []
+  },
+  {
+    "id": "fir-092",
+    "operator": "Southern Natural Gas",
+    "operatorId": "18516",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure - Weld",
+    "state": "AL",
+    "failureDate": "2007-01-23",
+    "postedDate": "2011-04-07",
+    "title": "Failure Investigation Report — Southern Natural Gas — 2007-01-23",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-southern-natural-gas-12307",
+    "reportPageTitle": "Failure Report- Southern Natural Gas 1/23/07",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Southern%20Natural%20Gas%20GT%20AL%202007-01-23%20508.pdf",
+    "pdfFileName": "Southern Natural Gas GT AL 2007-01-23 508.pdf",
+    "pdfSize": "972.4 KB",
+    "enforcementIds": [
+      "220071004H"
+    ],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-012",
+    "operator": "Buckeye Partners LP",
+    "operatorId": "1845",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion External",
+    "state": "PA",
+    "failureDate": "2009-12-29",
+    "postedDate": "2011-04-04",
+    "title": "Failure Investigation Report — Buckeye Partners LP — 2009-12-29",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-buckeye-partners-lp-4411",
+    "reportPageTitle": "Failure Report-Buckeye Partners LP 4/4/11",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Buckeye%20HL%20PA%202009-12-29.pdf",
+    "pdfFileName": "Buckeye HL PA 2009-12-29.pdf",
+    "pdfSize": "988.67 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-083",
+    "operator": "National Fuel Gas",
+    "operatorId": "13063",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "NY",
+    "failureDate": "2009-12-21",
+    "postedDate": "2011-03-22",
+    "title": "Failure Investigation Report — National Fuel Gas — 2009-12-21",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-national-fuel-gas-122109",
+    "reportPageTitle": "Failure Report- National Fuel Gas 12/21/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/National%20Fuel%20Gas%20GT%20NY%20508%202009-12-21.pdf",
+    "pdfFileName": "National Fuel Gas GT NY 508 2009-12-21.pdf",
+    "pdfSize": "588.88 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-029",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment Failure",
+    "state": "WV",
+    "failureDate": "2009-05-07",
+    "postedDate": "2011-03-22",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2009-05-07",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-5709",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 5/7/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT%20GT%20WV%20508%202009-05-07_0.pdf",
+    "pdfFileName": "CGT GT WV 508 2009-05-07_0.pdf",
+    "pdfSize": "621.84 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-032",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment Failure",
+    "state": "WV",
+    "failureDate": "2009-04-19",
+    "postedDate": "2011-03-22",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2009-04-19",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-41909",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 4/19/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT%20GT%20WV%20508%202009-04-19.pdf",
+    "pdfFileName": "CGT GT WV 508 2009-04-19.pdf",
+    "pdfSize": "230.81 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-027",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Equipment Failure",
+    "state": "WV",
+    "failureDate": "2009-04-04",
+    "postedDate": "2011-03-22",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2009-04-04",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-4409",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 4/4/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT%20GT%20WV%20508%202009-04-04.pdf",
+    "pdfFileName": "CGT GT WV 508 2009-04-04.pdf",
+    "pdfSize": "1.03 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-030",
+    "operator": "Columbia Gas Transmission",
+    "operatorId": "2616",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Material Failure - Cracking",
+    "state": "PA",
+    "failureDate": "2008-11-05",
+    "postedDate": "2011-03-22",
+    "title": "Failure Investigation Report — Columbia Gas Transmission — 2008-11-05",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-columbia-gas-transmission-11508",
+    "reportPageTitle": "Failure Report- Columbia Gas Transmission 11/5/08",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/CGT%20GT%20PA%20508%202008-11-5_0.pdf",
+    "pdfFileName": "CGT GT PA 508 2008-11-5_0.pdf",
+    "pdfSize": "1.96 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-067",
+    "operator": "Hampshire Gas",
+    "operatorId": "7050",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Other - Miscellaneous",
+    "state": "WV",
+    "failureDate": "2009-03-24",
+    "postedDate": "2011-03-09",
+    "title": "Failure Investigation Report — Hampshire Gas — 2009-03-24",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-hampshire-gas-32409",
+    "reportPageTitle": "Failure Report- Hampshire Gas 3/24/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Hampshire_Gas%20GT%20WV%20508%202009-03-24.pdf",
+    "pdfFileName": "Hampshire_Gas GT WV 508 2009-03-24.pdf",
+    "pdfSize": "878.54 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-055",
+    "operator": "Enterprise Operating Products",
+    "operatorId": "31618",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure - Fitting",
+    "state": "TX",
+    "failureDate": "2009-12-23",
+    "postedDate": "2010-12-17",
+    "title": "Failure Investigation Report — Enterprise Operating Products — 2009-12-23",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enterprise-operating-products-122309",
+    "reportPageTitle": "Failure Report- Enterprise Operating Products 12/23/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enterprise%20HL%20TX%202009-12-23.pdf",
+    "pdfFileName": "Enterprise HL TX 2009-12-23.pdf",
+    "pdfSize": "2.94 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-041",
+    "operator": "Dominion Transmission Inc",
+    "operatorId": "2714",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Excavation Damage 2nd Party",
+    "state": "WV",
+    "failureDate": "2008-10-23",
+    "postedDate": "2010-11-29",
+    "title": "Failure Investigation Report — Dominion Transmission Inc — 2008-10-23",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-dominion-transmission-inc-102308",
+    "reportPageTitle": "Failure Report- Dominion Transmission Inc 10/23/08",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Dominion_GT%20WV_%202008-10-23%20508.pdf",
+    "pdfFileName": "Dominion_GT WV_ 2008-10-23 508.pdf",
+    "pdfSize": "5.76 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-080",
+    "operator": "Mid-Valley Pipeline Co",
+    "operatorId": "12470",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure",
+    "state": "OH",
+    "failureDate": "2009-02-18",
+    "postedDate": "2010-11-17",
+    "title": "Failure Investigation Report — Mid-Valley Pipeline Co — 2009-02-18",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-mid-valley-pipeline-co-21809",
+    "reportPageTitle": "Failure Report- Mid-Valley Pipeline Co 2/18/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Mid_Valley_HL_OH_2009-02-18_508.pdf",
+    "pdfFileName": "Mid_Valley_HL_OH_2009-02-18_508.pdf",
+    "pdfSize": "2.45 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-045",
+    "operator": "Enbridge Energy LP",
+    "operatorId": "11169",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Weld Failure",
+    "state": "MN",
+    "failureDate": "2007-11-13",
+    "postedDate": "2010-11-17",
+    "title": "Failure Investigation Report — Enbridge Energy LP — 2007-11-13",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-energy-lp-111307",
+    "reportPageTitle": "Failure Report-Enbridge Energy LP 11/13/07",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enbridge_HL_MN_2007-11-13_508.pdf",
+    "pdfFileName": "Enbridge_HL_MN_2007-11-13_508.pdf",
+    "pdfSize": "321.61 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-062",
+    "operator": "Explorer Pipeline Co",
+    "operatorId": "4805",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Corrosion External",
+    "state": "OK",
+    "failureDate": "2009-08-17",
+    "postedDate": "2010-11-10",
+    "title": "Failure Investigation Report — Explorer Pipeline Co — 2009-08-17",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-explorer-pipeline-co-81709",
+    "reportPageTitle": "Failure Report- Explorer Pipeline Co 8/17/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Explorer_HL_OK_2009-08-17_508.pdf",
+    "pdfFileName": "Explorer_HL_OK_2009-08-17_508.pdf",
+    "pdfSize": "422.52 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010.",
+      "The PDF mentions earlier case 420075021H, opened July 19, 2007, before this failure; it is not linked here."
+    ]
+  },
+  {
+    "id": "fir-086",
+    "operator": "Panhandle Eastern Pipeline Co",
+    "operatorId": "15105",
+    "systemType": "Gas Transmission",
+    "apparentCause": "Corrosion External",
+    "state": "MO",
+    "failureDate": "2008-08-25",
+    "postedDate": "2010-10-25",
+    "title": "Failure Investigation Report — Panhandle Eastern Pipeline Co — 2008-08-25",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-panhandle-eastern-pipeline-co-82508",
+    "reportPageTitle": "Failure Report- Panhandle Eastern Pipeline Co 8/25/08",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Panhandle_Eastern_GT_MO_508_2008-08-25.pdf",
+    "pdfFileName": "Panhandle_Eastern_GT_MO_508_2008-08-25.pdf",
+    "pdfSize": "2.92 MB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-046",
+    "operator": "Enbridge Energy LP",
+    "operatorId": "11169",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Material Failure",
+    "state": "MN",
+    "failureDate": "2009-06-09",
+    "postedDate": "2010-10-17",
+    "title": "Failure Investigation Report — Enbridge Energy LP — 2009-06-09",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-energy-lp-6909",
+    "reportPageTitle": "Failure Report- Enbridge Energy LP 6/9/09",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enbridge_HL_MN_2009-06-09_508.pdf",
+    "pdfFileName": "Enbridge_HL_MN_2009-06-09_508.pdf",
+    "pdfSize": "321.22 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  },
+  {
+    "id": "fir-048",
+    "operator": "Enbridge Energy LP",
+    "operatorId": "11169",
+    "systemType": "Hazardous Liquid",
+    "apparentCause": "Natural Force",
+    "state": "MN",
+    "failureDate": "2004-02-19",
+    "postedDate": "2010-10-17",
+    "title": "Failure Investigation Report — Enbridge Energy LP — 2004-02-19",
+    "reportPageUrl": "https://www.phmsa.dot.gov/safety-reports/failure-report-enbridge-energy-lp-21904",
+    "reportPageTitle": "Failure Report-Enbridge Energy LP 2/19/04",
+    "pdfUrl": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/Enbridge_HL_MN_2004-02-19_508.pdf",
+    "pdfFileName": "Enbridge_HL_MN_2004-02-19_508.pdf",
+    "pdfSize": "289.56 KB",
+    "enforcementIds": [],
+    "incidentIds": [],
+    "foiaDocumentId": null,
+    "notes": [
+      "Failure predates the PHMSA Watch incident archive, which begins in 2010."
+    ]
+  }
+]

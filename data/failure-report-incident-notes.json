@@ -1,0 +1,135 @@
+[
+  {
+    "caseId": "120081008W",
+    "listedIncidentId": "HL-20080147",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20080147, described on PHMSA's case page as an April 1, 2008 hazardous-liquid incident in Rogers County, Oklahoma. The warning letter concerns a November 13, 2008 gas transmission incident near Cove Point, Maryland, reported under NRC Report 889931."
+  },
+  {
+    "caseId": "120105001",
+    "listedIncidentId": "HL-20060315",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20060315, described on PHMSA's case page as an October 10, 2006 incident in Haralson County, Georgia. The notice of probable violation concerns an October 17, 2006 tank overflow in Chesapeake, Virginia, reported under NRC Report 815028."
+  },
+  {
+    "caseId": "120105002M",
+    "listedIncidentId": "HL-20060315",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20060315, described on PHMSA's case page as an October 10, 2006 incident in Haralson County, Georgia. The notice of amendment concerns the October 17, 2006 tank overflow in Chesapeake, Virginia."
+  },
+  {
+    "caseId": "220030001",
+    "listedIncidentId": "GD-20020131",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident GD-20020131, described on PHMSA's case page as a December 10, 2002 incident in Carroll County, Georgia. The final order concerns a November 29, 2002 gas incident in Brunswick, Georgia, that cut service to St. Simons and Sea Island."
+  },
+  {
+    "caseId": "320035019H",
+    "listedIncidentId": "HL-20030449",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20030449, described on PHMSA's case page as a July 25, 2003 incident in Hardin County, Texas, after this order was issued. The corrective action order concerns a July 10, 2003 failure near Lemont, Illinois."
+  },
+  {
+    "caseId": "320115006H",
+    "listedIncidentId": "HL-20110171",
+    "kind": "omitted",
+    "verifiedIncidentIds": ["HL-20110208"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20110171, the May 7, 2011 leak in North Dakota. The corrective action order also covers the May 29, 2011 failure in Bendena, Kansas, reported under NRC Report 977695."
+  },
+  {
+    "caseId": "320115010H",
+    "listedIncidentId": "HL-20110197",
+    "kind": "mismatch",
+    "verifiedIncidentIds": ["HL-20110335"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20110197, Magellan's June 1, 2011 valve leak in Onawa, Iowa. The corrective action order responds to the August 13, 2011 Enterprise pipeline failure near Onawa, reported under NRC Report 985803."
+  },
+  {
+    "caseId": "320125018",
+    "listedIncidentId": "HL-20090071",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20090071, described on PHMSA's case page as a February 27, 2009 incident in Marshall County, Minnesota. The notice of probable violation concerns a May 21, 2009 crude oil release in Superior, Wisconsin, reported under NRC Report 906291."
+  },
+  {
+    "caseId": "420091001",
+    "listedIncidentId": "GT-20080021",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident GT-20080021, described on PHMSA's case page as a January 30, 2008 incident in Mississippi County, Arkansas. The notice of probable violation concerns the Mountainburg, Arkansas incident and identifies report number 20080008."
+  },
+  {
+    "caseId": "420105017H",
+    "listedIncidentId": "HL-20100274",
+    "kind": "mismatch",
+    "verifiedIncidentIds": ["HL-20100287"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20100274, a November 9, 2010 facility leak in Carson, California. The November 23, 2010 Corrective Action Order describes the November 16, 2010 Vinton, Louisiana release reported under NRC Report 960033."
+  },
+  {
+    "caseId": "420115012",
+    "listedIncidentId": "HL-20110206",
+    "kind": "omitted",
+    "verifiedIncidentIds": ["HL-20100103", "HL-20100278"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20110206, the February 21, 2011 Cushing, Oklahoma incident. The notice also cites accidents in Texas City on May 16, 2010 and in Chico, Texas on November 6, 2010."
+  },
+  {
+    "caseId": "420121005",
+    "listedIncidentId": "GT-20100058",
+    "kind": "omitted",
+    "verifiedIncidentIds": ["GT-20110002"],
+    "note": "PHMSA's structured enforcement data lists incident GT-20100058, the July 26, 2010 Louisiana leak reported under NRC Report 948908. That listed incident is cited in item 1 of the April 25, 2012 Notice of Probable Violation. Item 2 of the same notice cites the December 8, 2010 East Bernard, Texas failure repair reported under NRC Report 961743."
+  },
+  {
+    "caseId": "420125035M",
+    "listedIncidentId": "HL-20110421",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20110421, an October 15, 2011 thermal relief valve failure in Goldsmith, Texas. The notice concerns an October 11, 2011 Basin Pipeline leak in Hermleigh, Texas. No incident report for the Hermleigh leak was found in PHMSA Watch."
+  },
+  {
+    "caseId": "420175011",
+    "listedIncidentId": "HL-20160269",
+    "kind": "mismatch",
+    "verifiedIncidentIds": ["HL-20170302"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20160269, an August 5, 2016 thermal relief valve leak in Corsicana, Texas. The notice of probable violation concerns the August 12, 2016 Nederland, Texas terminal accident."
+  },
+  {
+    "caseId": "420185021S",
+    "listedIncidentId": "HL-20160269",
+    "kind": "mismatch",
+    "verifiedIncidentIds": ["HL-20170302"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20160269, an August 5, 2016 thermal relief valve leak in Corsicana, Texas. The safety order concerns Sunoco's Nederland terminal following the August 12, 2016 accident."
+  },
+  {
+    "caseId": "42026010CAO",
+    "listedIncidentId": "HL-20260227",
+    "kind": "omitted",
+    "verifiedIncidentIds": ["HL-20260213", "HL-20260229"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20260227, the August 25, 2026 Odessa, Texas failure. The corrective action order also covers Odessa failures on August 13, 2026 and August 27, 2026."
+  },
+  {
+    "caseId": "42026027NOPV",
+    "listedIncidentId": "HL-20240159",
+    "kind": "omitted",
+    "verifiedIncidentIds": ["HL-20230037"],
+    "note": "PHMSA's structured enforcement data lists incident HL-20240159, associated with NRC Report 1400727. The notice also covers a second Texas accident reported under NRC Report 1358064."
+  },
+  {
+    "caseId": "520055020H",
+    "listedIncidentId": "HL-20050163",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident HL-20050163, described on PHMSA's case page as a May 2, 2005 incident in Los Angeles County, California. The corrective action order concerns an April 2005 release near Truckee in Placer County, California."
+  },
+  {
+    "caseId": "520070014W",
+    "listedIncidentId": "GT-20050078",
+    "kind": "mismatch",
+    "verifiedIncidentIds": [],
+    "note": "PHMSA's structured enforcement data lists incident GT-20050078, described on PHMSA's case page as a June 28, 2005 incident in Los Angeles County, California. The warning letter concerns excavation damage on February 14, 2007 in Inglewood, California."
+  }
+]
