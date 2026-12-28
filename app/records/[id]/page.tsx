@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { FailureReportList } from "@/components/failure-report-list";
 import { FoiaReadingRoom } from "@/components/foia-reading-room";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { EnforcementPdfLink } from "@/components/pdf-link";
@@ -20,6 +21,8 @@ import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref, operatorHref } from "@/lib/records";
+import { failureReports } from "@/lib/failure-report-catalog";
+import { failureReportsForRecord } from "@/lib/failure-reports";
 import { foiaForRecord } from "@/lib/foia-read";
 import { isStableRecordId } from "@/lib/public-cache";
 import { redactNarrative } from "@/lib/redact";
@@ -77,6 +80,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   const company = await companyForOpid(record.opid);
   const doj = record.record_type === "enforcement" ? await dojForCpf(record.case_or_report_id) : null;
   const foia = await foiaForRecord(record.record_type === "enforcement" ? "case" : "incident", record.case_or_report_id);
+  const matchedFailureReports = failureReportsForRecord(
+    failureReports,
+    record.case_or_report_id,
+    foia.map((document) => document.id),
+  );
   const penalty = civilPenaltyView(
     record,
     doj ? { civil_penalty: doj.civil_penalty, case_numbers: doj.case_numbers, cpfs: doj.cpfs } : null,
@@ -195,6 +203,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         ) : null}
 
         {documents ? <DocumentList documents={documents.documents} casePageUrl={documents.casePageUrl} /> : null}
+        <FailureReportList reports={matchedFailureReports} />
         <FoiaReadingRoom documents={foia} />
 
         {record.record_type === "incident" ? <IncidentNarrative narrative={record.narrative} /> : null}

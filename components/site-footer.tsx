@@ -13,6 +13,8 @@ export function SiteFooter() {
           {" · "}
           <Link href="/foia">FOIA reading room</Link>
           {" · "}
+          <Link href="/failure-reports">Failure investigation reports</Link>
+          {" · "}
           <Link href="/advisory-bulletins">Advisory bulletins</Link>
           {" · "}
           <Link href="/interpretations">Letters of interpretation</Link>
