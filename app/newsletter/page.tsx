@@ -28,7 +28,7 @@ export default function NewsletterPage() {
           <li>Test and disposable addresses are refused.</li>
           <li>The list is stored here and, when configured, added to the Resend audience segment.</li>
         </ul>
-        <div className="panel" style={{ marginTop: "1.2rem" }}>
+        <div className="panel newsletter-page-form" style={{ marginTop: "1.2rem" }}>
           <NewsletterForm />
         </div>
       </div>

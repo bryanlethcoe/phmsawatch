@@ -1688,3 +1688,78 @@ a.bulletin-badge:hover {
   color: var(--color-ink);
   padding: 0 0.08rem;
 }
+
+.timed-signup {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  width: min(24.5rem, calc(100vw - 2rem));
+}
+
+.timed-signup-card {
+  position: relative;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: 0 10px 28px rgba(26, 23, 20, 0.12);
+  padding: 1rem 1rem 0.9rem;
+}
+
+.timed-signup-close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.timed-signup-title {
+  margin: 0.15rem 1.8rem 0 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.timed-signup-copy {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.timed-signup-decline {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.timed-signup .search-primary {
+  grid-template-columns: 1fr;
+}
+
+.timed-signup .search-primary .button {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .timed-signup {
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    width: auto;
+  }
+}
