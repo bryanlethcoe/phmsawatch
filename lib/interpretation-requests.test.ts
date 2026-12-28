@@ -115,6 +115,53 @@ test("the letter page shows the request section and keeps PHMSA links external",
   }
 });
 
+test("extracted requester letters redact remaining personal names and keep PHMSA staff names", () => {
+  const known: Array<[string, string[]]> = [
+    ["pi-17-0004", ["RICHARD S. NOVAK", "Richard S. Novak"]],
+    ["pi-20-0014-0", ["Matthew Williamson", "William Johns"]],
+    ["pi-22-0006", ["Juan Carlos Rivadeneira", "JUAN CARLOS RIVADENEIRA"]],
+    ["pi-22-0004", ["Andrea I. Sarmentero Garzón", "Sarmentero"]],
+    ["pi-20-0002", ["Philip L. Bartlett", "Harry Lanphear", "Randall D. Davis"]],
+    ["pi-24-0002", ["SCOTT T. RUPP", "Scott T. Rupp", "MAIDA J. COLEMAN"]],
+    ["pi-23-0008", ["John F. Coleman, Jr.", "John F. Coleman"]],
+    ["pi-21-0007", ["Vidushi Raina"]],
+    ["pi-81-0105", ["HASKELL D. WEISS", "Haskell D. Weiss"]],
+  ];
+  for (const [slug, names] of known) {
+    const text = interpretationRequestBySlug(slug)?.text ?? "";
+    assert.ok(text, slug);
+    for (const name of names) assert.equal(text.includes(name), false, `${slug} still has ${name}`);
+    assert.match(text, /\[name redacted\]/);
+  }
+  const staff = [
+    interpretationRequestBySlug("pi-12-0005")?.text ?? "",
+    interpretationRequestBySlug("pi-21-0007")?.text ?? "",
+    interpretationRequestBySlug("pi-23-0017")?.text ?? "",
+    interpretationRequestBySlug("pi-25-0013")?.text ?? "",
+    interpretationRequestBySlug("pi-23-0002")?.text ?? "",
+    interpretationRequestBySlug("pi-23-0011")?.text ?? "",
+    interpretationRequestBySlug("pi-22-0007")?.text ?? "",
+  ].join("\n");
+  assert.match(staff, /John Gale/);
+  assert.match(staff, /Alan K\. Mayberry/);
+  assert.match(staff, /Benjamin Fred/);
+  assert.match(staff, /Angela Pickett/);
+  assert.match(staff, /Cameron Satterthwaite/);
+  assert.match(staff, /Sayler Palabrica/);
+  assert.match(staff, /Lane Miller/);
+  assert.match(staff, /Director McDaniel/);
+  assert.match(interpretationRequestBySlug("pi-12-0005")?.text ?? "", /1200 New Jersey Avenue, SE/);
+  assert.equal((interpretationRequestBySlug("pi-12-0005")?.text ?? "").includes("[address redacted], SE"), false);
+  assert.match(interpretationRequestBySlug("pi-25-0001")?.text ?? "", /1200 New Jersey Avenue, SE/);
+  assert.equal((interpretationRequestBySlug("pi-25-0001")?.text ?? "").includes("[address redacted], SE"), false);
+  const letters = JSON.parse(readFileSync("data/pipeline-interpretations.json", "utf8")) as Array<{
+    ref_id: string;
+    response_text: string;
+  }>;
+  const flange = letters.find((item) => item.ref_id === "PI-81-0105");
+  assert.equal((flange?.response_text ?? "").includes("HASKELL D. WEISS"), false);
+});
+
 test("a request record cannot carry letter text unless it was extracted", () => {
   assert.throws(
     () =>
