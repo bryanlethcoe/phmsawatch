@@ -246,6 +246,7 @@ test("the index, record pages, and source note ship the catalog without a databa
   assert.match(SOURCE, /href: "\/failure-reports"/);
   assert.match(SOURCE, /103 reports, failures from November 4, 2003/);
   assert.match(SOURCE, /not loaded from the database/);
+  assert.match(readFileSync("components/site-header.tsx", "utf8"), /href: "\/failure-reports", label: "Failure Reports"/);
   assert.match(FOOTER, /href="\/failure-reports"/);
   assert.match(SITEMAP, /\/failure-reports/);
   assert.equal(FAILURE_REPORTS_PATH, "/failure-reports");
