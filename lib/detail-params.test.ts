@@ -39,6 +39,9 @@ test("detail routes opt into weekly ISR and do not read searchParams", () => {
     "app/cfr/[section]/[[...variant]]/page.tsx",
     "app/operators/[opid]/[[...variant]]/page.tsx",
     "app/companies/[slug]/[[...variant]]/page.tsx",
+    "app/timelines/[id]/page.tsx",
+    "app/timelines/nrc/[seqnos]/page.tsx",
+    "app/timelines/operators/[opid]/page.tsx",
   ];
   for (const file of pages) {
     const source = readFileSync(file, "utf8");

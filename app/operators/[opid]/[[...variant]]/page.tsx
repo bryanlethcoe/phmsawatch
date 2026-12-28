@@ -19,6 +19,7 @@ import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE } from "@/lib/paging";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref } from "@/lib/records";
+import { operatorTimelineHref } from "@/lib/timelines";
 
 export const revalidate = 604800;
 export const dynamicParams = true;
@@ -102,6 +103,9 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
         <p className="note">
           {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
           {year ? ` in ${year}` : ""}.
+        </p>
+        <p className="note">
+          <Link href={operatorTimelineHref(operator.opid)}>Incident-to-enforcement timeline</Link>
         </p>
         <p className="note" style={{ marginTop: "0.45rem" }}>
           {operator.system_types.join(" · ") || "System not listed"}

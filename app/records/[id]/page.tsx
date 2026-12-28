@@ -21,6 +21,7 @@ import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
 import {
+  verifiedCasesForIncident,
   verifiedMissingLinksForCase,
   type VerifiedMissingIncidentLink,
 } from "@/lib/verified-missing-incident-links";
@@ -29,6 +30,7 @@ import { cfrHref, operatorHref } from "@/lib/records";
 import { failureReportIncidentNotes, failureReports } from "@/lib/failure-report-catalog";
 import { incidentNoteForCase, type FailureReportIncidentNote } from "@/lib/failure-report-incident-notes";
 import { failureReportsForRecord } from "@/lib/failure-reports";
+import { operatorTimelineHref, timelineHref } from "@/lib/timelines";
 import { foiaForRecord } from "@/lib/foia-read";
 import { isStableRecordId } from "@/lib/public-cache";
 import { redactNarrative } from "@/lib/redact";
@@ -240,6 +242,13 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <VerifiedIncidentLinks entry={verifiedLinks} incidents={verifiedIncidents} />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
+        <TimelineLink
+          record={record}
+          relatedReports={relatedReports}
+          relatedCases={relatedCases}
+          nrcNumbers={nrcNumbers}
+          verifiedIncidentIds={verifiedIncidentIds}
+        />
 
         <NewsletterPrompt context={record.record_type === "incident" ? "incident" : "enforcement"} />
 
@@ -515,6 +524,41 @@ function RelatedCases({ cases }: { cases: PhmsaRecord[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+function TimelineLink({
+  record,
+  relatedReports,
+  relatedCases,
+  nrcNumbers,
+  verifiedIncidentIds,
+}: {
+  record: PhmsaRecord;
+  relatedReports: RelatedIncidentReport[];
+  relatedCases: PhmsaRecord[];
+  nrcNumbers: string[];
+  verifiedIncidentIds: string[];
+}) {
+  const href =
+    record.record_type === "incident"
+      ? timelineHref(record.case_or_report_id)
+      : relatedReports[0]
+        ? timelineHref(relatedReports[0].report_id)
+        : verifiedIncidentIds[0]
+          ? timelineHref(verifiedIncidentIds[0])
+          : timelineHref(record.case_or_report_id);
+  const show =
+    record.record_type === "incident"
+      ? nrcNumbers.length > 0 || relatedCases.length > 0 || verifiedCasesForIncident(record.case_or_report_id).length > 0
+      : relatedReports.length > 0 || verifiedIncidentIds.length > 0;
+  if (!show) return null;
+  return (
+    <p className="note" style={{ marginTop: "0.8rem" }}>
+      <Link href={href}>Incident-to-enforcement timeline</Link>
+      {" · "}
+      <Link href={operatorTimelineHref(record.opid)}>Operator timeline</Link>
+    </p>
   );
 }
 
