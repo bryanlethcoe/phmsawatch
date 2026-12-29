@@ -1,0 +1,1444 @@
+{
+  "title": "Dr. Bill Corcoran — Verbatim Quotes & Safety Moments Compendium",
+  "author": "Dr. William R. (Bill) Corcoran",
+  "collection": "Firebird Forum",
+  "updated": "2026-12-25",
+  "info": "A standalone, Safety-Moments-ready quote bank drawn from Dr. William R. (\"Bill\") Corcoran's *Firebird Forum*, *The Phoenix Handbook*, the *Rootician's Dictionary*, and his papers and presentations.",
+  "scope": "**180 quotes in Bill's own words**, grouped by theme, plus **28 notable quotes Bill cited from others** in a separate section at the bottom. Every quote is verbatim from the source text (only line breaks, footnote markers, and PDF spacing artifacts were cleaned up).",
+  "tipTitle": "How attribution was checked",
+  "tipBody": "Bill often printed a \"Quotation of the Month\" written by someone else. Lines that the source credits to another person, to \"Anonymous,\" to \"Unknown,\" or to an old saying are **not** listed as Bill's; they are in Notable Quotes Bill Cited from Others with the credit the source gives. Where Bill signed a line but added \"and others?\" or \"and possibly others?\", that caveat is kept.",
+  "citedIntro": "These lines appear in Bill's publications, but the source credits them to someone else or to an unnamed source. **Do not attribute them to Bill Corcoran.** The credit shown is the one printed in Bill's source.",
+  "topPicks": [
+    {
+      "num": 1,
+      "role": "Opener",
+      "quote": "“The real standard is what is tolerated.”",
+      "source": "FF V15N02 - Problem Manifestation"
+    },
+    {
+      "num": 2,
+      "role": "Opener",
+      "quote": "“An organization’s de facto standard is the worst it just put up with.”",
+      "source": "TFF V20N02-Character An Inescapable 2017.02.01"
+    },
+    {
+      "num": 3,
+      "role": "Opener",
+      "quote": "“Surgery before diagnosis is malpractice.”",
+      "source": "FF V10N02 - Effective Corrective Actions"
+    },
+    {
+      "num": 4,
+      "role": "Opener",
+      "quote": "“It's often not the bad apples, but rather a dysfunctional orchard.”",
+      "source": "FF V20N12 - Blame-An Inescapable"
+    },
+    {
+      "num": 5,
+      "role": "Opener",
+      "quote": "“Every event is a precursor to its own repetition.”",
+      "source": "FF V12N03 - RCA Conceptual Map-Significance"
+    },
+    {
+      "num": 6,
+      "role": "Opener",
+      "quote": "“Cockroaches never travel alone. If you see one on the kitchen floor there are thirty under the fridge.”",
+      "source": "FF V10N02 - Effective Corrective Actions"
+    },
+    {
+      "num": 7,
+      "role": "Opener",
+      "quote": "“The first law of highway safety engineering is to never remove a guard rail that has dents in it.”",
+      "source": "TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02"
+    },
+    {
+      "num": 8,
+      "role": "Opener",
+      "quote": "“An investigation is like kitty litter; the ugly lumps are under the surface.”",
+      "source": "TFF V20N01-Unsafe conditions..., An Inescapable 2017.01.02"
+    },
+    {
+      "num": 9,
+      "role": "Closer",
+      "quote": "“Culture is like a spring-return switch. When the pressure is removed it goes back to the way it was.”",
+      "source": "Corcoran quotes"
+    },
+    {
+      "num": 10,
+      "role": "Closer",
+      "quote": "“A lesson has not been learned until behavior has been changed.”",
+      "source": "FF V16N06 - The Phoenix Approach"
+    },
+    {
+      "num": 11,
+      "role": "Closer",
+      "quote": "“A problem is a terrible thing to waste.”",
+      "source": "FF V15N02 - Problem Manifestation"
+    },
+    {
+      "num": 12,
+      "role": "Closer",
+      "quote": "“Attend to the culture or be meat for the vulture.”",
+      "source": "FF V19N04 - Inescapables 4.0"
+    },
+    {
+      "num": 13,
+      "role": "Closer",
+      "quote": "“Corrective actions are specified in blood.”",
+      "source": "TFF V20N01-Unsafe conditions..., An Inescapable 2017.01.02"
+    },
+    {
+      "num": 14,
+      "role": "Closer",
+      "quote": "“If you want safety, peace, or justice, then work for competency, integrity, and transparency.”",
+      "source": "FF V14N06 - A Foundation for RCA"
+    },
+    {
+      "num": 15,
+      "role": "Closer",
+      "quote": "“One smidgin of falsehood, fallacy, or overstatement from a whistleblower cancels a truckload of truth, logic, and accuracy.”",
+      "source": "Quotes for Whistleblowers Whistleblower Support Blog"
+    }
+  ],
+  "themes": [
+    {
+      "id": "leadership-and-management-accountability",
+      "title": "Leadership & Management Accountability",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“In any managed organization, things are the way they are because management wanted them to be that way, tolerated them to be that way, or did not know that they were that way.”",
+          "attribution": "— The Phoenix Handbook",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener for any event where the conditions were known, tolerated, or ignored by management."
+        },
+        {
+          "quote": "“Rational managers often do what they think they will be rewarded for.”",
+          "attribution": "— FF V17N11 - From Consequences to Culture",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when incentives quietly rewarded production, speed, or silence over safety."
+        },
+        {
+          "quote": "“Where management is weak a strong Corrective Action Program is needed, but weak managers will not support a strong Corrective Action Program because they know it will manifest their weaknesses.”",
+          "attribution": "— FF V13N09 - RCAR Acceptance Criteria · Bill Corcoran, with credit to Mark Van Noy",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a corrective action program was weak because leaders feared what it would reveal."
+        },
+        {
+          "quote": "“The first leadership exhibition of dysfunctional safety culture will be taken as a signal that leadership is not serious about safety culture.”",
+          "attribution": "— FF V13N03 - Safety Culture-Back to the Basics",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when leaders' own behavior contradicted the safety message."
+        },
+        {
+          "quote": "“Everyone on the stagecoach is either a driver or a shotgun. No one is just along for the ride.”",
+          "attribution": "— FF V4N10 - Conservative Decision-Making",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pre-job brief cue: everyone on the crew is responsible for noticing and acting."
+        },
+        {
+          "quote": "“The essence of safety in high-hazard industries is positive control: what happens is what management intends to happen and that's all that happens.”",
+          "attribution": "— FF V13N08 - Self-assessment and Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Define positive control for high-hazard operations."
+        },
+        {
+          "quote": "“Those who go along to get along often do not live long.”",
+          "attribution": "— TFF V20N02-Character An Inescapable 2017.02.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for normalization of deviance and going along with unsafe practice."
+        },
+        {
+          "quote": "“Get good before you get cheap. The other way around is a formula for disaster.”",
+          "attribution": "— TFF V20N02-Character An Inescapable 2017.02.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when cost-cutting came before competence."
+        },
+        {
+          "quote": "“The sleaziest thing the staff sees the boss get away with is the new standard.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a leader's misconduct reset what the workforce considered acceptable."
+        },
+        {
+          "quote": "“A company will be known by the companies it keeps.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when weak contractors, suppliers, or partners were tolerated."
+        },
+        {
+          "quote": "“It is hard to dance with a skunk without picking up the smell.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when associating with a bad actor rubbed off on the organization."
+        },
+        {
+          "quote": "“An organization's culture is affected by the way problems are permitted to be left.”",
+          "attribution": "— Phoenix Handbook – Appendix L – Closeout",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when problems were left open and that became the culture."
+        },
+        {
+          "quote": "“Consequences are a function of culture.”",
+          "attribution": "— Corcoran - Safety Culture - Back to the Basics",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Bridge from culture discussion to the consequences that followed."
+        },
+        {
+          "quote": "“It is a short step from ‘can do’ to ‘wrong do.’”",
+          "attribution": "— TFF V20N02-Character An Inescapable 2017.02.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a can-do attitude overrode caution."
+        },
+        {
+          "quote": "“Given sufficient unevaluated personnel changes, the occurrence of disaster is not left to chance.”",
+          "attribution": "— FF V1N05 - Endorsement of dysfunctional Behavior",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when turnover or reassignments went unassessed before an event."
+        },
+        {
+          "quote": "“Success is the enemy.”",
+          "attribution": "— FF V15N08 - Phoenix Analysis of Tokaimura Accident",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a run of past success bred complacency, as at Tokaimura."
+        },
+        {
+          "quote": "“If you incentivize the letter A, you automatically disincentivized twenty-five other letters.”",
+          "attribution": "— FF V18N05 - Operational Excellence",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a narrow metric or quota distorted behavior."
+        }
+      ]
+    },
+    {
+      "id": "safety-culture-and-standards",
+      "title": "Safety Culture & Standards",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“The real standard is what is tolerated.”",
+          "attribution": "— FF V15N02 - Problem Manifestation",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Signature opener: the standard in practice is whatever gets tolerated."
+        },
+        {
+          "quote": "“An organization’s de facto standard is the worst it just put up with.”",
+          "attribution": "— TFF V20N02-Character An Inescapable 2017.02.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pair with “The real standard is what is tolerated.”"
+        },
+        {
+          "quote": "“Culture is like a spring-return switch. When the pressure is removed it goes back to the way it was.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a culture improvement faded once attention moved on."
+        },
+        {
+          "quote": "“In the absence of regular attention a managed culture reverts to a default culture.”",
+          "attribution": "— FF V17N04 - Leading a Culture of Safety",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when culture drifted back after a campaign ended."
+        },
+        {
+          "quote": "“Attend to the culture or be meat for the vulture.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Punchy closer on keeping culture under active management."
+        },
+        {
+          "quote": "“There is a Gresham’s Law of safety and quality culture. The bad drives out the good.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when bad habits spread and good practice eroded."
+        },
+        {
+          "quote": "“It is easier to take a person out of a culture than to take a culture out of a person.”",
+          "attribution": "— TFF V20N05-Culture as Insufficient Causation-An Inescapable 2017.05.14",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when transferring people did not change the culture they carried."
+        },
+        {
+          "quote": "“Moral pathogens propagate.”",
+          "attribution": "— FF V18N10 - Inescapables 2.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Short card for how bad cultural habits spread."
+        },
+        {
+          "quote": "“Tacit endorsement of dysfunctional behavior is powerful reinforcement.”",
+          "attribution": "— FF V18N06 - Endorsing Dysfunctional Behavior",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when supervisors saw a problem and said nothing."
+        },
+        {
+          "quote": "“The essence of teamwork is that teammates do not let teammates foul up or get hurt.”",
+          "attribution": "— FF V18N06 - Endorsing Dysfunctional Behavior",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for peer-checking and crew teamwork lessons."
+        },
+        {
+          "quote": "“Because of desensitization, if one waits long enough anything will pass the sniff test.”",
+          "attribution": "— The Rootician’s Dictionary (2014)",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for normalization of deviance over time."
+        },
+        {
+          "quote": "“A new broom sweeps clean, but an old broom sweeps under the rug.”",
+          "attribution": "— FF V18N03 - Non-transparency II",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when early enthusiasm for fixing problems gave way to covering them up."
+        },
+        {
+          "quote": "“Good safety culture: Always thank people for telling you bad news, even when they caused it.”",
+          "attribution": "— FF V11N08 - Rooticians Dictionary",
+          "cueLabel": "Safety Moment:",
+          "cueText": "to encourage reporting of bad news, even by those who caused it."
+        },
+        {
+          "quote": "“If you reward speed, what should you expect to see happen to questioning behaviors?”",
+          "attribution": "— FF V2N06 - Responses to HBT",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Discussion question on production pressure versus questioning attitude."
+        },
+        {
+          "quote": "“A fatal flaw is to tolerate a culture that discourages discussions of fatal flaws.”",
+          "attribution": "— Corcoran quotes · Bill Corcoran (and possibly others?)",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when raising concerns was discouraged."
+        }
+      ]
+    },
+    {
+      "id": "blame-and-just-culture",
+      "title": "Blame & Just Culture",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“It's often not the bad apples, but rather a dysfunctional orchard.”",
+          "attribution": "— FF V20N12 - Blame-An Inescapable",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener for events blamed on one individual."
+        },
+        {
+          "quote": "“When it is blamed on the victim nothing is fixed in the system.”",
+          "attribution": "— FF V20N12 - Blame-An Inescapable",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the investigation stopped at the person who was hurt or closest to the event."
+        },
+        {
+          "quote": "“Blame on the victims protects the flaws in the systems.”",
+          "attribution": "— FF V20N12 - Blame-An Inescapable",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pair with the previous line on victim blaming."
+        },
+        {
+          "quote": "“It is frequently more useful to know how the organization failed the individual than to know merely how the individual failed the organization.”",
+          "attribution": "— FF V3N04 - Personnel Error",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Reframe a personnel-error finding toward organizational causes."
+        },
+        {
+          "quote": "“Be tough on significance, but gentle on people.”",
+          "attribution": "— FF V3N09 - Safety Conscious Work Environment II",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer on taking significance seriously without punishing people."
+        },
+        {
+          "quote": "“It is not fair (and certainly not right) to stop at the “sharp end”, i.e., the front line worker, when front line worker behavior is almost always a result of what management insists on, encourages, reinforces, or tolerates.”",
+          "attribution": "— Phoenix Handbook – Chapter 2 – The Investigator's Frame of Reference",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the report stops at the front-line worker."
+        },
+        {
+          "quote": "“Holding” a person accountable does not always get them to act accountably.",
+          "attribution": "— Corcoran - Accountability 2",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when discipline was treated as the corrective action."
+        },
+        {
+          "quote": "“If you pay people not to find problems they will learn how to avoid even seeing the problems. One must be very careful about what behaviors one allows the system to incentivize.”",
+          "attribution": "— FF V13N06 - Major Problems",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when incentives punished finding problems."
+        },
+        {
+          "quote": "“This turns the root cause analysis into a prosecution tool rather than a search for truth.”",
+          "attribution": "— FF V13N03 - Safety Culture-Back to the Basics",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when punishment was decided before the investigation finished."
+        },
+        {
+          "quote": "“Bashing hindsight has a chilling effect on thoughtful inquiry.”",
+          "attribution": "— FF V21N04 - Missed Opportunities - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when hindsight was used to attack the people involved."
+        },
+        {
+          "quote": "“‘Uncle made me do it’ is a lame excuse.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when responsibility was pushed upward or sideways as an excuse."
+        },
+        {
+          "quote": "“It is safer to give a parking ticket to a bank robber than to engage in a shoot-out.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a response was disproportionate to the problem."
+        },
+        {
+          "quote": "“The human mind seems more inclined to act as its own defense attorney than it is to act as a disinterested scientist.”",
+          "attribution": "— FF V14N01 - Transparency",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for self-justification and confirmation bias in investigations."
+        },
+        {
+          "quote": "“Spontaneous human error occurs so infrequently that its reporting should elicit deep skepticism.”",
+          "attribution": "— FF V3N04 - Personnel Error",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a report concludes “human error” with no deeper cause."
+        },
+        {
+          "quote": "“Personnel error cannot be corrected, but its underlying causes may be corrected, if and only if, they are known.”",
+          "attribution": "— FF V3N04 - Personnel Error",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Follow-up to a personnel-error finding."
+        }
+      ]
+    },
+    {
+      "id": "whistleblowing-chilling-effects-and-speaking-up",
+      "title": "Whistleblowing, Chilling Effects & Speaking Up",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Leaders create a chilling effect by treating the devil’s advocates as if they are devils.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when dissenters were treated as the problem."
+        },
+        {
+          "quote": "“Chilling effects exist because management wants them to exist, management tolerates their existence, or management is oblivious of their existence.”",
+          "attribution": "— FF V21N06 - Chilling Effects - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Management-accountability line for chilling effects."
+        },
+        {
+          "quote": "“Any attempt to discourage or inhibit the discussion of valid quality concerns is intimidation.”",
+          "attribution": "— FF V12N12 - Foundations for Quality",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when raising quality concerns was discouraged."
+        },
+        {
+          "quote": "“One smidgin of falsehood, fallacy, or overstatement from a whistleblower cancels a truckload of truth, logic, and accuracy.”",
+          "attribution": "— Quotes for Whistleblowers Whistleblower Support Blog",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on credibility: one exaggeration can sink a valid concern."
+        },
+        {
+          "quote": "“Anger, sarcasm, cheap shots, and mean-spiritedness destroy credibility.”",
+          "attribution": "— Quotes for Whistleblowers Whistleblower Support Blog",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Advice for anyone raising a concern: tone affects credibility."
+        },
+        {
+          "quote": "“It is not the evil and incompetent behaviors alone that cause consequences, but it is also the behaviors of those who stand by and do nothing.”",
+          "attribution": "— Quotes for Whistleblowers Whistleblower Support Blog",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for bystander responsibility and failure to speak up."
+        },
+        {
+          "quote": "“An inescapable fact is that what is optional to report is optional to leave unreported.”",
+          "attribution": "— FF V18N11 - Inescapables 3.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when reporting programs were voluntary and problems went unreported."
+        },
+        {
+          "quote": "“In reality, “no news is very bad news”, at least for the organization.”",
+          "attribution": "— FF V15N07 - Advocating the Comparative TimeLine",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when silence was mistaken for good performance."
+        }
+      ]
+    },
+    {
+      "id": "root-cause-analysis-and-causation",
+      "title": "Root Cause Analysis & Causation",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Surgery before diagnosis is malpractice.”",
+          "attribution": "— FF V10N02 - Effective Corrective Actions",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when fixes were chosen before the causes were understood."
+        },
+        {
+          "quote": "“An inaction is never a root cause.”",
+          "attribution": "— FF V19N05 - Negative Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when “failure to…” was written down as the root cause."
+        },
+        {
+          "quote": "“Root cause analysis is too important to be left to the rooticians.”",
+          "attribution": "— FF V11N04 - Birds and Bees of Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when investigation quality was left entirely to specialists."
+        },
+        {
+          "quote": "“Every statement giving “the root cause” is inherently, intentionally, and/or unintentionally a red herring that diverts attention from the other harmful conditions, behaviors, actions, and inactions and from the causation of the “root cause.””",
+          "attribution": "— TFF V19N12-Direct Causation, An Inescapable 2016.12.03",
+          "cueLabel": "Safety Moment:",
+          "cueText": "against single-root-cause conclusions."
+        },
+        {
+          "quote": "“Categories don't cause consequences. Behaviors, actions, inactions, and conditions do.”",
+          "attribution": "— The Ten Imperatives (Top Principles) of Issue Investigation aka Root Cause Analysis (RCA) 2013.11.16",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when cause codes or categories replaced actual behaviors and conditions."
+        },
+        {
+          "quote": "“An effect does not result from one cause. It results from a totality of factors.”",
+          "attribution": "— FF V17N01 - Causation",
+          "cueLabel": "Safety Moment:",
+          "cueText": "to introduce multi-factor causation."
+        },
+        {
+          "quote": "“No single cause can explain the nature, the magnitude, the location, and the timing of any problem.”",
+          "attribution": "— FF V11N08 - Rooticians Dictionary",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when one cause was asked to explain everything about an event."
+        },
+        {
+          "quote": "“I never say that X caused Y. I say that X was part of the causation of Y.”",
+          "attribution": "— FF V20N10 - RCA Without Tears",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Language cue: say “part of the causation,” not “caused.”"
+        },
+        {
+          "quote": "“Nothing very significant ever happens due to one root cause.”",
+          "attribution": "— Phoenix Handbook – Appendix B – Event Investigation Word List",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Short closer against single-cause explanations."
+        },
+        {
+          "quote": "“If people are asked to find “the root cause” of a problem they will find something that they will call “the root cause.””",
+          "attribution": "— Phoenix Handbook – Appendix X – Typical Human Behavior",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the method itself pushed investigators to name one cause."
+        },
+        {
+          "quote": "“Physical explanations, though necessary, are never sufficient.”",
+          "attribution": "— FF V10N04 - The Factor Tree",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the investigation stopped at the physical failure."
+        },
+        {
+          "quote": "“The term \"random\" does not explain anything and has no place in an investigation that is intended to result in learning.”",
+          "attribution": "— Phoenix Handbook – Chapter 7 – Causation of Consequences - The Four Factor Formula",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when an event was dismissed as random."
+        },
+        {
+          "quote": "“It is easy to find the mud on the license plate, but it is hard to find the kink in the fuel line.”",
+          "attribution": "— FF V13N10 - Safety 101",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the obvious symptom hid the real problem."
+        },
+        {
+          "quote": "“The red herring wins over the elephant in the room every time.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when attention drifted to a side issue."
+        },
+        {
+          "quote": "“We don't ask about the root cause and we don't ask what caused the event, we ask about the factors that resulted in the nature, the magnitude, and the timing of the consequences.”",
+          "attribution": "— The Phoenix Handbook",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Introduce Bill's alternative to asking for “the root cause.”"
+        },
+        {
+          "quote": "“It is all too easy to mistake the twang for the arrow.”",
+          "attribution": "— FF V16N05 - Birds and Bees of Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a signal was mistaken for the cause."
+        }
+      ]
+    },
+    {
+      "id": "investigation-craft-and-rigor",
+      "title": "Investigation Craft & Rigor",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Evidence is the lifeblood of valid inference.”",
+          "attribution": "— FF V10N04 - The Factor Tree",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on evidence quality."
+        },
+        {
+          "quote": "“An event investigation report should not be a murder mystery.”",
+          "attribution": "— Phoenix Handbook – Chapter 1 – Introduction",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on report clarity: conclusions should be visible, not revealed at the end."
+        },
+        {
+          "quote": "“Root cause analysis is a contemplative art.”",
+          "attribution": "— Phoenix Handbook – Chapter 3 – Beginning the Investigation",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on the need for reflection in analysis."
+        },
+        {
+          "quote": "“Work back in time to the first decision that set the course for disaster.”",
+          "attribution": "— Corcoran - Poster of Comparative TimeLine",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Comparative Timeline cue: trace back to the decision that set the course."
+        },
+        {
+          "quote": "“If you analyze one event well enough, you will find all of the organization's problems.”",
+          "attribution": "— FF V11N05 - 360 Degree Extent",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for extent of condition: one well-analyzed event exposes wider problems."
+        },
+        {
+          "quote": "“Be fair, even-handed, and humble before the truth.”",
+          "attribution": "— TFF V15N09-Improving Investigations 2012.09.12. 0901upd",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer on investigative integrity."
+        },
+        {
+          "quote": "“The ten imperatives of RCA are no more a recipe for a good investigation than the Biblical Ten Commandments are a recipe for salvation.”",
+          "attribution": "— FF V16N04 - Ten Imperatives of RCA",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a checklist was treated as a substitute for judgment."
+        },
+        {
+          "quote": "“A function of an independent investigation is to make the deplorable explorable.”",
+          "attribution": "— FF V21N03 - Requirements & Design Intent - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for independent investigations."
+        },
+        {
+          "quote": "“The rational investigators explore what they deplore.”",
+          "attribution": "— TFF V20N04-Impairment-An Inescapable 2017.04.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pair with “make the deplorable explorable.”"
+        },
+        {
+          "quote": "“The investigator’s job is the make the reprehensible comprehensible.”",
+          "attribution": "— TFF V20N04-Impairment-An Inescapable 2017.04.01",
+          "cueLabel": "Safety Moment:",
+          "cueText": "The investigator's purpose. Kept verbatim, including the source's wording “is the make”."
+        },
+        {
+          "quote": "“Investigation of the incremental often reveals the excremental.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when small deviations revealed deeper problems."
+        },
+        {
+          "quote": "“An investigation is like kitty litter; the ugly lumps are under the surface.”",
+          "attribution": "— TFF V20N01-Unsafe conditions..., An Inescapable 2017.01.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Memorable image: the important findings are below the surface."
+        },
+        {
+          "quote": "“A good investigation makes the despicable explicable.”",
+          "attribution": "— FF V14N05 - Who Needs RCA Training",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer on what a good investigation accomplishes."
+        },
+        {
+          "quote": "“Sadly, most organizations put more specificity into the acquisition of nuts and bolts than they do into the acquisition of an investigation report that could change the future of their enterprise.”",
+          "attribution": "— TFF V20N09-How to Read an RCAR 3rd Ed.2017.08.20.1046",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when investigation reports were bought without clear requirements."
+        },
+        {
+          "quote": "“A nuclear power plant that is not good at measuring radiation is like a bank that is not good at counting money.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Analogy for a core competence an organization must have."
+        },
+        {
+          "quote": "“A nuclear power plant that is not good at controlling criticality compares to a bank that is not good at controlling money.”",
+          "attribution": "— FF V21N05 - Mix-up Events - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Companion analogy for criticality control and mix-ups."
+        }
+      ]
+    },
+    {
+      "id": "near-misses-precursors-and-missed-opportunities",
+      "title": "Near Misses, Precursors & Missed Opportunities",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“The whole reason you are involved in an RCA is because the problems were not found in earlier, better, cheaper, safer ways.”",
+          "attribution": "— Corcoran - RCA Key Factors of Success",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener: the event happened because earlier chances were missed."
+        },
+        {
+          "quote": "“Failure to find and /or address causes earlier is ALWAYS a cause of adverse consequences.”",
+          "attribution": "— The Ten Imperatives (Top Principles) of Issue Investigation aka Root Cause Analysis (RCA) 2013.11.16",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when earlier warning signs were not acted on."
+        },
+        {
+          "quote": "“Big problems got to be big because they were not effectively addressed when smaller.”",
+          "attribution": "— FF V18N09 - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a small problem was allowed to grow."
+        },
+        {
+          "quote": "“Every event is a precursor to its own repetition.”",
+          "attribution": "— FF V12N03 - RCA Conceptual Map-Significance",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer: every event warns of its own repeat."
+        },
+        {
+          "quote": "“The saves by the goal tenders point to the failures of their teammates.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a save or recovery masked upstream failures."
+        },
+        {
+          "quote": "“The consequential occurrences are the tip of the iceberg. They are supported by the whole pyramid of near misses, compromises, and deviations/ infractions.”",
+          "attribution": "— FF V3N06 - Occurrence Pyramid",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Occurrence-pyramid opener."
+        },
+        {
+          "quote": "“Many lives could have been saved by attending to noticed items that were dumb, dangerous, or different.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when odd, risky, or unusual conditions were noticed but not acted on."
+        },
+        {
+          "quote": "“Every investigation of a consequential event reveals that there were multiple opportunities for multiple ordinary people to prevent the event entirely or to make its consequences much less severe by doing ordinary things ordinarily well.”",
+          "attribution": "— ANS 2013 RCAW 2013.06.15",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for missed-opportunity analysis."
+        },
+        {
+          "quote": "“The personnel involved in every missed opportunity could have single-handedly prevented the event.”",
+          "attribution": "— FF V4N03 - Anatomy of a Problem",
+          "cueLabel": "Safety Moment:",
+          "cueText": "to show how individuals could have stopped the event."
+        },
+        {
+          "quote": "“The more process steps a problem passes through before its detection, the more consequential the outcome and the more expensive the process changes.”",
+          "attribution": "— Phoenix Handbook – Appendix AA – Anatomy of a Problem",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a problem passed several checks before being caught."
+        },
+        {
+          "quote": "“When the diligence is due the surprises are few.”",
+          "attribution": "— FF V21N04 - Missed Opportunities - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer on diligence."
+        },
+        {
+          "quote": "“Those who only investigate actual harm soon have actual harm to investigate.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Bill's own rendering of the investigate-consequentials principle."
+        },
+        {
+          "quote": "“Organizations that only do good investigations on big ones soon will have another big one to investigate.”",
+          "attribution": "— Corcoran - Conducting the Post Mortem",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when only major events got thorough investigations."
+        },
+        {
+          "quote": "“A reliable way to reduce the size of The Occurrence Pyramid in your organization is to reduce the size of the base.”",
+          "attribution": "— FF V3N06 - Occurrence Pyramid",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on fixing small deviations and compromises."
+        }
+      ]
+    },
+    {
+      "id": "barriers-luck-and-latent-conditions",
+      "title": "Barriers, Luck & Latent Conditions",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“The first law of highway safety engineering is to never remove a guard rail that has dents in it.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a barrier that had already worked was removed."
+        },
+        {
+          "quote": "“Those who propose the removal and/or weakening of a barrier seldom know what harms the barrier has averted.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when removing a safeguard was proposed without knowing its history."
+        },
+        {
+          "quote": "“It is not prudent to remove or weaken a barrier that has worked.”",
+          "attribution": "— FF V17N05 - Toward Barrier (Defense) Analysis",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pair with the guard-rail line."
+        },
+        {
+          "quote": "“Without integrity defense-in-depth is a cruelly fraudulent hoax.”",
+          "attribution": "— FF V19N02 - Davis-Besse 2002",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when defense-in-depth existed on paper but integrity was missing."
+        },
+        {
+          "quote": "“Cockroaches never travel alone. If you see one on the kitchen floor there are thirty under the fridge.”",
+          "attribution": "— FF V10N02 - Effective Corrective Actions",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Extent-of-condition opener: one problem signals more."
+        },
+        {
+          "quote": "“Legacy events are either “land mines” or “time bombs.””",
+          "attribution": "— Dominant Event Types 2013.10.10",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for long-standing latent conditions."
+        },
+        {
+          "quote": "“Consequential events seldom occur “out-of-the-blue”. Usually they are the final event in a chain of infractions/deviations, compromises, and near misses.”",
+          "attribution": "— WRC SuperTemplate RCAR 2001 05 21 Spill 2006 10 20",
+          "cueLabel": "Safety Moment:",
+          "cueText": "to show the chain leading to the event."
+        },
+        {
+          "quote": "“The inability to imagine how it can go bad is no assurance that it will go well.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when “we couldn't imagine it” was offered as assurance."
+        },
+        {
+          "quote": "“Watch out for small drifts from safety. The incremental can become the excremental.”",
+          "attribution": "— FF V3N08 - Safety Conscious Work Environment I",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for small drifts from safe practice."
+        },
+        {
+          "quote": "“A shallow, narrowly focused, incomplete barrier analysis can be worse than no barrier analysis because it can promote a false sense of confidence.”",
+          "attribution": "— FF V17N05 - Toward Barrier (Defense) Analysis",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a barrier analysis was too narrow."
+        },
+        {
+          "quote": "“If you see a strange shaped cookie, expect to see a strange shaped cookie cutter.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a flawed product pointed to a flawed process."
+        },
+        {
+          "quote": "“Behind every enormity lies a nonconformity.”",
+          "attribution": "— The Rootician’s Dictionary (2014)",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Short card: look behind the big failure for the nonconformity."
+        },
+        {
+          "quote": "“When you encounter enormities, seek out the nonconformities.”",
+          "attribution": "— TFF V20N05-Culture as Insufficient Causation-An Inescapable 2017.05.14",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Investigation cue paired with the enormity/nonconformity line."
+        },
+        {
+          "quote": "“Downstream flaws are the result of upstream flaws.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for design and process flaws that propagated downstream."
+        },
+        {
+          "quote": "“Uncertainty is an abort criterion.”",
+          "attribution": "— FF V17N10 - Attributes of the Good Safety Culture",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Stop-work cue."
+        },
+        {
+          "quote": "“There are very few living experienced players of Russian Roulette.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when repeated risk-taking was mistaken for skill."
+        },
+        {
+          "quote": "“Taking a risk for which there is no commensurate benefit is comparable to buying a lottery ticket that has no numbers on it.”",
+          "attribution": "— TFF V20N06-Universal Mitigation-An Inescapable 2017.05.28",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a risk had no commensurate benefit."
+        },
+        {
+          "quote": "“Using safety devices as operational controls is a bad idea.”",
+          "attribution": "— Corcoran - Hoist drop from monorail",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a safety device was used as a normal operating control."
+        },
+        {
+          "quote": "“The heart of safety is to notice an anomaly and to envision the disaster that could go with it.”",
+          "attribution": "— FF V13N05 - Hazard Recognition 4QSPI",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for hazard recognition and requisite imagination."
+        }
+      ]
+    },
+    {
+      "id": "oversight-compliance-and-intellectual-integrity",
+      "title": "Oversight, Compliance & Intellectual Integrity",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“The purpose of a test is to find out what is wrong, not to prove that everything is right.”",
+          "attribution": "— FF V11N03 - CSA-Testing",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when testing was designed to pass rather than to find problems."
+        },
+        {
+          "quote": "“The purpose of oversight is to find out what's wrong, not to \"verify\" what's right.”",
+          "attribution": "— FF V11N04 - Birds and Bees of Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when oversight confirmed rather than questioned."
+        },
+        {
+          "quote": "“No amount of oversight or regulation can make up for an organization that is blind to its own problems.”",
+          "attribution": "— FF V17N09 - Oversight-Regulation-Self-assessment",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when oversight or regulation was expected to compensate for weak self-assessment."
+        },
+        {
+          "quote": "“There are not enough overseers and regulators in the world to assure compliance by oversight alone.”",
+          "attribution": "— FF V13N08 - Self-assessment and Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pair with “The essence of actual compliance is self-assessment.”"
+        },
+        {
+          "quote": "“The essence of actual compliance is self-assessment.”",
+          "attribution": "— FF V4N02 - Oversight Regulation Self-assessment",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on self-assessment as the basis of compliance."
+        },
+        {
+          "quote": "“It is a double tragedy when new requirements are imposed in response to situations in which adherence to existing requirements would have sufficed.”",
+          "attribution": "— FF V19N05 - Negative Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when new rules were added after existing rules were not followed."
+        },
+        {
+          "quote": "“Safety culture without regulatory compliance is meaningless.”",
+          "attribution": "— Safety Culture is not Possible Without Regulatory Compliance",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when safety culture was discussed apart from compliance."
+        },
+        {
+          "quote": "“Have you ever heard that regulations are written in blood? Do you need to rewrite them with your own blood?”",
+          "attribution": "— FF V14N10 - Regulations in RCARs",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when regulations were treated as optional."
+        },
+        {
+          "quote": "“Every self-assessment system is perfectly designed to find what it finds and to miss the rest.”",
+          "attribution": "— FF V17N09 - Oversight-Regulation-Self-assessment",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when self-assessment kept finding the same narrow set of issues."
+        },
+        {
+          "quote": "“If someone else does it for you, to you, or on you, it is not self-assessment.”",
+          "attribution": "— FF V1N01 - Dysfunctional personnel assignment",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when an outside party did the “self”-assessment."
+        },
+        {
+          "quote": "“A red flag of intellectual corruption is lower standards of evidence for preferred propositions than for inconvenient propositions.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when evidence standards shifted to fit the preferred conclusion."
+        },
+        {
+          "quote": "“Unintended lack of transparency is the essence of the lack of competence.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Competence side of the transparency pair."
+        },
+        {
+          "quote": "“Purposeful lack of transparency is the essence of the lack of integrity.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Integrity side of the transparency pair."
+        },
+        {
+          "quote": "“Transparency is the enemy of complacency.”",
+          "attribution": "— The Rootician’s Dictionary (2014)",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Short card on transparency."
+        },
+        {
+          "quote": "“The easiest, quickest, cheapest way to improve quality is to make it transparent.”",
+          "attribution": "— FF V14N02 - Transparency Update",
+          "cueLabel": "Safety Moment:",
+          "cueText": "on making quality visible."
+        },
+        {
+          "quote": "“If you keep your cards too close to your vest, you can't see what cards are in your hand.”",
+          "attribution": "— FF V18N03 - Non-transparency II",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when information was hoarded."
+        },
+        {
+          "quote": "“Non-transparency is the accomplice of denial.”",
+          "attribution": "— FF V18N03 - Non-transparency II",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when lack of transparency supported denial."
+        },
+        {
+          "quote": "“If you want safety, peace, or justice, then work for competency, integrity, and transparency.”",
+          "attribution": "— FF V14N06 - A Foundation for RCA",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer tying safety to competence, integrity, and transparency."
+        },
+        {
+          "quote": "“An organization that has demonstrated an inability to find its own problems has demonstrated its own incompetence.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when problems were found only by outsiders or regulators."
+        }
+      ]
+    },
+    {
+      "id": "procedures-change-and-human-factors",
+      "title": "Procedures, Change & Human Factors",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Changes well vetted are seldom regretted.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "before a change is approved."
+        },
+        {
+          "quote": "“If you don’t take time for vetting, be sure to save time for regretting.”",
+          "attribution": "— FF V21N04 - Missed Opportunities - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Companion line on vetting changes."
+        },
+        {
+          "quote": "“The absence of acceptance criteria can be a fatal flaw because it shifts workers into knowledge based behavior, which is notoriously unreliable.”",
+          "attribution": "— FF V14N09 - Quality Guide to QA Criteria",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when workers were left without clear acceptance criteria."
+        },
+        {
+          "quote": "“One speed bump trumps a thousand “Slow” signs.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a physical control beats a warning sign or reminder."
+        },
+        {
+          "quote": "“Anything that works will be used in more and more challenging situations until it results in a fiasco.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a workaround or tool was stretched beyond its limits. Bill's rendering of the Generalized Peter Principle."
+        },
+        {
+          "quote": "“Every hand-off is an opportunity for a fumble.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for shift turnover and hand-off errors."
+        },
+        {
+          "quote": "“It is not enough that workers know how to operate the process. They must know how the process operates.”",
+          "attribution": "— FF V3N05 - PHX Analysis of Tokaimura",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for knowledge-based performance and process understanding."
+        },
+        {
+          "quote": "“Many are brought low by what they don’t know, but even more by what they know that is not so.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when people acted confidently on wrong information."
+        },
+        {
+          "quote": "“Those who persist in mental vacations will wind up in six foot excavations.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for inattention and loss of situational awareness."
+        },
+        {
+          "quote": "“When a symptom can point to two or more causes, assume the worst until evidence proves otherwise.”",
+          "attribution": "— Near miss asphyxiation 2008 08 15",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a warning sign was explained away."
+        },
+        {
+          "quote": "“When professionals disagree it's about models, values, or data.”",
+          "attribution": "— Corcoran - Poster Problem Management WRC R1",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when technical disagreement needs to be broken down."
+        },
+        {
+          "quote": "“Planning is rehearsing. Analyzing is replaying.”",
+          "attribution": "— FF V15N01 - Pre-job Briefs",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Pre-job brief and post-job debrief cue."
+        },
+        {
+          "quote": "“Change is the Mother of Trouble, but Trouble is the Mother of Change.”",
+          "attribution": "— Change Management Management of Change",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for management of change."
+        }
+      ]
+    },
+    {
+      "id": "corrective-action-and-organizational-learning",
+      "title": "Corrective Action & Organizational Learning",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Corrective actions are specified in blood.”",
+          "attribution": "— TFF V20N01-Unsafe conditions..., An Inescapable 2017.01.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when corrective actions from past events were ignored."
+        },
+        {
+          "quote": "“A problem is a terrible thing to waste.”",
+          "attribution": "— FF V15N02 - Problem Manifestation",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener on learning from problems."
+        },
+        {
+          "quote": "“A lesson has not been learned until behavior has been changed.”",
+          "attribution": "— FF V16N06 - The Phoenix Approach",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer: learning shows up as changed behavior."
+        },
+        {
+          "quote": "“Repeat issues are the hallmark of troubled organizations.”",
+          "attribution": "— FF V16N09 - Repeat Issues",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for repeat events."
+        },
+        {
+          "quote": "“Calling a repeat issue by some other name does not change its nature as a repeat issue.”",
+          "attribution": "— FF V14N12 - Repeat Issues",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a repeat was relabeled as something new."
+        },
+        {
+          "quote": "“Are we doing corrective action theatrics?”",
+          "attribution": "— Corcoran - Poster What Needs Fixing WRC R1",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Discussion question on paper fixes."
+        },
+        {
+          "quote": "“Big mistakes are big opportunities.”",
+          "attribution": "— The Phoenix Approach",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener on treating mistakes as learning opportunities."
+        },
+        {
+          "quote": "“Just fixing an event-revealed design issue is as effective as pruning poison ivy.”",
+          "attribution": "— Corcoran quotes",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when only the immediate design issue was fixed."
+        },
+        {
+          "quote": "“Fixing the infraction without fixing the self-assessment deficiencies is pruning the poison ivy.”",
+          "attribution": "— FF V13N08 - Self-assessment and Oversight",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the infraction was fixed but self-assessment was not."
+        },
+        {
+          "quote": "“Learning is not just correcting procedures and processes. It is changing the cultural soul of the organization.”",
+          "attribution": "— FF V13N02 - Thirteen Steps to a World Class CAP",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when learning stopped at procedure edits."
+        },
+        {
+          "quote": "“Crisis learning tends to be restricted to the presenting ills that brought on the crisis, not to the thinking that brought on the presenting ills.”",
+          "attribution": "— FF V15N04 - Crisis Learning",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when post-crisis fixes addressed symptoms only."
+        },
+        {
+          "quote": "“The tuition has been almost all paid. Why not obtain the learning?”",
+          "attribution": "— FF V5N08 - Wasting Operational Transients",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when the cost of an event was paid but the lesson was not taken."
+        },
+        {
+          "quote": "“Learning separates the master organizations from the strugglers.”",
+          "attribution": "— Phoenix Handbook – Appendix AB – Corrective Action Programs",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Closer on learning organizations."
+        },
+        {
+          "quote": "“This is the training program that gives the exam first and the lesson later, if at all.”",
+          "attribution": "— Phoenix Handbook – Appendix J – Generic Implications",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when experience was the only teacher."
+        },
+        {
+          "quote": "“Just putting a clump of manure in an oven does not turn it into a muffin.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when relabeling or repackaging was passed off as a fix."
+        },
+        {
+          "quote": "“It is cheaper to change an erroneous defective drawing than it is to rip out erroneously poured concrete with re-bar.”",
+          "attribution": "— TFF V20N08-Barrier Insufficiency-An Inescapable 2017.07.21",
+          "cueLabel": "Safety Moment:",
+          "cueText": "for catching errors early in design."
+        },
+        {
+          "quote": "“Today’s problem resulted, in part at least, from yesterday’s solution.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a previous fix created the new problem."
+        },
+        {
+          "quote": "“Solutions cause problems, especially the unanticipated interactions of solutions to different problems.”",
+          "attribution": "— FF V8N10 - Phoenix Approach Analysis Ski Strangulation",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when corrective actions interacted badly."
+        },
+        {
+          "quote": "“Every adverse behavior, inaction, and condition that the investigation does not call out for correction is reinforced by tacit approval.”",
+          "attribution": "— FF V13N10 - Safety 101",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when an investigation left known problems uncorrected."
+        }
+      ]
+    },
+    {
+      "id": "the-inescapables-and-signature-aphorisms",
+      "title": "The Inescapables & Signature Aphorisms",
+      "intro": "",
+      "quotes": [
+        {
+          "quote": "“Once an inescapable is revealed one no longer has the option of ignoring it without sacrificing integrity.”",
+          "attribution": "— FF V18N09 - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a known problem was ignored after it came to light."
+        },
+        {
+          "quote": "“There are no new events, just repeats involving different people, products, programs, processes, and the like.”",
+          "attribution": "— FF V17N02 - Who Needs RCA Training",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Opener on repeat events across people and programs."
+        },
+        {
+          "quote": "“There are no new lessons to be learned, just old ones repeated for new victims, perpetrators, culprits, and collaborators.”",
+          "attribution": "— FF V17N03 - Fukushima",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Companion closer on repeated lessons."
+        },
+        {
+          "quote": "“Time wounds all heels.”",
+          "attribution": "— FF V19N04 - Inescapables 4.0",
+          "cueLabel": "Safety Moment:",
+          "cueText": "Short card. Bill signed it, and elsewhere marked it “and others?”"
+        },
+        {
+          "quote": "“Progress is the prudent reallocation of trouble.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when solving one problem moved trouble elsewhere."
+        },
+        {
+          "quote": "“A word to the wise is deficient.”",
+          "attribution": "— FF V21N02 - Accidents & Errors Waiting to Happen - Inescapables",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when warnings were given but not heeded."
+        },
+        {
+          "quote": "“Every ship underway is headed for grounding. Every ship underway will run aground if it doesn’t change its course or speed.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when a course was not changed despite warning signs."
+        },
+        {
+          "quote": "“The laws of nature are not suspended; not even for the pure of heart.”",
+          "attribution": "— TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when good intentions were treated as protection."
+        },
+        {
+          "quote": "“The only targets that are not moving are the snipers drawing a bead on you.”",
+          "attribution": "— FF V1N08 - The 4 Investigative Personalities · Firebird One (Bill Corcoran)",
+          "cueLabel": "Safety Moment:",
+          "cueText": "when standards kept rising and standing still meant falling behind."
+        }
+      ]
+    }
+  ],
+  "cited": {
+    "id": "notable-quotes-bill-cited-from-others",
+    "title": "Notable Quotes Bill Cited from Others",
+    "intro": "These lines appear in Bill's publications, but the source credits them to someone else or to an unnamed source. **Do not attribute them to Bill Corcoran.** The credit shown is the one printed in Bill's source.",
+    "quotes": [
+      {
+        "quote": "“Imagination is more important than knowledge.”",
+        "attribution": "— **Albert Einstein** · cited in TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+        "cueLabel": "Note:",
+        "cueText": "Bill placed it just before his own line on noticing an anomaly and imagining the disaster."
+      },
+      {
+        "quote": "“An operational definition of insanity is to do the same thing over and over and expect different results”",
+        "attribution": "— **Einstein, as quoted by Bill (“or words to that effect”)** · cited in FF V16N09 - Repeat Issues",
+        "cueLabel": "Note:",
+        "cueText": "Repeat-issue discussions."
+      },
+      {
+        "quote": "“The world is a dangerous place, not because of those who do evil, but because of those who look on and do nothing.”",
+        "attribution": "— **Albert Einstein** · cited in Quotes for Whistleblowers Whistleblower Support Blog",
+        "cueLabel": "Note:",
+        "cueText": "Bill's own companion line, “It is not the evil and incompetent behaviors alone…,” follows it on the same page."
+      },
+      {
+        "quote": "“…the people in a big system like NASA know what has to be done—without being told.”",
+        "attribution": "— **Richard P. Feynman, Presidential Commission on the Space Shuttle Challenger Accident** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Chilling effects and unreported problems."
+      },
+      {
+        "quote": "“Scrutinize your premises lest you leave them to your nemesis.”",
+        "attribution": "— **Frango Nabrasa** · cited in FF V14N01 - Transparency",
+        "cueLabel": "Note:",
+        "cueText": "Validating an investigation report. Elsewhere spelled “Frango Nebrasa.”"
+      },
+      {
+        "quote": "“Luck is not a robust barrier.”",
+        "attribution": "— **Rich Evans, Plant Manager, Wolf Hills Energy Station** · cited in FF V11N05 - 360 Degree Extent",
+        "cueLabel": "Note:",
+        "cueText": "Often quoted as Bill's. He credited Rich Evans in 2008; the Inescapables compilation later lists it as “Bill Corcoran (and others?)”."
+      },
+      {
+        "quote": "“Organizations that only investigate consequential events soon have a consequential event to investigate.”",
+        "attribution": "— **Geiger** · cited in FF V11N09 - What's a Root Cause",
+        "cueLabel": "Note:",
+        "cueText": "Precursor investigations."
+      },
+      {
+        "quote": "“If you torture an event investigation team enough you can get it to confess to any root cause you want.”",
+        "attribution": "— **Unknown** · cited in FF V1N02 - RCA Blueprint",
+        "cueLabel": "Note:",
+        "cueText": "Pressure to reach a predetermined root cause."
+      },
+      {
+        "quote": "“The fatal flaw is not being able to see the fatal flaw.”",
+        "attribution": "— **A colleague of Bill's (“As a colleague once remarked to me…”)** · cited in FF V3N10 - Self-exacerbating Problems",
+        "cueLabel": "Note:",
+        "cueText": "Self-exacerbating problems."
+      },
+      {
+        "quote": "“Never waste a mistake.”",
+        "attribution": "— **Jerry Goldberg, former CNO, South Texas Project and FPL** · cited in FF V15N06 - Post-job Debriefs",
+        "cueLabel": "Note:",
+        "cueText": "Learning from mistakes."
+      },
+      {
+        "quote": "“Good performance comes from experience. Experience comes from poor performance.”",
+        "attribution": "— **Anonymous** · cited in FF V15N06 - Post-job Debriefs",
+        "cueLabel": "Note:",
+        "cueText": "Bill's follow-on, signed Firebird One: “But relevant learning comes from analyzing the experience.”"
+      },
+      {
+        "quote": "“Work the problem, not the people.”",
+        "attribution": "— **Dr. Joe C. Turnage, Constellation Energy Group** · cited in The Phoenix Handbook",
+        "cueLabel": "Note:",
+        "cueText": "Interviewing and investigation conduct."
+      },
+      {
+        "quote": "“Everyone must focus on fixing problems, not fixing blame.”",
+        "attribution": "— **President Clinton, January 14, 2000** · cited in FF V3N01 - Mix-ups",
+        "cueLabel": "Note:",
+        "cueText": "Blame versus fixing."
+      },
+      {
+        "quote": "“Consequences are the natural and inevitable results of the way business is done. And the way business is done is a result of the way managers think.”",
+        "attribution": "— **An old saying in the event investigation business, quoted by Bill** · cited in FF V19N02 - Davis-Besse 2002",
+        "cueLabel": "Note:",
+        "cueText": "Bill used it often; he labels it an old saying, not his own."
+      },
+      {
+        "quote": "“Every system was perfectly designed to produce what it actually produces.”",
+        "attribution": "— **Anonymous** · cited in FF V10N07 - Learning Curves",
+        "cueLabel": "Note:",
+        "cueText": "Bill called the related wording “an old saying in engineering.”"
+      },
+      {
+        "quote": "“Safety precautions are written in blood.”",
+        "attribution": "— **An old Navy saying** · cited in TFF V20N01-Unsafe conditions..., An Inescapable 2017.01.02",
+        "cueLabel": "Note:",
+        "cueText": "Bill's companion line: “Corrective actions are specified in blood.”"
+      },
+      {
+        "quote": "“Say what you do. Do what you say. Prove it. Improve it.”",
+        "attribution": "— **ISO 9000** · cited in FF V14N09 - Quality Guide to QA Criteria",
+        "cueLabel": "Note:",
+        "cueText": "Performance discipline."
+      },
+      {
+        "quote": "“Real men don’t need, read, or heed manufacturer’s instructions.”",
+        "attribution": "— **Part of the “Just Do It” culture, as quoted by Bill** · cited in TFF V20N03-Acquisition-An Inescapable 2017.02.28",
+        "cueLabel": "Note:",
+        "cueText": "Ignoring manufacturer instructions."
+      },
+      {
+        "quote": "“For safety it is not enough that the workers know how to work the things; they must also know how the things work.”",
+        "attribution": "— **Bill Corcoran, paraphrased from Frank Bevilacqua** · cited in TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+        "cueLabel": "Note:",
+        "cueText": "Bill's paraphrase; compare his own Tokaimura line in Procedures, Change & Human Factors."
+      },
+      {
+        "quote": "“It is difficult to get a man to understand something, when his salary depends upon his not understanding it!”",
+        "attribution": "— **Upton Sinclair** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Incentives and willful blindness."
+      },
+      {
+        "quote": "“We have met the enemy and he is us.”",
+        "attribution": "— **Pogo (Walt Kelly)** · cited in FF V20N11 - Victim Involvement-An Inescapable",
+        "cueLabel": "Note:",
+        "cueText": "Organizational self-examination."
+      },
+      {
+        "quote": "“In God we trust; all others must bring evidence.”",
+        "attribution": "— **Colin Hill** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Evidence in investigations."
+      },
+      {
+        "quote": "“If you see fraud and don’t say ‘fraud’, you are a fraud.”",
+        "attribution": "— **Nassim Nicholas Taleb** · cited in Corcoran quotes",
+        "cueLabel": "Note:",
+        "cueText": "Speaking up about wrongdoing."
+      },
+      {
+        "quote": "“We pretend to regulate and they pretend to comply.”",
+        "attribution": "— **Confided by a regulator “after a few adult beverages”** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Regulatory capture and paper compliance."
+      },
+      {
+        "quote": "“Problems that go away by themselves come back by themselves.”",
+        "attribution": "— **Attributed to Marcy E. Davis** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Problems closed without correction."
+      },
+      {
+        "quote": "“Learn from the mistakes of others. You can’t live long enough to make them all yourself.”",
+        "attribution": "— **Eleanor Roosevelt** · cited in FF V19N04 - Inescapables 4.0",
+        "cueLabel": "Note:",
+        "cueText": "Operating experience."
+      },
+      {
+        "quote": "“Hope is not a plan.”",
+        "attribution": "— **Attributed to Lee Iacocca** · cited in TFF VxxNxx-Inescapables 5 0 TOC 2017.07.02",
+        "cueLabel": "Note:",
+        "cueText": "Planning and preparedness."
+      },
+      {
+        "quote": "“Quis custodiet ipsos custodes. (Who watches the watchmen?)”",
+        "attribution": "— **Juvenal** · cited in FF V14N05 - Who Needs RCA Training",
+        "cueLabel": "Note:",
+        "cueText": "Oversight of oversight."
+      }
+    ]
+  }
+}

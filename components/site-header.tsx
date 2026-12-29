@@ -20,6 +20,7 @@ const LINKS = [
   { href: "/failure-reports", label: "Failure Reports" },
   { href: "/research-and-development", label: "R&D" },
   { href: "/source-data", label: "Source Data" },
+  { href: "/corcoran-quotes", label: "Corcoran Quotes" },
   { href: "/newsletter", label: "Newsletter" },
   { href: "/submit", label: "Submit" },
   { href: "/sponsor", label: "Sponsor" },
