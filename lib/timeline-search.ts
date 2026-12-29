@@ -178,6 +178,9 @@ export function timelineSearchDoc(source: TimelineSearchSource): TimelineSearchD
       ]),
       ...(source.aliases ?? []),
       ...(source.companyNames ?? []),
+      ...event.steps
+        .filter((step) => step.label.startsWith("Related federal action"))
+        .flatMap((step) => [step.label, step.detail]),
     ]).join(" "),
   );
   return { blob, names };

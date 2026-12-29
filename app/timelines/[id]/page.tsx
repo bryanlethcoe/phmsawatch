@@ -49,8 +49,9 @@ export default async function TimelineEventPage({ params }: { params: Promise<{ 
         <p className="kicker">Incident-to-enforcement timeline</p>
         <h1 className="page-title">{events.length > 1 ? `${decoded} cited incident reports` : loaded.event.id}</h1>
         <p className="lede">
-          Steps follow stored NRC report numbers, PHMSA Report_Number values, and verified incident links. A missing filing, NRC
-          number, or citing case is shown as a gap. The chain stays open while any citing case is still open.
+          Steps follow stored NRC report numbers, PHMSA Report_Number values, and verified incident links. A related federal
+          action from a non-PHMSA source is shown when one is stored for the incident. A missing filing, NRC number, or citing
+          case is shown as a gap. The chain stays open while any citing case is still open.
         </p>
         {loaded.event.opid ? (
           <p className="note">

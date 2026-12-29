@@ -17,6 +17,12 @@ import { formatDate, formatMoney, formatNumber, isHttpUrl, recordTypeLabel, safe
 import { dojForCpf } from "@/lib/doj";
 import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
 import { nrcMismatchNotesForIncident, type IncidentNrcMismatchNote } from "@/lib/incident-nrc-mismatch-notes";
+import {
+  relatedFederalActionPenaltyLine,
+  relatedFederalActionsForCase,
+  relatedFederalActionsForIncident,
+  type IncidentRelatedFederalAction,
+} from "@/lib/incident-related-federal-actions";
 import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
 import { nrcSeqnosPresent } from "@/lib/nrc-read";
@@ -80,6 +86,13 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
     record.record_type === "enforcement"
       ? await enrichIncidentReports(record.case_or_report_id, reportsForEnforcement(record))
       : [];
+  const relatedFederalActions =
+    record.record_type === "incident"
+      ? relatedFederalActionsForIncident(record.case_or_report_id, record.date)
+      : relatedFederalActionsForCase(
+          record.case_or_report_id,
+          relatedReports.map((report) => report.report_id),
+        );
   const relatedIncidents = await Promise.all(relatedReports.map((report) => getRecord(report.report_id)));
   const relatedCases = record.record_type === "incident" ? await enforcementCasesForIncident(record.case_or_report_id) : [];
   const verifiedLinks = record.record_type === "enforcement" ? verifiedMissingLinksForCase(record.case_or_report_id) : null;
@@ -242,6 +255,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <VerifiedIncidentLinks entry={verifiedLinks} incidents={verifiedIncidents} />
         ) : null}
         {record.record_type === "incident" ? <RelatedCases cases={relatedCases} /> : null}
+        <RelatedFederalActions actions={relatedFederalActions} />
         <TimelineLink
           record={record}
           relatedReports={relatedReports}
@@ -503,6 +517,66 @@ function RelatedIncidents({
           ) : null}
         </p>
       ) : null}
+    </section>
+  );
+}
+
+function RelatedFederalActions({ actions }: { actions: IncidentRelatedFederalAction[] }) {
+  if (actions.length === 0) return null;
+  return (
+    <section className="documents" aria-labelledby="related-federal-actions">
+      <h2 id="related-federal-actions">Related federal action</h2>
+      <p className="note">
+        Separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. Non-PHMSA source. This settlement is not a PHMSA
+        civil penalty and is not included in PHMSA penalty totals.
+      </p>
+      <ul className="doc-list">
+        {actions.map((action) => (
+          <li key={action.source_url}>
+            <SiteLink href={action.source_url}>
+              {action.source_label} · {formatDate(action.source_date)} · {action.title} ↗
+            </SiteLink>
+            <p className="note">
+              {action.label} · {relatedFederalActionPenaltyLine(action)}
+            </p>
+            <p className="note">
+              {action.court} · {action.docket}
+              {action.entered_date
+                ? ` · Consent decree entered ${formatDate(action.entered_date)}`
+                : ` · Proposed consent decree lodged ${formatDate(action.lodged_date)}`}
+            </p>
+            {action.entered_date && action.entry_source_url ? (
+              <p className="note">
+                Entry confirmed from{" "}
+                <SiteLink href={action.entry_source_url}>{action.entry_source_label ?? "court docket"} ↗</SiteLink>
+                {action.entered_decree_url ? (
+                  <>
+                    {" · "}
+                    <SiteLink href={action.entered_decree_url}>Entered consent decree ↗</SiteLink>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+            <p className="note">{action.decree_terms}</p>
+            <p className="note">{action.note}</p>
+            <p className="note">
+              Incident{" "}
+              <Link href={`/records/${encodeURIComponent(action.incident_id)}`}>{action.incident_id}</Link>
+              {action.case_ids.length > 0 ? (
+                <>
+                  {" · "}
+                  {action.case_ids.map((cpf, index) => (
+                    <span key={cpf}>
+                      {index > 0 ? ", " : null}
+                      <Link href={`/records/${encodeURIComponent(cpf)}`}>{cpf}</Link>
+                    </span>
+                  ))}
+                </>
+              ) : null}
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

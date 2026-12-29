@@ -427,6 +427,111 @@ test("outcome step dates prefer closure, then the order date, then the notice da
   assert.equal(outcomeStepDate({ closed_date: null, resolution_date: null, latest_order_date: null, date: null }), null);
 });
 
+test("a related DOJ settlement is shown without changing chain status or PHMSA assessed totals", () => {
+  const closed = buildIncidentEvent({
+    reportId: "HL-20220172",
+    incident: incident({
+      case_or_report_id: "HL-20220172",
+      opid: "14391",
+      operator_name: "OSAGE PIPE LINE COMPANY, LLC",
+      date: "2022-07-08",
+      nrc_report_numbers: ["1340898"],
+      city: "CUSHING",
+      state: "OK",
+      property_damage: 36985428,
+    }),
+    nrcNumbers: ["1340898"],
+    nrcReports: new Map([["1340898", nrc("1340898", "2022-07-08")]]),
+    cases: [
+      enforcement({
+        case_or_report_id: "42022055NOPSO",
+        opid: "14391",
+        operator_name: "OSAGE PIPE LINE COMPANY, LLC",
+        case_type: "Safety Order",
+        status: "Closed",
+        closed_date: "2026-05-11",
+        assessed_penalty: null,
+        related_incident_reports: [{ report_id: "HL-20220172", system_label: "Hazardous Liquid", report_number: "20220172" }],
+      }),
+      enforcement({
+        case_or_report_id: "42024010NOPV",
+        opid: "14391",
+        operator_name: "OSAGE PIPE LINE COMPANY, LLC",
+        case_type: "Notice of Probable Violation",
+        status: "Closed",
+        closed_date: "2024-04-23",
+        assessed_penalty: 239142,
+        proposed_penalty: 239142,
+        related_incident_reports: [{ report_id: "HL-20220172", system_label: "Hazardous Liquid", report_number: "20220172" }],
+      }),
+    ],
+    dojByCpf: new Map(),
+  });
+  const settlement = closed.steps.find((step) => step.label.startsWith("Related federal action"));
+  assert.equal(closed.status, "complete");
+  assert.equal(closed.complete, true);
+  assert.equal(settlement?.kind, "doj");
+  assert.equal(settlement?.date, "2024-03-26");
+  assert.equal(settlement?.href, "https://www.justice.gov/archives/opa/pr/oil-companies-pay-74-million-civil-penalties-resolve-us-claims-pipeline-spill-allotted");
+  assert.match(settlement?.label ?? "", /Separate EPA\/DOJ Clean Water Act action/);
+  assert.match(settlement?.detail ?? "", /not PHMSA enforcement/);
+  assert.match(settlement?.detail ?? "", /Non-PHMSA source/);
+  assert.match(settlement?.detail ?? "", /\$7\.4 million Clean Water Act civil penalty as DOJ reported it/);
+  assert.match(settlement?.detail ?? "", /entered Mar 26, 2024/);
+  assert.equal((settlement?.detail ?? "").includes("$7.4M"), false);
+  assert.equal((settlement?.detail ?? "").includes(".0"), false);
+  const stats = operatorStats("14391", "OSAGE PIPE LINE COMPANY, LLC", [closed], []);
+  assert.equal(stats.assessed, 239142);
+  assert.equal(stats.propertyDamage, 36985428);
+  const coverage = coverageFromEvents([closed], { enforcementCases: 2, nrcIncidentWithoutEnforcement: 0 });
+  assert.equal(coverage.dojLinkedCases, 0);
+  assert.equal(coverage.completeChains, 1);
+
+  const open = buildIncidentEvent({
+    reportId: "HL-20220172",
+    incident: incident({
+      case_or_report_id: "HL-20220172",
+      date: "2022-07-08",
+      nrc_report_numbers: ["1340898"],
+    }),
+    nrcNumbers: ["1340898"],
+    nrcReports: new Map([["1340898", nrc("1340898", "2022-07-08")]]),
+    cases: [
+      enforcement({
+        case_or_report_id: "42022055NOPSO",
+        case_type: "Safety Order",
+        status: "Open",
+        related_incident_reports: [{ report_id: "HL-20220172", system_label: "Hazardous Liquid", report_number: "20220172" }],
+      }),
+    ],
+    dojByCpf: new Map(),
+  });
+  assert.equal(open.status, "open_enforcement");
+  assert.equal(open.complete, false);
+  assert.equal(open.steps.some((step) => step.label.startsWith("Related federal action")), true);
+
+  const mismatchedDate = buildIncidentEvent({
+    reportId: "HL-20220172",
+    incident: incident({
+      case_or_report_id: "HL-20220172",
+      date: "2022-07-09",
+      nrc_report_numbers: ["1340898"],
+    }),
+    nrcNumbers: ["1340898"],
+    nrcReports: new Map([["1340898", nrc("1340898", "2022-07-08")]]),
+    cases: [
+      enforcement({
+        case_or_report_id: "42024010NOPV",
+        status: "Closed",
+        closed_date: "2024-04-23",
+        related_incident_reports: [{ report_id: "HL-20220172", system_label: "Hazardous Liquid", report_number: "20220172" }],
+      }),
+    ],
+    dojByCpf: new Map(),
+  });
+  assert.equal(mismatchedDate.steps.some((step) => step.label.startsWith("Related federal action")), false);
+});
+
 test("withdrawn cases keep PHMSA wording and a case with no Report_Number stays unlinked", () => {
   const withdrawn = enforcement({
     case_or_report_id: "42023011NOPV",

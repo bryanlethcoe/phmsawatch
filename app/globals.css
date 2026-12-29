@@ -1425,6 +1425,13 @@ main {
   text-underline-offset: 2px;
 }
 
+.doc-list .note a {
+  display: inline;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .narrative {
   margin-top: 1.6rem;
   max-width: 68ch;
