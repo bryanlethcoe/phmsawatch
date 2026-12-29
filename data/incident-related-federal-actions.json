@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "note": "Verified federal actions tied to a PHMSA incident that are not in PHMSA's enforcement archive or PHMSA's DOJ cases listing. Each action was checked against the cited source. These amounts are not PHMSA civil penalties.",
+    "actions": 1
+  },
+  "actions": [
+    {
+      "incident_id": "HL-20220172",
+      "incident_date": "2022-07-08",
+      "case_ids": ["42022055NOPSO", "42024010NOPV"],
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Department of Justice and U.S. Environmental Protection Agency",
+      "source_label": "DOJ Office of Public Affairs",
+      "source_url": "https://www.justice.gov/archives/opa/pr/oil-companies-pay-74-million-civil-penalties-resolve-us-claims-pipeline-spill-allotted",
+      "source_date": "2024-01-30",
+      "title": "Oil Companies to Pay $7.4 Million in Civil Penalties to Resolve U.S. Claims for Pipeline Spill on Allotted Tribal Land",
+      "civil_penalty_as_reported": "$7.4 million",
+      "civil_penalty_statute": "Clean Water Act",
+      "docket": "5:24-cv-00107-J",
+      "court": "U.S. District Court for the Western District of Oklahoma",
+      "lodged_date": "2024-01-30",
+      "entered_date": "2024-03-26",
+      "entry_source_label": "W.D. Okla. docket 5:24-cv-00107, Document 9",
+      "entry_source_url": "https://www.courtlistener.com/docket/68203405/united-states-v-holly-energy-partners-operating-lp/",
+      "entered_decree_url": "https://storage.courtlistener.com/recap/gov.uscourts.okwd.125496/gov.uscourts.okwd.125496.9.0.pdf",
+      "federal_register_url": "https://www.federalregister.gov/documents/2024/02/06/2024-02339/notice-of-lodging-of-proposed-consent-decree-under-the-clean-water-act",
+      "decree_terms": "The entered consent decree requires cleanup and remediation, integrity management improvements, control room operator training, and expanded tribal spill notification.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. DOJ reported that Holly Energy Partners-Operating L.P., the operator, and Osage Pipe Line Company LLC, the owner, agreed to pay $7.4 million in Clean Water Act civil penalties, plus cleanup and corrective measures, for the July 8, 2022 rupture of the Osage pipeline into Skull Creek about 5 miles north of Cushing, OK. DOJ reported about 300,000 gallons (7,110 barrels) of crude oil on Sac and Fox Nation allotment land. The United States filed the case in the U.S. District Court for the Western District of Oklahoma. The proposed consent decree was lodged January 30, 2024. The court entered the consent decree on March 26, 2024. PHMSA was involved through its corrective action authority."
+    }
+  ]
+}

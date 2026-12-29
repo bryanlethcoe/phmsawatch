@@ -1,6 +1,12 @@
 import { daysBetween, isClosedCase } from "@/lib/outcomes";
 import { civilPenaltyView, type DojResolution } from "@/lib/penalty";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
+import {
+  relatedFederalActionTimelineDate,
+  relatedFederalActionTimelineDetail,
+  relatedFederalActionsForIncident,
+  type IncidentRelatedFederalAction,
+} from "@/lib/incident-related-federal-actions";
 import type { NrcReport, PhmsaRecord } from "@/lib/types";
 
 export type TimelineKind = "nrc" | "incident" | "enforcement" | "outcome" | "doj" | "gap";
@@ -225,10 +231,12 @@ export function buildIncidentEvent(input: {
           loadedNrcCount,
           cases,
         });
+  const relatedFederalActions = relatedFederalActionsForIncident(input.reportId, incident.date);
   const steps = sortSteps([
     ...nrc.map((item, index) => nrcTimelineStep(item, index === 0, mismatchedListed.has(item.seqnos), mismatchNotes.some((note) => note.verified_nrc === item.seqnos && !input.nrcNumbers.includes(item.seqnos)))),
     incidentTimelineStep(incident),
     ...cases.flatMap((item) => caseTimelineSteps(item)),
+    ...relatedFederalActions.map(relatedFederalActionTimelineStep),
     ...gaps.map(gapStep),
   ]);
   return {
@@ -570,6 +578,17 @@ function caseTimelineSteps(item: TimelineCase): TimelineStep[] {
     });
   }
   return steps;
+}
+
+function relatedFederalActionTimelineStep(action: IncidentRelatedFederalAction): TimelineStep {
+  return {
+    kind: "doj",
+    date: relatedFederalActionTimelineDate(action),
+    sort: STAGE.doj,
+    label: `Related federal action · ${action.label}`,
+    detail: relatedFederalActionTimelineDetail(action),
+    href: action.source_url,
+  };
 }
 
 function gapStep(text: string): TimelineStep {

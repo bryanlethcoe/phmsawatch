@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { isExternalHref } from "@/lib/links";
 import { chainStatusLabel, type TimelineEvent } from "@/lib/timelines";
 
 export function TimelineChain({ event, heading }: { event: TimelineEvent; heading?: string }) {
@@ -13,7 +15,15 @@ export function TimelineChain({ event, heading }: { event: TimelineEvent; headin
             <p className="timeline-date">{step.date ? <time dateTime={step.date}>{formatDate(step.date)}</time> : "Date not stored"}</p>
             <p className="timeline-label">{step.label}</p>
             <p className="timeline-detail">
-              {step.href ? <Link href={step.href}>{step.detail}</Link> : step.detail}
+              {step.href ? (
+                isExternalHref(step.href) ? (
+                  <SiteLink href={step.href}>{step.detail}</SiteLink>
+                ) : (
+                  <Link href={step.href}>{step.detail}</Link>
+                )
+              ) : (
+                step.detail
+              )}
             </p>
           </li>
         ))}
