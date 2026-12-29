@@ -1914,3 +1914,233 @@ a.bulletin-badge:hover {
     grid-row: auto;
   }
 }
+
+.corcoran-quotes-page .lede {
+  max-width: 72ch;
+}
+
+.corcoran-metrics .note {
+  margin: 0.25rem 0 0;
+  max-width: 22ch;
+}
+
+.corcoran-callout {
+  margin: 1.15rem 0 0;
+  padding: 0.85rem 1rem 0.95rem;
+  background: #eef4f1;
+  border: 1px solid var(--color-line-strong);
+  border-left: 4px solid var(--color-forest);
+}
+
+.corcoran-callout h2,
+.corcoran-callout h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.corcoran-callout p {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--color-ink);
+}
+
+.corcoran-callout.is-cited {
+  background: #f8eeee;
+  border-left-color: #8b2635;
+}
+
+.corcoran-callout.is-cited h3 {
+  color: #8b2635;
+}
+
+.corcoran-contents {
+  margin-top: 1.25rem;
+}
+
+.corcoran-contents ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.corcoran-contents li + li {
+  margin-top: 0.15rem;
+}
+
+.corcoran-section {
+  margin-top: 1.8rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--color-ink);
+  scroll-margin-top: 0.75rem;
+}
+
+.corcoran-section h2,
+.corcoran-theme h3 {
+  margin: 0.7rem 0 0.35rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.corcoran-section h2 {
+  font-size: 1.45rem;
+}
+
+.corcoran-theme {
+  margin-top: 1.35rem;
+  scroll-margin-top: 0.75rem;
+}
+
+.corcoran-theme h3 {
+  font-size: 1.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.corcoran-theme-meta {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.corcoran-top-table {
+  margin-top: 0.75rem;
+  min-width: 42rem;
+}
+
+.corcoran-top-table .num {
+  width: 1%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.corcoran-top-quote {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+.corcoran-top-table .cite {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  min-width: 10rem;
+}
+
+.corcoran-role {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.corcoran-role.is-opener {
+  color: var(--color-tide);
+  background: #e7f1f2;
+}
+
+.corcoran-role.is-closer {
+  color: #8b2635;
+  background: #f8eeee;
+}
+
+.corcoran-quote-card {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.85rem 0.75rem 0.95rem;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--color-forest);
+}
+
+.corcoran-quote-card blockquote,
+.corcoran-quote-card blockquote p {
+  margin: 0;
+}
+
+.corcoran-quote-card blockquote p {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+
+.corcoran-quote-card figcaption {
+  margin: 0.4rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.corcoran-quote-cue {
+  margin: 0.3rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+.corcoran-quote-cue strong {
+  color: var(--color-tide);
+  font-weight: 650;
+}
+
+.corcoran-cited {
+  border-top-color: #8b2635;
+}
+
+.corcoran-cited h2 {
+  color: #8b2635;
+}
+
+.corcoran-quote-card.is-cited {
+  background: #fbf6f6;
+  border-left-color: #8b2635;
+}
+
+.corcoran-quote-card.is-cited .corcoran-quote-cue strong {
+  color: #8b2635;
+}
+
+@media (max-width: 799px) {
+  .corcoran-top-table {
+    min-width: 0;
+  }
+
+  .corcoran-top-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .corcoran-top-table,
+  .corcoran-top-table tbody,
+  .corcoran-top-table tr,
+  .corcoran-top-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .corcoran-top-table tr {
+    padding: 0.7rem 0 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .corcoran-top-table td {
+    border-bottom: 0;
+    padding: 0.12rem 0;
+  }
+
+  .corcoran-top-table .num {
+    display: inline;
+    margin-right: 0.45rem;
+  }
+
+  .corcoran-top-table td:nth-child(2) {
+    display: inline;
+  }
+}
