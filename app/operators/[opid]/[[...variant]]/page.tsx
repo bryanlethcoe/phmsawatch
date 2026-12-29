@@ -5,6 +5,7 @@ import { FoiaGroupedRecords } from "@/components/foia-reading-room";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
 import { DualPager, Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
+import { RelatedFederalActions } from "@/components/related-federal-actions";
 import { SiteLink } from "@/components/site-link";
 import { YearField } from "@/components/year-field";
 import { companyForOpid } from "@/lib/company-read";
@@ -19,6 +20,7 @@ import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE } from "@/lib/paging";
 import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref } from "@/lib/records";
+import { relatedFederalSettlementsForOperator } from "@/lib/incident-related-federal-actions";
 import { operatorTimelineHref } from "@/lib/timelines";
 
 export const revalidate = 604800;
@@ -67,6 +69,7 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
 
   const operator = data.operator;
   const company = await companyForOpid(operator.opid);
+  const relatedFederalSettlements = relatedFederalSettlementsForOperator(operator.opid);
   const penaltyCompact = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatCompactMoney);
   const penaltyFull = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatMoney);
   const base = `/operators/${encodeURIComponent(operator.opid)}`;
@@ -138,6 +141,7 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
           </div>
         ) : null}
 
+        <RelatedFederalActions actions={relatedFederalSettlements} />
         <div className="split" style={{ marginTop: "1.5rem" }}>
           <section aria-labelledby="enf-history">
             <div className="section-head">

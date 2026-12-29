@@ -88,12 +88,15 @@ const SOURCES: Source[] = [
   },
   {
     id: "doj",
-    short: "DOJ cases",
-    title: "DOJ Pipeline Civil-Penalty Cases",
-    official: [{ href: DOJ_CASES, label: "PHMSA civil penalties, DOJ cases", external: true }],
-    here: [{ href: "/doj-cases", label: "DOJ cases" }],
+    short: "DOJ / EPA cases",
+    title: "DOJ / EPA Pipeline Cases",
+    official: [
+      { href: DOJ_CASES, label: "PHMSA civil penalties, DOJ cases", external: true },
+      { href: "https://www.epa.gov/enforcement/civil-and-cleanup-enforcement-cases-and-settlements", label: "EPA civil and cleanup enforcement cases and settlements", external: true },
+    ],
+    here: [{ href: "/doj-cases", label: "DOJ / EPA Cases" }],
     summary:
-      "Civil-penalty enforcement actions referred to and resolved with the U.S. Department of Justice. The list is on the DOJ cases page, and matching case pages link to it.",
+      "Civil-penalty enforcement actions referred to and resolved with the U.S. Department of Justice, plus verified EPA and DOJ pipeline-release settlements and cleanup orders. EPA and DOJ figures stay separate from PHMSA penalty totals.",
     agency: "Updated periodically by PHMSA.",
     watch:
       "PHMSA Watch checks twice a week, on Tuesday and Friday mornings (Central Time), and reloads the list when it changes.",

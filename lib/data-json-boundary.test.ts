@@ -48,11 +48,11 @@ test("cached data JSON file loaders use cachedDataJson() from lib/data-json.ts",
 
 test("cachedDataJson caches parsed results, transforms once, and falls back when a file is absent", () => {
   let transforms = 0;
-  const load = cachedDataJson<{ actions?: unknown[] }, { count: number }>(
+  const load = cachedDataJson<{ settlements?: unknown[]; actions?: unknown[] }, { count: number }>(
     "incident-related-federal-actions.json",
     (parsed) => {
       transforms += 1;
-      return { count: (parsed.actions ?? []).length };
+      return { count: (parsed.settlements ?? parsed.actions ?? []).length };
     },
   );
   const first = load();

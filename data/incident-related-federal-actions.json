@@ -1,13 +1,13 @@
 {
   "meta": {
-    "note": "Verified federal actions tied to a PHMSA incident that are not in PHMSA's enforcement archive or PHMSA's DOJ cases listing. Each action was checked against the cited source. These amounts are not PHMSA civil penalties.",
-    "actions": 1
+    "note": "Verified federal actions tied to PHMSA incidents or pipeline operators that are not PHMSA civil penalties. Each action was checked against the cited EPA or DOJ source. These amounts are not added to PHMSA penalty totals or incident cost totals.",
+    "source": "https://www.epa.gov/enforcement/civil-and-cleanup-enforcement-cases-and-settlements",
+    "actions": null
   },
-  "actions": [
+  "settlements": [
     {
-      "incident_id": "HL-20220172",
-      "incident_date": "2022-07-08",
-      "case_ids": ["42022055NOPSO", "42024010NOPV"],
+      "id": "osage-holly-2024",
+      "listing": "incident_linked",
       "kind": "doj_epa_cwa_settlement",
       "label": "Separate EPA/DOJ Clean Water Act action",
       "agencies": "U.S. Department of Justice and U.S. Environmental Protection Agency",
@@ -17,6 +17,7 @@
       "title": "Oil Companies to Pay $7.4 Million in Civil Penalties to Resolve U.S. Claims for Pipeline Spill on Allotted Tribal Land",
       "civil_penalty_as_reported": "$7.4 million",
       "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "DOJ",
       "docket": "5:24-cv-00107-J",
       "court": "U.S. District Court for the Western District of Oklahoma",
       "lodged_date": "2024-01-30",
@@ -26,7 +27,886 @@
       "entered_decree_url": "https://storage.courtlistener.com/recap/gov.uscourts.okwd.125496/gov.uscourts.okwd.125496.9.0.pdf",
       "federal_register_url": "https://www.federalregister.gov/documents/2024/02/06/2024-02339/notice-of-lodging-of-proposed-consent-decree-under-the-clean-water-act",
       "decree_terms": "The entered consent decree requires cleanup and remediation, integrity management improvements, control room operator training, and expanded tribal spill notification.",
-      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. DOJ reported that Holly Energy Partners-Operating L.P., the operator, and Osage Pipe Line Company LLC, the owner, agreed to pay $7.4 million in Clean Water Act civil penalties, plus cleanup and corrective measures, for the July 8, 2022 rupture of the Osage pipeline into Skull Creek about 5 miles north of Cushing, OK. DOJ reported about 300,000 gallons (7,110 barrels) of crude oil on Sac and Fox Nation allotment land. The United States filed the case in the U.S. District Court for the Western District of Oklahoma. The proposed consent decree was lodged January 30, 2024. The court entered the consent decree on March 26, 2024. PHMSA was involved through its corrective action authority."
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. DOJ reported that Holly Energy Partners-Operating L.P., the operator, and Osage Pipe Line Company LLC, the owner, agreed to pay $7.4 million in Clean Water Act civil penalties, plus cleanup and corrective measures, for the July 8, 2022 rupture of the Osage pipeline into Skull Creek about 5 miles north of Cushing, OK. DOJ reported about 300,000 gallons (7,110 barrels) of crude oil on Sac and Fox Nation allotment land. The United States filed the case in the U.S. District Court for the Western District of Oklahoma. The proposed consent decree was lodged January 30, 2024. The court entered the consent decree on March 26, 2024. PHMSA was involved through its corrective action authority.",
+      "operators": [
+        {
+          "name": "OSAGE PIPE LINE COMPANY, LLC",
+          "opid": "14391"
+        }
+      ],
+      "incidents": [
+        {
+          "incident_id": "HL-20220172",
+          "incident_date": "2022-07-08",
+          "case_ids": [
+            "42022055NOPSO",
+            "42024010NOPV"
+          ]
+        }
+      ],
+      "case_ids": [
+        "42022055NOPSO",
+        "42024010NOPV"
+      ]
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Marathon agreed to pay a civil penalty of more than $7 million and take steps to prevent similar discharges by limiting strain on the pipeline and participating in response exercises.",
+      "incidents": [
+        {
+          "incident_id": "HL-20180111",
+          "incident_date": "2018-03-20",
+          "case_ids": []
+        },
+        {
+          "incident_id": "HL-20210007",
+          "incident_date": "2020-12-09",
+          "case_ids": []
+        },
+        {
+          "incident_id": "HL-20220077",
+          "incident_date": "2022-03-11",
+          "case_ids": []
+        },
+        {
+          "incident_id": "HL-20220239",
+          "incident_date": "2022-09-25",
+          "case_ids": []
+        }
+      ],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "MARATHON PIPE LINE LLC",
+          "opid": "32147"
+        }
+      ],
+      "id": "marathon-2026",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/marathon-pipe-line-2026-cwa-settlement-agreement-summary",
+      "source_date": "2026-12-17",
+      "title": "Marathon Pipe Line 2026 CWA Settlement Agreement Summary",
+      "civil_penalty_as_reported": "more than $7 million",
+      "proposed": true,
+      "status_note": "Proposed settlement announced December 17, 2026. The proposed consent decree was lodged in the Southern District of Illinois and is subject to a 30-day public comment period. The Federal Register notice of lodging is dated December 28, 2026.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that between March 2018 and September 2022, four Marathon Pipe Line ruptures in Illinois and Indiana discharged approximately 5,800 barrels of oil. This proposed settlement covers all four matched PHMSA incident filings. EPA gave September 24, 2022 for the Fillmore, Indiana rupture; the PHMSA filing HL-20220239 is dated September 25, 2022.",
+      "multi_incident_note": "This proposed settlement covers four pipeline ruptures."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported a civil penalty of more than $26.8 million, about $40 million to strengthen prevention and detection of stress on the Keystone Pipeline, and over $3 million to Kansas for natural resource restoration.",
+      "incidents": [
+        {
+          "incident_id": "HL-20230004",
+          "incident_date": "2022-12-07",
+          "case_ids": [
+            "32022074CAO"
+          ]
+        }
+      ],
+      "case_ids": [
+        "32022074CAO"
+      ],
+      "operators": [
+        {
+          "name": "TC OIL PIPELINE OPERATIONS INC",
+          "opid": "32334"
+        }
+      ],
+      "id": "south-bow-keystone-2026",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/south-bow-lp-cwa-settlement-summary",
+      "source_date": "2026-07-10",
+      "title": "South Bow L.P. CWA Settlement Summary",
+      "civil_penalty_as_reported": "more than $26.8 million",
+      "status_note": "Consent decree filed July 10, 2026, subject to a public comment period. EPA reported the settlement valued at $69 million, including about $40 million in work and over $3 million to Kansas.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that on December 7, 2022, a Keystone Pipeline rupture near Washington, Kansas discharged approximately 12,937 barrels of crude oil overland and into Mill Creek. The PHMSA incident filing is HL-20230004. The operator later reports as South Bow Infrastructure Operations Inc."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Plains will pay a total of $24 million in penalties to various federal agencies, including $9.45 million in Clean Water Act penalties.",
+      "incidents": [
+        {
+          "incident_id": "HL-20150224",
+          "incident_date": "2015-05-19",
+          "case_ids": [
+            "520155011H"
+          ]
+        }
+      ],
+      "case_ids": [
+        "520155011H"
+      ],
+      "operators": [
+        {
+          "name": "PLAINS PIPELINE, L.P.",
+          "opid": "300"
+        }
+      ],
+      "id": "plains-refugio-2020",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/plains-pipeline-lp-information-sheet",
+      "source_date": "2020-03-13",
+      "title": "Plains Pipeline, L.P. Settlement",
+      "civil_penalty_as_reported": "$24 million total ($9.45 million Clean Water Act)",
+      "status_note": "Joint settlement with PHMSA and California agencies announced March 13, 2020.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that on May 19, 2015, Plains Line 901 discharged approximately 2,934 barrels of heavy crude oil near Refugio State Beach in Santa Barbara County, California. The PHMSA incident filing is HL-20150224. PHMSA's DOJ cases listing separately shows CPF 520155011H resolved for $14,500,000. That PHMSA figure is not the EPA Clean Water Act penalty."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Sunoco will pay a $990,000 federal civil penalty to the Oil Spill Liability Trust Fund.",
+      "incidents": [
+        {
+          "incident_id": "HL-20120041",
+          "incident_date": "2012-01-12",
+          "case_ids": [
+            "320125002H"
+          ]
+        }
+      ],
+      "case_ids": [
+        "320125002H"
+      ],
+      "operators": [
+        {
+          "name": "SUNOCO PIPELINE L.P.",
+          "opid": "18718"
+        }
+      ],
+      "id": "sunoco-wellington-2017",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/sunoco-pipeline-lp-clean-water-act-settlement-2017",
+      "source_date": "2017-03-31",
+      "title": "Sunoco Pipeline, L.P. Clean Water Act Settlement - 2017",
+      "civil_penalty_as_reported": "$990,000",
+      "status_note": "Clean Water Act settlement announced for the January 2012 Wellington, Ohio gasoline discharge.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that Sunoco discharged approximately 1,950 barrels of gasoline from a pipeline near Wellington, Ohio in January 2012. The PHMSA incident filing is HL-20120041."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Magellan agreed to complete approximately $16 million of injunctive relief and pay a $2 million civil penalty.",
+      "incidents": [
+        {
+          "incident_id": "HL-20110105",
+          "incident_date": "2011-02-24",
+          "case_ids": [
+            "420115006H"
+          ]
+        },
+        {
+          "incident_id": "HL-20120008",
+          "incident_date": "2011-12-10",
+          "case_ids": []
+        },
+        {
+          "incident_id": "HL-20120009",
+          "incident_date": "2011-12-10",
+          "case_ids": []
+        },
+        {
+          "incident_id": "HL-20150200",
+          "incident_date": "2015-05-04",
+          "case_ids": [
+            "320155003H"
+          ]
+        }
+      ],
+      "case_ids": [
+        "420115006H",
+        "320155003H"
+      ],
+      "operators": [
+        {
+          "name": "MAGELLAN PIPELINE COMPANY, LP",
+          "opid": "22610"
+        }
+      ],
+      "id": "magellan-2017",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/magellan-pipeline-company-lp-clean-water-act-settlement",
+      "source_date": "2017-01-19",
+      "title": "Magellan Pipeline Company, L.P. Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$2 million, plus about $16 million injunctive relief",
+      "status_note": "Settlement announced January 19, 2017.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported spills in Texas City, Texas, Nemaha, Nebraska, and El Dorado, Kansas. This settlement covers four matched PHMSA incident filings, including two Nemaha reports for the two lines struck on December 10, 2011.",
+      "multi_incident_note": "This settlement covers spills in Texas City, Nemaha, and El Dorado."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported civil penalties totaling $62 million: $61 million for Marshall and $1 million for Romeoville, plus at least $110 million in spill-prevention measures.",
+      "incidents": [
+        {
+          "incident_id": "HL-20100181",
+          "incident_date": "2010-07-25",
+          "case_ids": [
+            "320105008H",
+            "320125013"
+          ]
+        },
+        {
+          "incident_id": "HL-20100221",
+          "incident_date": "2010-09-09",
+          "case_ids": []
+        }
+      ],
+      "case_ids": [
+        "320105008H",
+        "320125013"
+      ],
+      "operators": [
+        {
+          "name": "ENBRIDGE ENERGY, LIMITED PARTNERSHIP",
+          "opid": "11169"
+        }
+      ],
+      "id": "enbridge-2016",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/enbridge-clean-water-act-settlement",
+      "source_date": "2016-07-20",
+      "title": "Enbridge Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$61 million (Marshall) + $1 million (Romeoville)",
+      "status_note": "Settlement announced July 20, 2016. EPA later reported a motion to enter a revised consent decree on January 19, 2017.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that on July 25, 2010, at least 20,082 barrels discharged from Line 6B in Marshall, Michigan, and on September 9, 2010, at least 6,427 barrels discharged from Line 6A near Romeoville, Illinois. This settlement covers both matched PHMSA incident filings.",
+      "multi_incident_note": "This settlement covers the Marshall and Romeoville spills."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that ExxonMobil will pay a $3,190,000 federal civil penalty to the Oil Spill Liability Trust Fund.",
+      "incidents": [
+        {
+          "incident_id": "HL-20130151",
+          "incident_date": "2013-03-29",
+          "case_ids": [
+            "420135006H",
+            "420135027"
+          ]
+        }
+      ],
+      "case_ids": [
+        "420135006H",
+        "420135027"
+      ],
+      "operators": [
+        {
+          "name": "MOBIL PIPE LINE COMPANY",
+          "opid": "12628"
+        }
+      ],
+      "id": "exxonmobil-mayflower-2015",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/exxonmobil-mayflower-clean-water-settlement",
+      "source_date": "2015-04-22",
+      "title": "Exxonmobil Mayflower Clean Water Settlement",
+      "civil_penalty_as_reported": "$3,190,000",
+      "status_note": "Settlement announced April 22, 2015.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that on March 29, 2013, ExxonMobil's Pegasus Pipeline ruptured near Mayflower, Arkansas, discharging approximately 3,190 barrels of crude oil. The PHMSA incident filing is HL-20130151, reported by Mobil Pipe Line Company."
+    },
+    {
+      "kind": "epa_cwa_cleanup_order",
+      "label": "Separate EPA Clean Water Act cleanup order",
+      "agencies": "U.S. Environmental Protection Agency",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act section 311(c)",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA ordered additional dredging in Michigan's Kalamazoo River to remove oil from the July 2010 pipeline spill, including sections above Ceresco Dam and in the Morrow Lake Delta.",
+      "incidents": [
+        {
+          "incident_id": "HL-20100181",
+          "incident_date": "2010-07-25",
+          "case_ids": [
+            "320105008H",
+            "320125013"
+          ]
+        }
+      ],
+      "case_ids": [
+        "320105008H",
+        "320125013"
+      ],
+      "operators": [
+        {
+          "name": "ENBRIDGE ENERGY, LIMITED PARTNERSHIP",
+          "opid": "11169"
+        }
+      ],
+      "id": "enbridge-kalamazoo-cleanup-2013",
+      "listing": "incident_linked",
+      "source_url": "https://www.epa.gov/enforcement/case-summary-epa-orders-enbridge-inc-perform-additional-dredging-remove-oil-kalamazoo",
+      "source_date": "2013-03-14",
+      "title": "EPA Orders Enbridge Inc. to Perform Additional Dredging to Remove Oil from Kalamazoo River, Mich.",
+      "civil_penalty_as_reported": null,
+      "status_note": "Cleanup order issued March 14, 2013. This is an administrative cleanup order, not a civil-penalty settlement.",
+      "note": "This is a separate EPA Clean Water Act cleanup order, not PHMSA enforcement. EPA issued the order under section 311(c) of the Clean Water Act for the July 2010 Marshall, Michigan spill. The PHMSA incident filing is HL-20100181. EPA did not report a civil penalty for this order."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Sunoco will pay a $850,000 federal civil penalty to the Oil Spill Liability Trust Fund.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "SUNOCO PIPELINE L.P.",
+          "opid": "18718"
+        }
+      ],
+      "id": "sunoco-2016",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/sunoco-pipeline-lp-clean-water-act-settlement",
+      "source_date": "2016-07-11",
+      "title": "Sunoco Pipeline, L.P. Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$850,000",
+      "status_note": "Settlement announced July 11, 2016.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported a 2009 crude oil spill at Barbers Hill Station near Mont Belvieu, Texas, and a 2011 crude oil spill at the Cromwell Tank Farm near Cromwell, Oklahoma. The 2009 spill predates the PHMSA Watch incident archive. The 2011 Cromwell spill was not matched to a PHMSA incident filing."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that BP Exploration Alaska, Inc. will pay $25 million in civil penalties and implement a system-wide pipeline integrity management program.",
+      "incidents": [],
+      "case_ids": [
+        "520065015H"
+      ],
+      "operators": [
+        {
+          "name": "HILCORP NORTH SLOPE, LLC",
+          "opid": "1541"
+        }
+      ],
+      "id": "bp-north-slope-2011",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/bp-north-slope-clean-water-act-settlement",
+      "source_date": "2011-05-03",
+      "title": "BP North Slope Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$25 million",
+      "status_note": "Settlement announced May 3, 2011, with EPA, DOJ, and PHMSA.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported two Prudhoe Bay pipeline spills in spring and summer 2006 totaling an estimated 213,242 gallons of crude oil. Those spills predate the PHMSA Watch incident archive. PHMSA case 520065015H is the related corrective action order. PHMSA's DOJ cases listing separately shows that case resolved for $4,500,000. That PHMSA figure is not the EPA $25 million penalty. The current PHMSA operator for OpID 1541 is Hilcorp North Slope, LLC."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Plains agreed to spend approximately $41 million to upgrade 10,420 miles of crude oil pipeline and pay a $3.25 million civil penalty.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "PLAINS PIPELINE, L.P.",
+          "opid": "300"
+        }
+      ],
+      "id": "plains-2010",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/plains-all-american-pipeline-settlement",
+      "source_date": "2010-08-10",
+      "title": "Plains All American Pipeline Settlement",
+      "civil_penalty_as_reported": "$3.25 million",
+      "status_note": "Settlement announced August 10, 2010.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported 10 crude oil spills in Texas, Louisiana, Oklahoma, and Kansas from June 2004 to September 2007. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Pacific Pipeline Systems agreed to pay a $1.3 million civil penalty and discontinue use of a pipeline section through an unstable mountain area.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "PACIFIC PIPELINE SYSTEM LLC",
+          "opid": "31325"
+        },
+        {
+          "name": "PACIFIC PIPELINE SYSTEM LLC",
+          "opid": "40971"
+        }
+      ],
+      "id": "pacific-pipeline-2010",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/pacific-pipeline-systems-llc-clean-water-act-settlement",
+      "source_date": "2010-01-20",
+      "title": "Pacific Pipeline Systems, LLC Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$1.3 million",
+      "status_note": "Settlement announced January 20, 2010.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported that on March 23, 2005, Pacific's pipeline ruptured and discharged 3,393 barrels of light crude near Posey Creek and Pyramid Lake, California. That spill predates the PHMSA Watch incident archive. The operator name matches PHMSA OpIDs 31325 and 40971."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported a joint civil penalty of $3.65 million for anhydrous ammonia spills in Nebraska and Kansas.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "MAGELLAN AMMONIA PIPELINE, L.P.",
+          "opid": "12105"
+        }
+      ],
+      "id": "magellan-ammonia-2009",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/magellan-ammonia-pipeline-enterprise-products-operating-lp-and-mid-america-pipeline-lp",
+      "source_date": "2009-08-14",
+      "title": "Magellan Ammonia Pipeline, Enterprise Products Operating, L.P., and Mid-America Pipeline, L.P. Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$3.65 million",
+      "status_note": "Settlement announced August 14, 2009.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported anhydrous ammonia releases on September 27, 2004 near Blair, Nebraska, and October 27, 2004 near Kingman, Kansas. Those releases predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Explorer agreed to pay a $3.3 million civil penalty.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "EXPLORER PIPELINE CO",
+          "opid": "4805"
+        }
+      ],
+      "id": "explorer-2009",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/explorer-pipeline-company-clean-water-act-settlement",
+      "source_date": "2009-01-08",
+      "title": "Explorer Pipeline Company Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$3.3 million",
+      "status_note": "Settlement announced January 8, 2009.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported a July 14, 2007 spill of over 6,500 barrels of jet fuel near Huntsville, Texas. That spill predates the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported a $725,000 penalty and $1.3 million in new spill prevention safeguards.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "PLANTATION PIPE LINE CO",
+          "opid": "15674"
+        }
+      ],
+      "id": "plantation-2008",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/plantation-pipe-line-company-clean-water-act-settlement",
+      "source_date": "2008-11-05",
+      "title": "Plantation Pipe Line Company Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$725,000",
+      "status_note": "Clean Water Act settlement for fuel pipeline spills in Virginia, Georgia, and North Carolina.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported spills from 2000 to 2006, including Mecklenburg County, North Carolina; Hull, Georgia; Alexandria, Virginia; and Newington, Virginia. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Magellan Midstream Partners agreed to pay $5.3 million in civil penalties.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "MAGELLAN PIPELINE COMPANY, LP",
+          "opid": "22610"
+        }
+      ],
+      "id": "magellan-2008",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/magellan-clean-water-settlement",
+      "source_date": "2008-06-16",
+      "title": "Magellan Clean Water Settlement",
+      "civil_penalty_as_reported": "$5.3 million",
+      "status_note": "Settlement announced June 16, 2008.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported spills or discharges at 11 locations in six states from 1999 to 2006. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that TE Products Pipeline Company, LLC and TEPPCO Crude Pipeline, LLC will pay a $2.865 million penalty.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "TE PRODUCTS PIPELINE COMPANY, LLC",
+          "opid": "19237"
+        },
+        {
+          "name": "TEPPCO CRUDE PIPELINE, LLC",
+          "opid": "30829"
+        }
+      ],
+      "id": "teppco-2007",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/texas-products-pipeline-company-llc",
+      "source_date": "2007-08-16",
+      "title": "Texas Products Pipeline Company, LLC",
+      "civil_penalty_as_reported": "$2.865 million",
+      "status_note": "Settlement announced August 16, 2007.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported spills in Vidor, Texas; Kingsland/Fordyce, Arkansas; Newton, Texas; and Colbert, Oklahoma from 2001 to 2005. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act / Oil Pollution Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act, Oil Pollution Act, Endangered Species Act, and California laws",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Kinder Morgan Energy Partners and SFPP agreed to pay nearly $5.3 million.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "SFPP, LP",
+          "opid": "18092"
+        }
+      ],
+      "id": "kinder-morgan-2007",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/kinder-morgan-clean-water-act-settlement",
+      "source_date": "2007-05-21",
+      "title": "Kinder Morgan Clean Water Act Settlement",
+      "civil_penalty_as_reported": "nearly $5.3 million",
+      "status_note": "Settlement announced May 21, 2007.",
+      "note": "This is a separate EPA/DOJ action, not PHMSA enforcement. EPA reported three oil spills in 2004 and 2005: Suisun Marsh, Oakland Inner Harbor, and Summit Creek/Donner Lake, California. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that Colonial will upgrade environmental protection on the pipeline at an estimated cost of at least $30 million and pay $34 million.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "COLONIAL PIPELINE CO",
+          "opid": "2552"
+        }
+      ],
+      "id": "colonial-2003",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/colonial-pipeline-company-clean-water-act-settlement",
+      "source_date": "2003-04-01",
+      "title": "Colonial Pipeline Company Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$34 million",
+      "status_note": "Settlement announced April 1, 2003.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported seven spills from 1996 to 2000, including the Reedy River in South Carolina, Goose Creek in Tennessee, Bear Creek in Georgia, and Darling Creek in Louisiana. Those spills predate the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported civil penalties of $10 million for Shell and $5 million for Olympic, plus spill-prevention work.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "OLYMPIC PIPE LINE COMPANY",
+          "opid": "30781"
+        },
+        {
+          "name": "SHELL PIPELINE CORP",
+          "opid": "18273"
+        }
+      ],
+      "id": "olympic-shell-2003",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/olympic-pipeline-company-and-shell-pipeline-company-fka-equilon-pipeline-company-oil",
+      "source_date": "2003-01-17",
+      "title": "Olympic Pipeline Company and Shell Pipeline Company fka Equilon Pipeline Company Oil Spill Settlement",
+      "civil_penalty_as_reported": "Shell $10 million + Olympic $5 million",
+      "status_note": "Civil settlement filed January 17, 2003.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported the 1999 Bellingham, Washington rupture discharged over 230,000 gallons of gasoline. That rupture predates the PHMSA Watch incident archive."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported that ExxonMobil Oil Corporation will pay the United States and California $4.7 million in compensation.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [],
+      "id": "exxonmobil-valencia-2002",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/exxonmobil-oil-corporation-clean-water-act-settlement",
+      "source_date": "2002-09-24",
+      "title": "ExxonMobil Oil Corporation Clean Water Act Settlement",
+      "civil_penalty_as_reported": "$4.7 million compensation to the United States and California",
+      "status_note": "Settlement lodged September 24, 2002.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported a 1991 pipeline rupture under the Valencia Golf Course in Los Angeles County, California, discharging at least 1,777 barrels of crude oil into the Santa Clara River. That spill predates the PHMSA Watch incident archive. No current PHMSA OpID was verified for this historical operator name."
+    },
+    {
+      "kind": "doj_epa_cwa_settlement",
+      "label": "Separate EPA/DOJ Clean Water Act action",
+      "agencies": "U.S. Environmental Protection Agency and U.S. Department of Justice",
+      "source_label": "U.S. Environmental Protection Agency",
+      "civil_penalty_statute": "Clean Water Act",
+      "penalty_source": "EPA",
+      "docket": null,
+      "court": null,
+      "lodged_date": null,
+      "entered_date": null,
+      "entry_source_label": null,
+      "entry_source_url": null,
+      "entered_decree_url": null,
+      "federal_register_url": null,
+      "decree_terms": "EPA reported a $30 million civil penalty, leak-prevention improvements, and $5 million in environmental projects.",
+      "incidents": [],
+      "case_ids": [],
+      "operators": [
+        {
+          "name": "KOCH PIPELINE COMPANY, L.P.",
+          "opid": "22855"
+        }
+      ],
+      "id": "koch-2000",
+      "listing": "operator_or_pre_archive",
+      "source_url": "https://www.epa.gov/enforcement/koch-industries-inc-oil-spills-settlement",
+      "source_date": "2000-01-13",
+      "title": "Koch Industries, Inc. Oil Spills Settlement",
+      "civil_penalty_as_reported": "$30 million",
+      "status_note": "Settlement filed January 13, 2000.",
+      "note": "This is a separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. EPA reported more than 300 oil spills from Koch pipelines and oil facilities in six states. Those spills predate the PHMSA Watch incident archive. Koch Pipeline Company, L.P. (OpID 22855) is a possible PHMSA operator match."
     }
   ]
 }

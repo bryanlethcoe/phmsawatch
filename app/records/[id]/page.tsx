@@ -6,6 +6,7 @@ import { FailureReportList } from "@/components/failure-report-list";
 import { FoiaReadingRoom } from "@/components/foia-reading-room";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { EnforcementPdfLink } from "@/components/pdf-link";
+import { RelatedFederalActions } from "@/components/related-federal-actions";
 import { SiteLink } from "@/components/site-link";
 import { companyForOpid } from "@/lib/company-read";
 import { getRecord } from "@/lib/data";
@@ -18,10 +19,8 @@ import { dojForCpf } from "@/lib/doj";
 import { displayedNrcNumbers, exampleNrcNumbers } from "@/lib/nrc-examples";
 import { nrcMismatchNotesForIncident, type IncidentNrcMismatchNote } from "@/lib/incident-nrc-mismatch-notes";
 import {
-  relatedFederalActionPenaltyLine,
   relatedFederalActionsForCase,
   relatedFederalActionsForIncident,
-  type IncidentRelatedFederalAction,
 } from "@/lib/incident-related-federal-actions";
 import { civilPenaltyView } from "@/lib/penalty";
 import { nrcHref } from "@/lib/nrc-display";
@@ -517,66 +516,6 @@ function RelatedIncidents({
           ) : null}
         </p>
       ) : null}
-    </section>
-  );
-}
-
-function RelatedFederalActions({ actions }: { actions: IncidentRelatedFederalAction[] }) {
-  if (actions.length === 0) return null;
-  return (
-    <section className="documents" aria-labelledby="related-federal-actions">
-      <h2 id="related-federal-actions">Related federal action</h2>
-      <p className="note">
-        Separate EPA/DOJ Clean Water Act action, not PHMSA enforcement. Non-PHMSA source. This settlement is not a PHMSA
-        civil penalty and is not included in PHMSA penalty totals.
-      </p>
-      <ul className="doc-list">
-        {actions.map((action) => (
-          <li key={action.source_url}>
-            <SiteLink href={action.source_url}>
-              {action.source_label} · {formatDate(action.source_date)} · {action.title} ↗
-            </SiteLink>
-            <p className="note">
-              {action.label} · {relatedFederalActionPenaltyLine(action)}
-            </p>
-            <p className="note">
-              {action.court} · {action.docket}
-              {action.entered_date
-                ? ` · Consent decree entered ${formatDate(action.entered_date)}`
-                : ` · Proposed consent decree lodged ${formatDate(action.lodged_date)}`}
-            </p>
-            {action.entered_date && action.entry_source_url ? (
-              <p className="note">
-                Entry confirmed from{" "}
-                <SiteLink href={action.entry_source_url}>{action.entry_source_label ?? "court docket"} ↗</SiteLink>
-                {action.entered_decree_url ? (
-                  <>
-                    {" · "}
-                    <SiteLink href={action.entered_decree_url}>Entered consent decree ↗</SiteLink>
-                  </>
-                ) : null}
-              </p>
-            ) : null}
-            <p className="note">{action.decree_terms}</p>
-            <p className="note">{action.note}</p>
-            <p className="note">
-              Incident{" "}
-              <Link href={`/records/${encodeURIComponent(action.incident_id)}`}>{action.incident_id}</Link>
-              {action.case_ids.length > 0 ? (
-                <>
-                  {" · "}
-                  {action.case_ids.map((cpf, index) => (
-                    <span key={cpf}>
-                      {index > 0 ? ", " : null}
-                      <Link href={`/records/${encodeURIComponent(cpf)}`}>{cpf}</Link>
-                    </span>
-                  ))}
-                </>
-              ) : null}
-            </p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
