@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { cachedDataJson } from "@/lib/data-json";
 
 export interface IncidentNrcMismatchNote {
   incident_id: string;
@@ -17,15 +16,10 @@ interface IncidentNrcMismatchFile {
   notes: IncidentNrcMismatchNote[];
 }
 
-let cached: IncidentNrcMismatchNote[] | null = null;
-
-function loadNotes(): IncidentNrcMismatchNote[] {
-  if (cached) return cached;
-  const filePath = path.join(process.cwd(), "data", "incident-nrc-mismatch-notes.json");
-  const parsed = JSON.parse(readFileSync(filePath, "utf8")) as IncidentNrcMismatchFile;
-  cached = parsed.notes ?? [];
-  return cached;
-}
+const loadNotes = cachedDataJson<IncidentNrcMismatchFile, IncidentNrcMismatchNote[]>(
+  "incident-nrc-mismatch-notes.json",
+  (parsed) => parsed.notes ?? [],
+);
 
 export function nrcMismatchNotesForIncident(incidentId: string): IncidentNrcMismatchNote[] {
   return loadNotes().filter((note) => note.incident_id === incidentId);

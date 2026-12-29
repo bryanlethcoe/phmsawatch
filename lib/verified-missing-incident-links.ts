@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { cachedDataJson } from "@/lib/data-json";
 
 export interface VerifiedMissingIncidentLink {
   operator: string;
@@ -18,15 +17,10 @@ interface VerifiedMissingIncidentLinkFile {
   cases: Record<string, VerifiedMissingIncidentLink>;
 }
 
-let cached: Record<string, VerifiedMissingIncidentLink> | null = null;
-
-function loadCases(): Record<string, VerifiedMissingIncidentLink> {
-  if (cached) return cached;
-  const filePath = path.join(process.cwd(), "data", "verified-missing-incident-links.json");
-  const parsed = JSON.parse(readFileSync(filePath, "utf8")) as VerifiedMissingIncidentLinkFile;
-  cached = parsed.cases ?? {};
-  return cached;
-}
+const loadCases = cachedDataJson<VerifiedMissingIncidentLinkFile, Record<string, VerifiedMissingIncidentLink>>(
+  "verified-missing-incident-links.json",
+  (parsed) => parsed.cases ?? {},
+);
 
 export function verifiedMissingLinksForCase(cpf: string): VerifiedMissingIncidentLink | null {
   return loadCases()[cpf] ?? null;

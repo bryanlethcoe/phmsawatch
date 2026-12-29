@@ -1,5 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { cachedDataJson } from "@/lib/data-json";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
 import { verifiedMissingLinksForCase } from "@/lib/verified-missing-incident-links";
 
@@ -12,19 +11,12 @@ export interface EnforcementLinkFile {
   links: Record<string, RelatedIncidentReport[]>;
 }
 
-let cached: EnforcementLinkFile | null = null;
-
 /** Links parsed from the public enforcement export. Used until a case row stores its own list. */
-export function loadEnforcementLinks(): EnforcementLinkFile {
-  if (cached) return cached;
-  const filePath = path.join(process.cwd(), "data", "enforcement-incident-links.json");
-  if (!existsSync(filePath)) {
-    cached = { meta: {}, links: {} };
-    return cached;
-  }
-  cached = JSON.parse(readFileSync(filePath, "utf8")) as EnforcementLinkFile;
-  return cached;
-}
+export const loadEnforcementLinks = cachedDataJson<EnforcementLinkFile>(
+  "enforcement-incident-links.json",
+  undefined,
+  () => ({ meta: {}, links: {} }),
+);
 
 export function bundledLinksFor(cpf: string): RelatedIncidentReport[] {
   return loadEnforcementLinks().links[cpf] ?? [];

@@ -1,20 +1,14 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { cachedDataJson } from "@/lib/data-json";
 
 /**
  * NRC report numbers for PHMSA incidents, used only while nrc_report_numbers is null.
  * The first number is NRC_RPT_NUM. Later numbers are ADDITIONAL_NRC_REPORT_NUMBERS.
  * HL-20260243 is 1473931 plus 1474066, the 48-hour update. An imported array replaces this.
  */
-let cached: Record<string, string[]> | null = null;
-
-function numbersByIncident(): Record<string, string[]> {
-  if (cached) return cached;
-  const filePath = path.join(process.cwd(), "data", "phmsa-nrc-numbers.json");
-  const parsed = JSON.parse(readFileSync(filePath, "utf8")) as { numbers?: Record<string, string[]> };
-  cached = parsed.numbers ?? {};
-  return cached;
-}
+const numbersByIncident = cachedDataJson<{ numbers?: Record<string, string[]> }, Record<string, string[]>>(
+  "phmsa-nrc-numbers.json",
+  (parsed) => parsed.numbers ?? {},
+);
 
 export function exampleNrcNumbers(caseOrReportId: string): string[] {
   return numbersByIncident()[caseOrReportId] ?? [];
