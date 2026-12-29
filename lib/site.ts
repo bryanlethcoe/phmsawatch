@@ -7,6 +7,10 @@ export const sponsorEmail = "sponsors@phmsawatch.com";
 export const disclaimer =
   "Independent public-data tracker — not affiliated with PHMSA or the U.S. Department of Transportation.";
 
+/** Related YouTube channel. Canonical handle URL, without share-tracking parameters. */
+export const regulatorySafetyMomentsName = "Regulatory Safety Moments";
+export const regulatorySafetyMomentsUrl = "https://www.youtube.com/@regulatorysafetymoments";
+
 export const sponsorFallback =
   "Sponsor PHMSA Watch — reach pipeline & LNG compliance teams";
 

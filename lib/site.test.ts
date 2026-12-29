@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { buildWeeklyDigest } from "@/lib/newsletter-template";
-import { contactEmail, sponsorEmail } from "@/lib/site";
+import {
+  contactEmail,
+  regulatorySafetyMomentsName,
+  regulatorySafetyMomentsUrl,
+  sponsorEmail,
+} from "@/lib/site";
 
 test("public contact and sponsor addresses are the Workspace inboxes", () => {
   assert.equal(contactEmail, "info@phmsawatch.com");
@@ -14,6 +20,20 @@ test("public contact and sponsor addresses are the Workspace inboxes", () => {
   assert.match(digest.html, /mailto:info@phmsawatch.com/);
   assert.match(digest.html, /mailto:sponsors@phmsawatch.com/);
   assert.match(digest.html, /RESEND_UNSUBSCRIBE_URL/);
+});
+
+test("Regulatory Safety Moments YouTube channel uses the canonical handle URL", () => {
+  assert.equal(regulatorySafetyMomentsName, "Regulatory Safety Moments");
+  assert.equal(regulatorySafetyMomentsUrl, "https://www.youtube.com/@regulatorysafetymoments");
+  assert.equal(regulatorySafetyMomentsUrl.includes("?"), false);
+  const footer = readFileSync("components/site-footer.tsx", "utf8");
+  const header = readFileSync("components/site-header.tsx", "utf8");
+  assert.match(footer, /SiteLink href=\{regulatorySafetyMomentsUrl\}/);
+  assert.match(footer, /regulatorySafetyMomentsName/);
+  assert.equal(footer.includes("?si="), false);
+  assert.equal(/preview/i.test(footer), false);
+  assert.equal(header.includes("youtube.com"), false);
+  assert.equal(header.includes("regulatorySafetyMoments"), false);
 });
 
 test("digest header title links to the public site", () => {

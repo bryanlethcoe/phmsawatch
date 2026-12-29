@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { contactEmail, disclaimer, sponsorEmail } from "@/lib/site";
+import { SiteLink } from "@/components/site-link";
+import {
+  contactEmail,
+  disclaimer,
+  regulatorySafetyMomentsName,
+  regulatorySafetyMomentsUrl,
+  sponsorEmail,
+} from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -33,6 +40,8 @@ export function SiteFooter() {
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           {" · "}
           <a href={`mailto:${sponsorEmail}`}>{sponsorEmail}</a>
+          {" · "}
+          <SiteLink href={regulatorySafetyMomentsUrl}>{regulatorySafetyMomentsName} on YouTube</SiteLink>
         </p>
         <p>Enforcement figures come from PHMSA pipeline enforcement records. Incident figures come from operator-submitted accident and incident files. NRC rows are unverified initial notifications from the National Response Center, kept separate from PHMSA filings. Confirm anything material against the official source linked on each record.</p>
       </div>
