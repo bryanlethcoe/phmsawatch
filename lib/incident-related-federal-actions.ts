@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { formatDate } from "@/lib/format";
 
 export interface IncidentRelatedFederalAction {
   incident_id: string;
@@ -104,7 +105,9 @@ export function relatedFederalActionTimelineDetail(action: IncidentRelatedFedera
     "Separate EPA/DOJ Clean Water Act action, not PHMSA enforcement",
     "Non-PHMSA source",
     relatedFederalActionPenaltyLine(action),
-    action.entered_date ? `entered ${action.entered_date}` : `proposed consent decree lodged ${action.lodged_date}`,
+    action.entered_date
+      ? `entered ${formatDate(action.entered_date)}`
+      : `proposed consent decree lodged ${formatDate(action.lodged_date)}`,
     action.entry_source_label,
   ]
     .filter(Boolean)

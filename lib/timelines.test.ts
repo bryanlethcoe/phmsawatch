@@ -477,7 +477,7 @@ test("a related DOJ settlement is shown without changing chain status or PHMSA a
   assert.match(settlement?.detail ?? "", /not PHMSA enforcement/);
   assert.match(settlement?.detail ?? "", /Non-PHMSA source/);
   assert.match(settlement?.detail ?? "", /\$7\.4 million Clean Water Act civil penalty as DOJ reported it/);
-  assert.match(settlement?.detail ?? "", /entered 2024-03-26/);
+  assert.match(settlement?.detail ?? "", /entered Mar 26, 2024/);
   assert.equal((settlement?.detail ?? "").includes("$7.4M"), false);
   assert.equal((settlement?.detail ?? "").includes(".0"), false);
   const stats = operatorStats("14391", "OSAGE PIPE LINE COMPANY, LLC", [closed], []);
