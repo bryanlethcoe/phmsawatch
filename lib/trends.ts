@@ -56,7 +56,7 @@ export interface TrendsSnapshot {
   sections: NamedCount[];
   incidents: { keys: string[]; rows: YearStack[] };
   companies: CompanyPenalty[];
-  /** families: company rollup. members: operators in one family. operator: one OpID. */
+  /** families: company families plus operators with no family. members: operators in one family. operator: one OpID. */
   companyChart: "families" | "members" | "operator";
   causes: NamedCount[] | null;
   /** Same cause categories as `causes`, highest reported total cost first. Null when `causes` is null. */
@@ -182,20 +182,23 @@ export function topSections(rows: SectionCountRow[], limit = 15): NamedCount[] {
 }
 
 /**
- * Sum proposed and assessed penalties for each company family.
- * An OpID is counted in the first family that lists it, so a shared OpID is not added twice.
+ * Rank company families and operators that are not in a family by proposed civil penalty.
+ * Family rows sum operators sharing PHMSA safety programs. An OpID is counted in the first
+ * family that lists it, so a shared OpID is not added twice. An operator with no family is
+ * listed on its own and links to the operator page.
  * Department of Justice amounts are not an input; only PHMSA assessed_penalty rows belong here.
  */
 export function rollupCompanyPenalties(rows: OpidPenaltyRow[], families: FamilyRollupInput[], limit = 10): CompanyPenalty[] {
   const claimed = new Set<string>();
   const ranked: CompanyPenalty[] = [];
+  const byOpid = new Map(rows.map((row) => [row.opid, row]));
   for (const family of families) {
     let proposed = 0;
     let assessed = 0;
     let members = 0;
     for (const member of family.members) {
       if (member.excluded || claimed.has(member.opid)) continue;
-      const row = rows.find((item) => item.opid === member.opid);
+      const row = byOpid.get(member.opid);
       claimed.add(member.opid);
       members += 1;
       if (!row) continue;
@@ -209,6 +212,18 @@ export function rollupCompanyPenalties(rows: OpidPenaltyRow[], families: FamilyR
       href: `/companies/${family.slug}`,
       proposed,
       assessed,
+    });
+  }
+  for (const row of rows) {
+    if (claimed.has(row.opid) || finite(row.proposed) <= 0) continue;
+    claimed.add(row.opid);
+    const name = (row.name ?? "").trim();
+    ranked.push({
+      slug: row.opid,
+      name: name || row.opid,
+      href: `/operators/${encodeURIComponent(row.opid)}`,
+      proposed: finite(row.proposed),
+      assessed: finite(row.assessed),
     });
   }
   return ranked.sort((a, b) => b.proposed - a.proposed || a.name.localeCompare(b.name)).slice(0, limit);
