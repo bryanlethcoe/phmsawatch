@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { cachedDataJson } from "@/lib/data-json";
 import { formatDate } from "@/lib/format";
 
 export interface IncidentRelatedFederalAction {
@@ -35,15 +34,10 @@ interface IncidentRelatedFederalActionFile {
   actions: IncidentRelatedFederalAction[];
 }
 
-let cached: IncidentRelatedFederalAction[] | null = null;
-
-function loadActions(): IncidentRelatedFederalAction[] {
-  if (cached) return cached;
-  const filePath = path.join(process.cwd(), "data", "incident-related-federal-actions.json");
-  const parsed = JSON.parse(readFileSync(filePath, "utf8")) as IncidentRelatedFederalActionFile;
-  cached = parsed.actions ?? [];
-  return cached;
-}
+const loadActions = cachedDataJson<IncidentRelatedFederalActionFile, IncidentRelatedFederalAction[]>(
+  "incident-related-federal-actions.json",
+  (parsed) => parsed.actions ?? [],
+);
 
 function dateOnly(value: string | null | undefined): string | null {
   if (!value) return null;
