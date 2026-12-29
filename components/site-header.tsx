@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/timelines", label: "Timelines" },
   { href: "/operators", label: "Operators" },
   { href: "/companies", label: "Companies" },
-  { href: "/doj-cases", label: "DOJ" },
+  { href: "/doj-cases", label: "DOJ / EPA" },
   { href: "/cfr", label: "49 CFR" },
   { href: "/advisory-bulletins", label: "Bulletins" },
   { href: "/interpretations", label: "Interpretations" },

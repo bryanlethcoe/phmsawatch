@@ -18,6 +18,8 @@ export function SiteFooter() {
         <p>
           <Link href="/outcomes">Enforcement outcomes</Link>
           {" · "}
+          <Link href="/doj-cases">DOJ / EPA Cases</Link>
+          {" · "}
           <Link href="/timelines">Incident-to-enforcement timelines</Link>
           {" · "}
           <Link href="/foia">FOIA reading room</Link>
