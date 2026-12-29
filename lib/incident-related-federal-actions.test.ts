@@ -252,6 +252,7 @@ test("record, timeline, operator, and DOJ / EPA pages show the curated actions w
   assert.match(DOJ_PAGE, /separate EPA\/DOJ/);
   assert.match(DOJ_PAGE, /<SiteLink href=\{settlement\.source_url\}>/);
   assert.match(DOJ_PAGE, /Proposed settlement/);
+  assert.match(DOJ_PAGE, /table-scroll/);
   assert.match(HEADER, /DOJ \/ EPA/);
   assert.match(FOOTER, /DOJ \/ EPA Cases/);
   assert.equal(/preview/i.test(DATA), false);

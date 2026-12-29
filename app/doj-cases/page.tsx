@@ -47,6 +47,7 @@ export default async function DojCasesPage() {
             Cases PHMSA lists as resolved through the Department of Justice. The dollar figure is the civil penalty as
             published. It is not a full settlement total, and it does not include injunctive relief.
           </p>
+          <div className="table-scroll">
           <table className="materials" style={{ marginTop: "1rem" }}>
             <thead>
               <tr>
@@ -76,6 +77,7 @@ export default async function DojCasesPage() {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="note" style={{ marginTop: "1rem" }}>
             Source: PHMSA civil penalties, DOJ cases{dataAsOf ? `, as of ${dataAsOf}` : ""}. El Paso (CPF 420011004, 2001) is
             listed here even though it predates the enforcement archive.

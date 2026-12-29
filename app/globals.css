@@ -830,6 +830,11 @@ main {
   font-weight: 600;
 }
 
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .materials {
   width: 100%;
   border-collapse: collapse;
