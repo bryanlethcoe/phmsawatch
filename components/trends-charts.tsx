@@ -9,10 +9,10 @@ const COLORS = ["#13241c", "#1d3a2c", "#7a3016", "#123f48", "#6d5428", "#8a8478"
 
 const COMPANY_CHART = {
   families: {
-    title: "Companies by proposed civil penalty",
-    note: "Operators sharing PHMSA safety programs. Assessed amounts are shown beside the proposed total.",
-    column: "Company",
-    caption: "Top companies by proposed civil penalty, with assessed amounts",
+    title: "Companies and operators by proposed civil penalty",
+    note: "Company rows combine operators sharing PHMSA safety programs. An operator with one OpID is listed on its own. Assessed amounts are shown beside the proposed total.",
+    column: "Company or operator",
+    caption: "Top companies and operators by proposed civil penalty, with assessed amounts",
   },
   members: {
     title: "Operators by proposed civil penalty",
@@ -384,7 +384,7 @@ function CompanyBars({ rows }: { rows: CompanyPenalty[] }) {
   return (
     <div>
       <svg viewBox={`0 0 640 ${height}`} role="img" className="trend-svg">
-        <title>Proposed and assessed civil penalties by company</title>
+        <title>Proposed and assessed civil penalties by company or operator</title>
         {rows.map((row, index) => {
           const y = 4 + index * rowH;
           return (

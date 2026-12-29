@@ -38,7 +38,7 @@ export function refreshTrends(): void {
   refreshPublicData();
 }
 
-const getTrendsCached = unstable_cache(computeTrendsUnfiltered, ["trends-snapshot-v6"], {
+const getTrendsCached = unstable_cache(computeTrendsUnfiltered, ["trends-snapshot-v7"], {
   revalidate: PUBLIC_REVALIDATE_SECONDS,
   tags: [TRENDS_TAG],
 });

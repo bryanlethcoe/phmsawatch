@@ -56,6 +56,64 @@ test("a shared OpID is counted in only the first company family", () => {
   assert.equal(ranked[0]?.href, "/companies/alpha");
 });
 
+test("an operator with one OpID is ranked beside multi-OPID company families", () => {
+  const ranked = rollupCompanyPenalties(
+    [
+      { opid: "1", name: "ALPHA NORTH", proposed: 40, assessed: 20 },
+      { opid: "2", name: "ALPHA SOUTH", proposed: 30, assessed: 10 },
+      { opid: "32206", name: "FREEPORT LNG DEVELOPMENT, L.P.", proposed: 1_804_147, assessed: 1_804_147 },
+      { opid: "9", name: "NO PENALTY LNG", proposed: 0, assessed: 0 },
+    ],
+    [{ slug: "alpha", display_name: "Alpha", members: [{ opid: "1" }, { opid: "2" }] }],
+  );
+  assert.deepEqual(
+    ranked.map((item) => [item.slug, item.name, item.proposed, item.assessed, item.href]),
+    [
+      ["32206", "FREEPORT LNG DEVELOPMENT, L.P.", 1_804_147, 1_804_147, "/operators/32206"],
+      ["alpha", "Alpha", 70, 30, "/companies/alpha"],
+    ],
+  );
+});
+
+test("a family member is not listed again as a single-OPID operator", () => {
+  const ranked = rollupCompanyPenalties(
+    [
+      { opid: "10", name: "SUNOCO PIPELINE L.P.", proposed: 400, assessed: 100 },
+      { opid: "11", name: "ENERGY TRANSFER COMPANY", proposed: 50, assessed: 0 },
+    ],
+    [{ slug: "energy-transfer", display_name: "Energy Transfer", members: [{ opid: "10" }, { opid: "11" }] }],
+  );
+  assert.deepEqual(
+    ranked.map((item) => [item.slug, item.name, item.proposed, item.href]),
+    [["energy-transfer", "Energy Transfer", 450, "/companies/energy-transfer"]],
+  );
+});
+
+test("LNG ranking includes a Freeport-like single-OPID operator ahead of smaller company families", () => {
+  const ranked = rollupCompanyPenalties(
+    [
+      { opid: "32206", name: "FREEPORT LNG DEVELOPMENT, L.P.", proposed: 1_804_147, assessed: 1_804_147 },
+      { opid: "19570", name: "WILLIAMS GAS PIPELINE", proposed: 241_200, assessed: 188_300 },
+      { opid: "40021", name: "VENTURE GLOBAL LNG", proposed: 198_700, assessed: 59_300 },
+      { opid: "40053", name: "TRANSCAMERON PIPELINE, LLC", proposed: 0, assessed: 0 },
+      { opid: "7351", name: "HOPKINTON LNG CO", proposed: 360_300, assessed: 250_000 },
+    ],
+    [
+      { slug: "williams-pipeline", display_name: "Williams Pipeline", members: [{ opid: "19570" }, { opid: "12874" }] },
+      { slug: "venture-global-lng", display_name: "VENTURE GLOBAL LNG", members: [{ opid: "40021" }, { opid: "40053" }] },
+    ],
+  );
+  assert.deepEqual(
+    ranked.map((item) => [item.name, item.proposed, item.href]),
+    [
+      ["FREEPORT LNG DEVELOPMENT, L.P.", 1_804_147, "/operators/32206"],
+      ["HOPKINTON LNG CO", 360_300, "/operators/7351"],
+      ["Williams Pipeline", 241_200, "/companies/williams-pipeline"],
+      ["VENTURE GLOBAL LNG", 198_700, "/companies/venture-global-lng"],
+    ],
+  );
+});
+
 test("part-only tokens are left out of the most-cited ranking", () => {
   const sections = topSections(
     [
@@ -181,6 +239,31 @@ test("the snapshot keeps Department of Justice amounts out of the assessed serie
   assert.equal(
     snapshot.causeCosts?.reduce((sum, row) => sum + row.amount, 0),
     550,
+  );
+  assert.equal(snapshot.companyChart, "families");
+});
+
+test("the families snapshot ranks a single-OPID operator that is not in a company family", () => {
+  const snapshot = buildTrendsSnapshot({
+    dataAsOf: "12/02/2026",
+    penalties: [{ year: 2024, proposed: 1_804_147, assessed: 1_804_147 }],
+    propertyDamage: [],
+    caseTypes: [{ year: 2024, label: "Notice of Probable Violation", count: 1 }],
+    sections: [],
+    incidents: [],
+    opidPenalties: [
+      { opid: "32206", name: "FREEPORT LNG DEVELOPMENT, L.P.", proposed: 1_804_147, assessed: 1_804_147 },
+      { opid: "40021", name: "VENTURE GLOBAL LNG", proposed: 198_700, assessed: 59_300 },
+    ],
+    families: [{ slug: "venture-global-lng", display_name: "VENTURE GLOBAL LNG", members: [{ opid: "40021" }, { opid: "40053" }] }],
+    causes: [],
+  });
+  assert.deepEqual(
+    snapshot.companies.map((row) => [row.name, row.proposed, row.href]),
+    [
+      ["FREEPORT LNG DEVELOPMENT, L.P.", 1_804_147, "/operators/32206"],
+      ["VENTURE GLOBAL LNG", 198_700, "/companies/venture-global-lng"],
+    ],
   );
   assert.equal(snapshot.companyChart, "families");
 });
