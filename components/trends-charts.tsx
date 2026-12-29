@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format";
+import { moneyAxis } from "@/lib/money-axis";
 import type { CompanyPenalty, DamageYear, NamedAmount, NamedCount, TrendsSnapshot, YearAmount, YearStack } from "@/lib/trends";
 
 const COLORS = ["#13241c", "#1d3a2c", "#7a3016", "#123f48", "#6d5428", "#8a8478", "#4d6b5a", "#a15c38"];
@@ -378,22 +379,59 @@ function LabeledBars({
 }
 
 function CompanyBars({ rows }: { rows: CompanyPenalty[] }) {
-  const max = Math.max(1, ...rows.flatMap((row) => [row.proposed, row.assessed]));
+  const dataMax = Math.max(1, ...rows.flatMap((row) => [row.proposed, row.assessed]));
+  const plotX = 218;
+  const plotW = 300;
+  const axis = moneyAxis(dataMax, plotW);
   const rowH = 28;
-  const height = Math.max(48, rows.length * rowH + 8);
+  const plotTop = 4;
+  const plotBottom = plotTop + Math.max(1, rows.length) * rowH;
+  const axisY = plotBottom + 2;
+  const height = Math.max(48, axisY + 20);
   return (
     <div>
       <svg viewBox={`0 0 640 ${height}`} role="img" className="trend-svg">
         <title>Proposed and assessed civil penalties by company or operator</title>
+        {axis.ticks.map((tick) => {
+          const x = plotX + tick.fraction * plotW;
+          return (
+            <line
+              key={`grid-${tick.value}`}
+              x1={x}
+              x2={x}
+              y1={plotTop}
+              y2={plotBottom}
+              stroke="#d9d0c3"
+              strokeWidth="1"
+            />
+          );
+        })}
         {rows.map((row, index) => {
-          const y = 4 + index * rowH;
+          const y = plotTop + index * rowH;
           return (
             <g key={row.slug}>
               <text x="210" y={y + 16} textAnchor="end" className="trend-axis">
                 {row.name.length > 28 ? `${row.name.slice(0, 26)}…` : row.name}
               </text>
-              <rect x="218" y={y + 2} width={(row.proposed / max) * 300} height="8" fill="#7a3016" />
-              <rect x="218" y={y + 12} width={(row.assessed / max) * 300} height="8" fill="#123f48" />
+              <rect x={plotX} y={y + 2} width={(row.proposed / axis.max) * plotW} height="8" fill="#7a3016">
+                <title>{`${row.name} proposed ${formatMoney(row.proposed)}`}</title>
+              </rect>
+              <rect x={plotX} y={y + 12} width={(row.assessed / axis.max) * plotW} height="8" fill="#123f48">
+                <title>{`${row.name} assessed ${formatMoney(row.assessed)}`}</title>
+              </rect>
+            </g>
+          );
+        })}
+        <line x1={plotX} x2={plotX + plotW} y1={axisY} y2={axisY} stroke="#b7ad9e" strokeWidth="1" />
+        {axis.ticks.map((tick, index) => {
+          const x = plotX + tick.fraction * plotW;
+          const anchor = index === 0 ? "start" : index === axis.ticks.length - 1 ? "end" : "middle";
+          return (
+            <g key={`tick-${tick.value}`}>
+              <line x1={x} x2={x} y1={axisY} y2={axisY + 4} stroke="#b7ad9e" strokeWidth="1" />
+              <text x={x} y={axisY + 15} textAnchor={anchor} className="trend-axis">
+                {tick.label}
+              </text>
             </g>
           );
         })}
