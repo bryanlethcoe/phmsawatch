@@ -9,6 +9,7 @@ export const disclaimer =
 
 /** Related YouTube channel. Canonical handle URL, without share-tracking parameters. */
 export const regulatorySafetyMomentsName = "Regulatory Safety Moments";
+export const regulatorySafetyMomentsNavLabel = "Safety Moments";
 export const regulatorySafetyMomentsUrl = "https://www.youtube.com/@regulatorysafetymoments";
 
 export const sponsorFallback =
