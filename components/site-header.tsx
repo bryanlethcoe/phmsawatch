@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SiteLink } from "@/components/site-link";
+import { regulatorySafetyMomentsNavLabel, regulatorySafetyMomentsUrl } from "@/lib/site";
 
 const LINKS = [
   { href: "/", label: "Filings" },
@@ -47,6 +49,9 @@ export function SiteHeader() {
                 </li>
               );
             })}
+            <li>
+              <SiteLink href={regulatorySafetyMomentsUrl}>{regulatorySafetyMomentsNavLabel}</SiteLink>
+            </li>
           </ul>
         </nav>
       </div>

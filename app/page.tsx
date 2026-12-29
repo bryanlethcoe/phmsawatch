@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { NrcDisclaimer } from "@/components/nrc-disclaimer";
+import { SafetyMomentsCallout } from "@/components/safety-moments-callout";
 import { Pager } from "@/components/pager";
 import { RecordList } from "@/components/record-list";
 import { SearchMissLogger } from "@/components/search-miss-logger";
@@ -60,6 +61,8 @@ export default async function HomePage({
         <p className="kicker">Docket and incident file</p>
         <h1 className="page-title">Enforcement orders and incident filings.</h1>
         <p className="lede">PHMSA enforcement orders and operator incident filings. NRC initial notifications are a separate list.</p>
+
+        <SafetyMomentsCallout />
 
         {active ? <p className="kicker">For this filter</p> : null}
         {scope?.displayName ? (
