@@ -5,6 +5,7 @@ import test from "node:test";
 
 const skipDirs = new Set(["node_modules", ".next", ".git"]);
 const allowed = new Set([path.join("lib", "catalog.ts"), path.join("lib", "catalog-scroll.ts")]);
+const pageResetAllowed = new Set([path.join("components", "use-catalog-page.ts")]);
 
 const rules: { pattern: RegExp; fix: string }[] = [
   {
@@ -69,18 +70,37 @@ const rules: { pattern: RegExp; fix: string }[] = [
   },
 ];
 
-function sourceFiles(dir: string): string[] {
+const pageResetRules: { pattern: RegExp; fix: string }[] = [
+  {
+    pattern: /\bpageFilterKey\b/,
+    fix: "use useCatalogPage() from components/use-catalog-page.ts",
+  },
+  {
+    pattern: /\bsetPageFilterKey\b/,
+    fix: "use useCatalogPage() from components/use-catalog-page.ts",
+  },
+  {
+    pattern: /\bconst requestedPage\s*=\s*[^;\n]+\?\s*page\s*:\s*1/,
+    fix: "use useCatalogPage() from components/use-catalog-page.ts",
+  },
+  {
+    pattern: /\bconst filterKey\s*=\s*\[[^\]]+\]\.join\("\\0"\)/,
+    fix: "use useCatalogPage() from components/use-catalog-page.ts",
+  },
+];
+
+function sourceFiles(dir: string, skipFiles: ReadonlySet<string>): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      found.push(...sourceFiles(full));
+      found.push(...sourceFiles(full, skipFiles));
       continue;
     }
     if (!entry.name.endsWith(".ts") && !entry.name.endsWith(".tsx")) continue;
     if (entry.name.endsWith(".test.ts")) continue;
-    if (allowed.has(full)) continue;
+    if (skipFiles.has(full)) continue;
     found.push(full);
   }
   return found;
@@ -88,10 +108,23 @@ function sourceFiles(dir: string): string[] {
 
 test("catalog search, pagination, labels, and JSON field checks stay in the shared helpers", () => {
   const hits: string[] = [];
-  for (const file of sourceFiles(".")) {
+  for (const file of sourceFiles(".", allowed)) {
     const lines = readFileSync(file, "utf8").split("\n");
     lines.forEach((line, index) => {
       for (const rule of rules) {
+        if (rule.pattern.test(line)) hits.push(`${file}:${index + 1}: ${rule.fix}`);
+      }
+    });
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("catalog browser page-reset state stays in useCatalogPage", () => {
+  const hits: string[] = [];
+  for (const file of sourceFiles(".", pageResetAllowed)) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, index) => {
+      for (const rule of pageResetRules) {
         if (rule.pattern.test(line)) hits.push(`${file}:${index + 1}: ${rule.fix}`);
       }
     });

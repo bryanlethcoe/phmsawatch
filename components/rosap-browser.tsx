@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
 import { SiteLink } from "@/components/site-link";
-import { scrollCatalogCount } from "@/lib/catalog-scroll";
+import { useCatalogPage } from "@/components/use-catalog-page";
 import {
   ROSAP_PAGE_SIZE,
   filterRosapReports,
@@ -41,15 +41,11 @@ export function RosapBrowser({ reports }: { reports: readonly RosapReport[] }) {
       }),
     [fromYear, itemType, match, program, reports, sort, toYear],
   );
-  const filterKey = [program, itemType, fromYear, toYear, match, sort].join("\0");
-  const [page, setPage] = useState(1);
-  const [pageFilterKey, setPageFilterKey] = useState(filterKey);
-  if (pageFilterKey !== filterKey) {
-    setPageFilterKey(filterKey);
-    setPage(1);
-  }
-  const requestedPage = pageFilterKey === filterKey ? page : 1;
-  const visible = paginateRosapReports(filtered, requestedPage);
+  const { page, resetPage, showPage } = useCatalogPage(
+    [program, itemType, fromYear, toYear, match, sort],
+    "rosap-count",
+  );
+  const visible = paginateRosapReports(filtered, page);
   const narrowed =
     program !== "" || itemType !== "" || fromYear !== "" || toYear !== "" || match !== "all" || sort !== "newest";
 
@@ -60,12 +56,7 @@ export function RosapBrowser({ reports }: { reports: readonly RosapReport[] }) {
     setToYear("");
     setMatch("all");
     setSort("newest");
-    setPage(1);
-  }
-
-  function showPage(next: number) {
-    setPage(next);
-    scrollCatalogCount("rosap-count");
+    resetPage();
   }
 
   return (

@@ -233,7 +233,8 @@ test("the page, nav, sitemap, and source note ship the catalog without a databas
   assert.equal(page.includes("advisory-bulletin-catalog"), true);
   assert.match(browser, /ADVISORY_PAGE_SIZE/);
   assert.match(browser, /paginateAdvisoryBulletins/);
-  assert.match(browser, /setPage\(1\)/);
+  assert.match(browser, /useCatalogPage/);
+  assert.match(browser, /resetPage\(\)/);
   assert.match(browser, /<Pager/);
   assert.match(readFileSync("components/site-header.tsx", "utf8"), /href: "\/advisory-bulletins", label: "Bulletins"/);
   assert.match(readFileSync("components/site-footer.tsx", "utf8"), /href="\/advisory-bulletins"/);
