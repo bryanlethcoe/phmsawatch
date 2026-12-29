@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
 import { SiteLink } from "@/components/site-link";
+import { useCatalogPage } from "@/components/use-catalog-page";
 import {
   INTERPRETATION_PAGE_SIZE,
   citedInterpretationCfrLinks,
@@ -18,7 +19,6 @@ import {
   type InterpretationSort,
   type InterpretationWithdrawnFilter,
 } from "@/lib/interpretations";
-import { scrollCatalogCount } from "@/lib/catalog-scroll";
 import { formatDate } from "@/lib/format";
 
 export function InterpretationBrowser({ items }: { items: readonly InterpretationIndexItem[] }) {
@@ -47,15 +47,11 @@ export function InterpretationBrowser({ items }: { items: readonly Interpretatio
       }),
     [decade, deferredCfr, deferredQuery, items, sort, state, withdrawn, year],
   );
-  const filterKey = [deferredQuery, deferredCfr, decade, year, state, withdrawn, sort].join("\0");
-  const [page, setPage] = useState(1);
-  const [pageFilterKey, setPageFilterKey] = useState(filterKey);
-  if (pageFilterKey !== filterKey) {
-    setPageFilterKey(filterKey);
-    setPage(1);
-  }
-  const requestedPage = pageFilterKey === filterKey ? page : 1;
-  const visible = paginateInterpretations(filtered, requestedPage);
+  const { page, resetPage, showPage } = useCatalogPage(
+    [deferredQuery, deferredCfr, decade, year, state, withdrawn, sort],
+    "interpretation-count",
+  );
+  const visible = paginateInterpretations(filtered, page);
   const filteredCount = visible.total;
   const total = items.length;
   const narrowed =
@@ -75,12 +71,7 @@ export function InterpretationBrowser({ items }: { items: readonly Interpretatio
     setState("");
     setWithdrawn("all");
     setSort("newest");
-    setPage(1);
-  }
-
-  function showPage(next: number) {
-    setPage(next);
-    scrollCatalogCount("interpretation-count");
+    resetPage();
   }
 
   return (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
 import { SiteLink } from "@/components/site-link";
+import { useCatalogPage } from "@/components/use-catalog-page";
 import {
   ADVISORY_PAGE_SIZE,
   advisoryBulletinParts,
@@ -16,7 +17,6 @@ import {
   type AdvisoryBulletin,
   type AdvisoryBulletinSort,
 } from "@/lib/advisory-bulletins";
-import { scrollCatalogCount } from "@/lib/catalog-scroll";
 import { formatDate } from "@/lib/format";
 
 export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly AdvisoryBulletin[] }) {
@@ -39,15 +39,11 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
       }),
     [bulletins, deferredQuery, fromYear, part, sort, toYear],
   );
-  const filterKey = [deferredQuery, part, fromYear, toYear, sort].join("\0");
-  const [page, setPage] = useState(1);
-  const [pageFilterKey, setPageFilterKey] = useState(filterKey);
-  if (pageFilterKey !== filterKey) {
-    setPageFilterKey(filterKey);
-    setPage(1);
-  }
-  const requestedPage = pageFilterKey === filterKey ? page : 1;
-  const visible = paginateAdvisoryBulletins(filtered, requestedPage);
+  const { page, resetPage, showPage } = useCatalogPage(
+    [deferredQuery, part, fromYear, toYear, sort],
+    "advisory-count",
+  );
+  const visible = paginateAdvisoryBulletins(filtered, page);
   const filteredCount = visible.total;
   const total = bulletins.length;
   const narrowed = query.trim() !== "" || part !== "" || fromYear !== "" || toYear !== "" || sort !== "newest";
@@ -58,12 +54,7 @@ export function AdvisoryBulletinBrowser({ bulletins }: { bulletins: readonly Adv
     setFromYear("");
     setToYear("");
     setSort("newest");
-    setPage(1);
-  }
-
-  function showPage(next: number) {
-    setPage(next);
-    scrollCatalogCount("advisory-count");
+    resetPage();
   }
 
   return (

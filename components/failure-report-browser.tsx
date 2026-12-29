@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Pager } from "@/components/pager";
 import { SiteLink } from "@/components/site-link";
-import { scrollCatalogCount } from "@/lib/catalog-scroll";
+import { useCatalogPage } from "@/components/use-catalog-page";
 import {
   FAILURE_REPORT_PAGE_SIZE,
   failureReportResultLabel,
@@ -44,15 +44,11 @@ export function FailureReportBrowser({ reports }: { reports: readonly FailureRep
       }),
     [deferredQuery, fromYear, match, reports, sort, state, systemType, toYear],
   );
-  const filterKey = [deferredQuery, state, systemType, fromYear, toYear, match, sort].join("\0");
-  const [page, setPage] = useState(1);
-  const [pageFilterKey, setPageFilterKey] = useState(filterKey);
-  if (pageFilterKey !== filterKey) {
-    setPageFilterKey(filterKey);
-    setPage(1);
-  }
-  const requestedPage = pageFilterKey === filterKey ? page : 1;
-  const visible = paginateFailureReports(filtered, requestedPage);
+  const { page, resetPage, showPage } = useCatalogPage(
+    [deferredQuery, state, systemType, fromYear, toYear, match, sort],
+    "failure-report-count",
+  );
+  const visible = paginateFailureReports(filtered, page);
   const filteredCount = visible.total;
   const total = reports.length;
   const narrowed =
@@ -72,12 +68,7 @@ export function FailureReportBrowser({ reports }: { reports: readonly FailureRep
     setToYear("");
     setMatch("all");
     setSort("newest");
-    setPage(1);
-  }
-
-  function showPage(next: number) {
-    setPage(next);
-    scrollCatalogCount("failure-report-count");
+    resetPage();
   }
 
   return (
