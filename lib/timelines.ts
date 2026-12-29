@@ -1,4 +1,4 @@
-import { daysBetween, isClosedCase } from "@/lib/outcomes";
+import { daysBetween, isClosedCase, median } from "@/lib/outcomes";
 import { civilPenaltyView, type DojResolution } from "@/lib/penalty";
 import type { RelatedIncidentReport } from "@/lib/incident-links";
 import {
@@ -386,17 +386,6 @@ export function operatorStats(opid: string, operatorName: string, events: Timeli
       .map(([label, cases]) => ({ label, cases }))
       .sort((a, b) => b.cases - a.cases || a.label.localeCompare(b.label)),
   };
-}
-
-export function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid] ?? null;
-  const left = sorted[mid - 1];
-  const right = sorted[mid];
-  if (left == null || right == null) return null;
-  return Math.round((left + right) / 2);
 }
 
 export function eventTouchesOperator(event: TimelineEvent, opid: string): boolean {
