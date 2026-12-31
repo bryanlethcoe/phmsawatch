@@ -1291,6 +1291,60 @@ main {
   font-weight: 500;
 }
 
+.resolution-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.4rem;
+}
+
+.resolution-switch a,
+.resolution-switch-empty {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.resolution-switch-current {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-paper);
+}
+
+.resolution-switch-empty {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+
+.resolution-subhead {
+  margin: 1rem 0 0.35rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.resolution-trend-block + .resolution-trend-block {
+  margin-top: 1.2rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.resolution-lines {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resolution-lines li + li {
+  margin-top: 0.2rem;
+}
+
 .outcome-notes {
   margin: 0.4rem 0 0;
   padding-left: 1.15rem;

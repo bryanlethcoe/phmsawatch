@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CaseResolutionSection } from "@/components/case-resolution";
+import {
+  buildResolutionSnapshots,
+  filterResolutionCases,
+  parseResolutionKind,
+  type ResolutionKind,
+} from "@/lib/case-resolution";
+import { loadResolutionCases } from "@/lib/case-resolution-data";
 import { listDojCases } from "@/lib/doj";
 import { loadOutcomeCases } from "@/lib/outcomes-data";
 import {
@@ -23,7 +31,11 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await searchParams;
-  const queried = Boolean((Array.isArray(params.from) ? params.from[0] : params.from)?.trim() || (Array.isArray(params.to) ? params.to[0] : params.to)?.trim());
+  const queried = Boolean(
+    (Array.isArray(params.from) ? params.from[0] : params.from)?.trim() ||
+      (Array.isArray(params.to) ? params.to[0] : params.to)?.trim() ||
+      (Array.isArray(params.cases) ? params.cases[0] : params.cases)?.trim(),
+  );
   return {
     title: "Enforcement outcomes",
     description:
@@ -40,6 +52,7 @@ export default async function OutcomesPage({
 }) {
   const params = await searchParams;
   const loaded = await loadOutcomeCases();
+  const resolutionLoad = await loadResolutionCases();
   const doj = await listDojCases();
   const facets = outcomesYearFacets(loaded.records);
   const filter = parseOutcomesYearFilter(params, facets);
@@ -51,6 +64,10 @@ export default async function OutcomesPage({
   const data = buildOutcomesSnapshot(scoped.records, loaded.source, doj.cases);
   const unfilteredAsOf = buildOutcomesSnapshot(loaded.records, loaded.source, doj.cases).dataAsOf;
   const lead = outcomesYearLead(filter);
+  const selectedKind = parseResolutionKind(Array.isArray(params.cases) ? params.cases[0] : params.cases);
+  const resolutionSnapshots = buildResolutionSnapshots(
+    filterResolutionCases(resolutionLoad.records, { yearFrom: filter.yearFrom, yearTo: filter.yearTo }),
+  );
 
   return (
     <div className="page">
@@ -199,6 +216,17 @@ export default async function OutcomesPage({
             </table>
           </div>
         </section>
+
+        <CaseResolutionSection
+          snapshots={resolutionSnapshots}
+          selected={selectedKind}
+          hrefForKind={(kind) => outcomesResolutionHref(kind, filter)}
+          sourceNote={
+            resolutionLoad.source === "seed"
+              ? "Resolution counts on this preview use the bundled sample, not the full archive."
+              : null
+          }
+        />
 
         <section className="outcome-block" aria-labelledby="time-to-close">
           <h2 id="time-to-close">Time to close</h2>
@@ -572,6 +600,15 @@ function withdrawnDojNote(item: NamedCase): string | null {
 function formatDays(value: number | null, count: number): string {
   if (value == null || count === 0) return "—";
   return `${formatNumber(value)} days`;
+}
+
+function outcomesResolutionHref(kind: ResolutionKind, filter: { yearFrom: number | null; yearTo: number | null }): string {
+  const params = new URLSearchParams();
+  if (filter.yearFrom != null) params.set("from", String(filter.yearFrom));
+  if (filter.yearTo != null) params.set("to", String(filter.yearTo));
+  if (kind !== "nopv") params.set("cases", kind);
+  const query = params.toString();
+  return query ? `/outcomes?${query}#case-resolutions` : "/outcomes#case-resolutions";
 }
 
 function TableScrollHint() {
