@@ -13,6 +13,8 @@ import { IncidentDamageLine } from "@/components/incident-damage";
 import { formatCompactMoney, formatNumber, safeDecode } from "@/lib/format";
 import { aggregatePenaltyText } from "@/lib/penalty";
 import { PAGE_SIZE } from "@/lib/paging";
+import { filterResolutionCases, formatOperatorResolutionLine, operatorResolutionLines } from "@/lib/case-resolution";
+import { loadResolutionCases } from "@/lib/case-resolution-data";
 
 export const revalidate = 604800;
 export const dynamicParams = true;
@@ -63,6 +65,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     formatCompactMoney,
   );
   const base = `/companies/${family.slug}`;
+  const resolutionLoad = await loadResolutionCases();
+  const resolutionLines = operatorResolutionLines(
+    filterResolutionCases(resolutionLoad.records, {
+      opids: family.members.filter((member) => !member.excluded).map((member) => member.opid),
+    }),
+    () => "#company-enforcement",
+  );
 
   return (
     <div className="page">
@@ -88,6 +97,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <p className="note">
           {formatNumber(company.incidents)} incident {company.incidents === 1 ? "filing" : "filings"}.
         </p>
+        {resolutionLines.length > 0 ? (
+          <ul className="resolution-lines">
+            {resolutionLines.map((line) => (
+              <li key={line.kind}>
+                <Link href={line.href}>{formatOperatorResolutionLine(line)}</Link>
+                {" · operators sharing PHMSA safety programs"}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="note">
           PHMSA says this data does not imply a financial or legal relationship. This is a current snapshot as of {asOf}. Each record keeps the name it was filed under.
         </p>

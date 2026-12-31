@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OperatorSearch } from "@/components/operator-search";
+import { TrendsResolutionSection } from "@/components/case-resolution";
 import { TrendsCharts } from "@/components/trends-charts";
+import { buildResolutionSnapshots, filterResolutionCases } from "@/lib/case-resolution";
+import { loadResolutionCases } from "@/lib/case-resolution-data";
 import { listFamilies } from "@/lib/company-read";
 import { getOperatorIndex } from "@/lib/operator-index-data";
 import { findOperator, operatorSuggestionLabel } from "@/lib/operator-index";
@@ -40,8 +43,25 @@ export default async function TrendsPage({
   if (canonical) redirect(canonical);
 
   const trends = await loadTrends(request);
+  const resolutionLoad = await loadResolutionCases();
   const filtered = !isUnfiltered(request);
   const family = request.company ? families.find((item) => item.slug === request.company) : null;
+  const resolutionOpids = family
+    ? family.members.filter((member) => !member.excluded).map((member) => member.opid)
+    : request.opid
+      ? [request.opid]
+      : null;
+  const scopedOpids =
+    family && request.opid ? resolutionOpids?.filter((opid) => opid === request.opid) ?? [] : resolutionOpids;
+  const resolutionSnapshots = buildResolutionSnapshots(
+    filterResolutionCases(resolutionLoad.records, {
+      opids: scopedOpids,
+      system: request.system || null,
+      state: request.state || null,
+      yearFrom: request.yearFrom,
+      yearTo: request.yearTo,
+    }),
+  );
   const operator = request.opid ? findOperator(operatorIndex, request.opid) : null;
   const lead = trendsFilterLead(
     request,
@@ -162,7 +182,10 @@ export default async function TrendsPage({
         {selectionEmpty ? (
           <p className="empty-selection">No filings match this selection.</p>
         ) : (
-          <TrendsCharts data={trends} causeLabel={request.cause || null} filtered={filtered} />
+          <>
+            <TrendsCharts data={trends} causeLabel={request.cause || null} filtered={filtered} />
+            <TrendsResolutionSection snapshots={resolutionSnapshots} />
+          </>
         )}
       </div>
     </div>

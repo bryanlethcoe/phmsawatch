@@ -22,6 +22,8 @@ import { cfrCitationText } from "@/lib/cfr";
 import { cfrHref } from "@/lib/records";
 import { relatedFederalSettlementsForOperator } from "@/lib/incident-related-federal-actions";
 import { operatorTimelineHref } from "@/lib/timelines";
+import { filterResolutionCases, formatOperatorResolutionLine, operatorResolutionLines } from "@/lib/case-resolution";
+import { loadResolutionCases } from "@/lib/case-resolution-data";
 
 export const revalidate = 604800;
 export const dynamicParams = true;
@@ -70,6 +72,11 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
   const operator = data.operator;
   const company = await companyForOpid(operator.opid);
   const relatedFederalSettlements = relatedFederalSettlementsForOperator(operator.opid);
+  const resolutionLoad = await loadResolutionCases();
+  const resolutionLines = operatorResolutionLines(
+    filterResolutionCases(resolutionLoad.records, { opids: [operator.opid], year: year || null }),
+    () => "#enf-history",
+  );
   const penaltyCompact = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatCompactMoney);
   const penaltyFull = aggregatePenaltyText(data.proposedPenalty, data.assessedPenalty, data.assessedCases, formatMoney);
   const base = `/operators/${encodeURIComponent(operator.opid)}`;
@@ -107,6 +114,15 @@ export default async function OperatorPage({ params }: { params: Promise<{ opid:
           {formatNumber(data.incidentTotal)} incident {data.incidentTotal === 1 ? "filing" : "filings"}
           {year ? ` in ${year}` : ""}.
         </p>
+        {resolutionLines.length > 0 ? (
+          <ul className="resolution-lines">
+            {resolutionLines.map((line) => (
+              <li key={line.kind}>
+                <Link href={line.href}>{formatOperatorResolutionLine(line)}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="note">
           <Link href={operatorTimelineHref(operator.opid)}>Incident-to-enforcement timeline</Link>
         </p>
