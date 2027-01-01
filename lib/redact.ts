@@ -59,12 +59,23 @@ export function redactNarrative(value: string | null | undefined): string | null
   return redacted.length ? redacted : null;
 }
 
-export function redactNrcDescription(value: string | null | undefined): string | null {
+/** NRC 1481390 named a manufactured-home street address and unit in Olympia, WA. */
+const NRC_1481390 = "1481390";
+const NRC_1481390_HOME_ADDRESS = /\b9101\s+STEILACOOM\s+RD\.?\s+SE(?:\s*,?\s*UNIT\s*#?\s*95)?\b/i;
+const NRC_1481390_ADDRESS_LINE =
+  /(?:\r\n|\n|\r)ADDRESS LOCATION UPDATE:\s*9101\s+STEILACOOM\s+RD\.?\s+SE(?:\s*,?\s*UNIT\s*#?\s*95)?\.?/gi;
+
+export function redactNrcDescription(value: string | null | undefined, seqnos?: string | null): string | null {
   const narrative = redactNarrative(value);
   if (narrative == null) return null;
   const homeStreet =
     /\b(?:(?:his|her|their|caller'?s)\s+(?:home|house|residence)(?:\s+address)?|(?:private\s+)?home\s+address|private\s+residence|(?:resides|lives)\s+at)\b[:\s,-]*(?:is\s+|at\s+|of\s+)?(\d{1,6}\s+(?:[a-z0-9.'#-]+\s+){0,6}(?:street|st|road|rd|ave|avenue|hwy|highway|blvd|lane|ln|court|ct|drive|dr|place|pl|trail|parkway|pkwy|way|circle|cir)\b)/gi;
-  return narrative.replace(homeStreet, (match, street: string) => `${match.slice(0, match.length - street.length)}[address redacted]`);
+  let redacted = narrative.replace(homeStreet, (match, street: string) => `${match.slice(0, match.length - street.length)}[address redacted]`);
+  if (seqnos === NRC_1481390 || NRC_1481390_HOME_ADDRESS.test(redacted)) {
+    redacted = redacted.replace(NRC_1481390_ADDRESS_LINE, "").replace(new RegExp(NRC_1481390_HOME_ADDRESS.source, "gi"), "[address redacted]");
+    redacted = redacted.replace(/(\r\n){3,}/g, "\r\n\r\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  return redacted.length ? redacted : null;
 }
 
 function redactAfterCue(value: string, cue: RegExp, requireGiven: boolean): string {

@@ -3,7 +3,11 @@ import { redactNrcDescription } from "@/lib/redact";
 import type { NrcReport } from "@/lib/types";
 
 export function sealNrcReport(record: NrcReport): NrcReport {
-  const sealed: NrcReport = { ...record, content_hash: "", description: redactNrcDescription(record.description) };
+  const sealed: NrcReport = {
+    ...record,
+    content_hash: "",
+    description: redactNrcDescription(record.description, record.seqnos),
+  };
   sealed.content_hash = nrcContentHash(sealed);
   return sealed;
 }

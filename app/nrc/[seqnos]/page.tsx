@@ -45,7 +45,7 @@ export default async function NrcPage({ params }: { params: Promise<{ seqnos: st
     phmsaIncidentsForNrc(record.seqnos),
     uniqueOperatorForCompany(record.responsible_company),
   ]);
-  const description = redactNrcDescription(record.description);
+  const description = redactNrcDescription(record.description, record.seqnos);
 
   return (
     <div className="page">

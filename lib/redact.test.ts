@@ -3,7 +3,7 @@ import test from "node:test";
 import { nrcContentHash, sealNrcReport } from "@/lib/nrc-hash";
 import { normalizeNrcRecord } from "@/lib/nrc-record";
 import { nrcRowsForWrite } from "@/lib/nrc-store";
-import { redactNarrative } from "@/lib/redact";
+import { redactNarrative, redactNrcDescription } from "@/lib/redact";
 import type { NrcReport } from "@/lib/types";
 
 const NAMES = [
@@ -125,6 +125,64 @@ test("redaction is stable, so a cron hash compare cannot restore the raw name", 
   const rawHash = nrcContentHash({ ...base, description: raw });
   assert.equal(repeatedHash, redactedHash);
   assert.notEqual(rawHash, redactedHash);
+});
+
+test("NRC 1481390 keeps the Olympia manufactured-home street address and unit out of the description", () => {
+  const raw =
+    "///THIS IS A PHMSA UPDATE TO NRC ORIGINAL REPORT 1481200///\r\n\r\nTHE UPDATE IS AS FOLLOWS:\r\n\r\nADDRESS LOCATION UPDATE: 9101 STEILACOOM RD SE UNIT 95.\r\n\r\nAPPROXIMATELY 1000 STANDARD CUBIC FEET RELEASED OF NATURAL GAS INTO THE ATMOSPHERE, FROM A NATURAL GAS FUEL LINE.";
+  const redacted = redactNrcDescription(raw, "1481390");
+  assert.equal(redacted?.includes("STEILACOOM"), false);
+  assert.equal(redacted?.includes("UNIT 95"), false);
+  assert.equal(redacted?.includes("9101"), false);
+  assert.equal(redacted?.includes("ADDRESS LOCATION UPDATE"), false);
+  assert.equal(redacted?.includes("MANUFACTURED HOME") ?? false, false);
+  assert.match(redacted ?? "", /PHMSA UPDATE TO NRC ORIGINAL REPORT 1481200/);
+  const sealed = sealNrcReport({
+    seqnos: "1481390",
+    received_at: "2026-12-17T20:01:00",
+    received_on: "2026-12-17",
+    call_type: "INC",
+    responsible_company: "PUGET SOUND ENERGY",
+    responsible_org_type: "PRIVATE ENTERPRISE",
+    company_key: "PUGET SOUND ENERGY",
+    incident_type: "PIPELINE",
+    incident_cause: "EXPLOSION",
+    incident_datetime: "12/15/2026 17:05",
+    incident_dtg: "DISCOVERED",
+    description: raw,
+    city: "OLYMPIA",
+    state: "WA",
+    county: "THURSTON",
+    latitude: null,
+    longitude: null,
+    potential: false,
+    offshore: "N",
+    fire_involved: "Y",
+    any_evacuations: "N",
+    number_evacuated: null,
+    any_injuries: "Y",
+    number_injured: 1,
+    any_fatalities: "Y",
+    number_fatalities: 2,
+    federal_agencies: null,
+    pipeline_type: "SERVICE",
+    dot_regulated: "Y",
+    fixed_object_types: [],
+    platform_rig_name: null,
+    platform_letter: null,
+    location_area: null,
+    location_block: null,
+    ocsg_number: null,
+    ocsp_number: null,
+    materials: [],
+    match_reasons: [],
+    source_year: 2026,
+    source_url: null,
+    data_as_of: null,
+    content_hash: "",
+  });
+  assert.equal(sealed.description?.includes("STEILACOOM"), false);
+  assert.equal(sealed.city, "OLYMPIA");
 });
 
 test("NRC sealing redacts personal information and keeps place fields verbatim", () => {
